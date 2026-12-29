@@ -1,6 +1,6 @@
 // Service worker: เก็บไฟล์เกมไว้ในเครื่องเพื่อเล่นแบบไม่ต่อเน็ต
 // เปลี่ยน VERSION ทุกครั้งที่แก้ไฟล์ เพื่อให้เครื่องผู้เล่นโหลดชุดใหม่
-const PREFIX='krungkao-',VERSION='9f509e1f76',CACHE=PREFIX+VERSION;
+const PREFIX='krungkao-',VERSION='0d90d5cc3c',CACHE=PREFIX+VERSION;
 const FILES=['./','manifest.webmanifest','three.min.js','matter.min.js','icon-180.png','icon-192.png','icon-512.png','icon-maskable-512.png','chonburi-thai-400-normal.woff2','chonburi-latin-400-normal.woff2','sarabun-thai-500-normal.woff2','sarabun-latin-500-normal.woff2','sarabun-thai-700-normal.woff2','sarabun-latin-700-normal.woff2','sarabun-thai-800-normal.woff2','sarabun-latin-800-normal.woff2'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));
 // ลบเฉพาะแคชเก่าของเกมนี้ ไม่แตะแคชของเว็บอื่นที่อยู่โดเมนเดียวกัน
