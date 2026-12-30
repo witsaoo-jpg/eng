@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>พิณอากาศ</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<style>
+@font-face{font-family:Chonburi;font-display:swap;src:url(chonburi-thai-400-normal.woff2) format('woff2');unicode-range:U+0E01-0E5B,U+200C-200D,U+25CC}
+@font-face{font-family:Chonburi;font-display:swap;src:url(chonburi-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:Sarabun;font-weight:500;font-display:swap;src:url(sarabun-thai-500-normal.woff2) format('woff2');unicode-range:U+0E01-0E5B,U+200C-200D,U+25CC}
+@font-face{font-family:Sarabun;font-weight:500;font-display:swap;src:url(sarabun-latin-500-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:Sarabun;font-weight:700 800;font-display:swap;src:url(sarabun-thai-700-normal.woff2) format('woff2');unicode-range:U+0E01-0E5B,U+200C-200D,U+25CC}
+@font-face{font-family:Sarabun;font-weight:700 800;font-display:swap;src:url(sarabun-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F}
+:root{--bg:#3b1013;--deep:#22080a;--ink:#fff3e2;--gold:#ffc861;--hot:#ff6b4a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);color-scheme:dark;font:16px/1.5 Sarabun,"Noto Sans Thai",sans-serif;overflow:hidden}
+button,select{font:inherit;color:inherit;min-height:44px;border:0;border-radius:10px;background:#ffffff1f;padding:0 14px;cursor:pointer}
+button:hover,select:hover{background:#ffffff33}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+option{background:var(--deep);color:var(--ink)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#app{height:100dvh;display:grid;grid-template-rows:minmax(0,1fr) auto}
+#stage{position:relative;overflow:hidden;background:var(--bg)}
+#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+#intro{position:absolute;inset:auto 0 0 0;padding:20px clamp(16px,4vw,48px) 24px;pointer-events:none}
+#intro h1{font:400 clamp(40px,9vw,52px)/1.15 Chonburi,Sarabun,sans-serif;margin:0 0 8px}
+#intro p{margin:0 0 14px;max-width:34em}
+#intro button{pointer-events:auto;background:var(--gold);color:#2b0a0c;font-weight:600;padding:0 22px;min-height:52px;font-size:18px}
+#intro button:disabled{opacity:.6;cursor:wait}
+#msg:empty{display:none}
+#msg{margin:12px 0 0!important;padding:10px 14px;border-radius:10px;background:var(--deep);width:fit-content}
+</style>
+<div id="app">
+<main id="stage">
+  <canvas id="cv" aria-label="พื้นที่เล่นสาย ปัดผ่านสายเพื่อดีด"></canvas>
+  <section id="intro">
+    <h1>พิณอากาศ</h1>
+    <p>จีบนิ้วสองมือแล้วดึงออกเป็นสาย ปล่อยนิ้ว แล้วใช้นิ้วชี้ดีด สายสั้นเสียงสูง สายยาวเสียงต่ำ ลองปัดสายบนจอนี้ได้เลย</p>
+    <button id="start">เปิดกล้อง</button>
+    <p id="msg" role="status"></p>
+  </section>
+  <style>
+  #hud{position:absolute;right:12px;bottom:12px;width:min(340px,calc(100% - 24px));background:#0c0304d9;border:1px solid #ffffff40;font:13px/1.45 ui-monospace,Menlo,Consolas,monospace;pointer-events:none}
+  #hud div{display:flex;justify-content:space-between;gap:8px;padding:4px 10px}
+  #hud #hh{border-bottom:1px solid #ffffff40}
+  #hud #fps{color:#8ff0a4}
+  #hud ol{list-style:none;margin:0;padding:0 10px 6px;height:9.4em;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end}
+  #hud li{display:flex;justify-content:space-between;gap:8px;white-space:nowrap;opacity:.75}
+  #hud li:last-child{opacity:1}
+  #hud li.play{color:var(--gold)}#hud li.pinch{color:#9adcf5}
+  @media(max-width:600px){#hud{width:270px}#hud ol{height:5.7em}}
+  </style>
+  <aside id="hud" hidden>
+    <div id="hh"><span>live tracking</span><span id="fps"></span></div>
+    <div id="cnt"></div>
+    <ol id="log"></ol>
+  </aside>
+</main>
+<style>
+#bar{display:flex;flex-wrap:wrap;gap:8px;padding:10px clamp(10px,2vw,24px);background:var(--deep);align-items:center}
+#bar label{display:flex;align-items:center;gap:8px}
+#bar label span{font-size:14px}
+@media(max-width:600px){#bar label{flex:1 1 45%}#bar button{white-space:nowrap;padding:0 8px;min-width:max-content}#bar label span{display:none}#bar select{width:100%}#bar button{flex:1}}
+</style>
+<nav id="bar" aria-label="ตั้งค่าเสียง">
+  <label><span>บันไดเสียง</span><select id="scale" aria-label="บันไดเสียง"></select></label>
+  <label><span>เสียง</span><select id="tone" aria-label="เสียงเครื่องดนตรี"></select></label>
+  <button id="add">เพิ่มสาย</button>
+  <button id="undo">ลบสายล่าสุด</button>
+  <button id="clear">ล้าง</button>
+  <button id="stop" hidden>ปิดกล้อง</button>
+  <button id="back">กีตาร์ลม</button>
+</nav>
+</div>
+<script>
+{
+const $ = id => document.getElementById(id);
+
+/* ---------- ค่าที่ปรับได้ ---------- */
+const PINCH_ON = 0.26, PINCH_OFF = 0.42;  // ระยะนิ้วโป้ง-ชี้ เทียบขนาดฝ่ามือ
+const GRAB_R = 34;                        // px จับปลายสายเดิม
+const MIN_LEN = 0.07;                     // สายสั้นกว่านี้ (เทียบทแยงจอ) = ลบ
+const MIN_FLICK = 180;                    // px/วินาที ช้ากว่านี้ไม่นับว่าดีด
+const LOST_MS = 220;                      // มือหายจากกล้องนานเท่านี้ถือว่าปล่อย
+const MAX_STRINGS = 12;
+
+const SCALES = {
+  kumoi:{t:'คุโมอิ (ญี่ปุ่น)',s:[0,2,3,7,9]},
+  penta:{t:'เพนทาโทนิก',s:[0,2,4,7,9]},
+  thai:{t:'ไทย 7 เสียงเท่า',s:[0,1,2,3,4,5,6].map(i=>i*12/7),n:['โด','เร','มี','ฟา','ซอล','ลา','ที']},
+  major:{t:'เมเจอร์',s:[0,2,4,5,7,9,11]},
+  minor:{t:'ไมเนอร์',s:[0,2,3,5,7,8,10]},
+  chrom:{t:'ครบ 12 เสียง',s:[0,1,2,3,4,5,6,7,8,9,10,11]}
+};
+const NAMES = ['C','C#','D','E♭','E','F','F#','G','A♭','A','B♭','B'];
+const TONES = { // d = ความทึบ, g = การค้างเสียง, soft = หัวเสียงนุ่ม
+  harp:{t:'พิณ / ฮาร์ป',d:.5,g:.9975,soft:3,oct:0},
+  khim:{t:'ขิม',d:.18,g:.9965,soft:0,oct:12},
+  guitar:{t:'กีตาร์',d:.42,g:.996,soft:1,oct:0},
+  bass:{t:'เบส',d:.5,g:.998,soft:6,oct:-12}
+};
+for (const [id,o] of [['scale',SCALES],['tone',TONES]])
+  for (const k in o) $(id).add(new Option(o[k].t,k));
+
+/* ---------- สถานะ ---------- */
+let strings = [
+  {a:[.07,.16],b:[.80,.09]},{a:[.10,.29],b:[.70,.20]},
+  {a:[.16,.41],b:[.66,.32]},{a:[.24,.51],b:[.62,.43]}
+];
+try {
+  const s = JSON.parse(localStorage.getItem('airharp')||'null');
+  if (s) { if (Array.isArray(s.strings)) strings = s.strings; if (SCALES[s.scale]) $('scale').value=s.scale; if (TONES[s.tone]) $('tone').value=s.tone; }
+} catch {}
+const save = () => { try { localStorage.setItem('airharp',JSON.stringify({strings:strings.map(({a,b})=>({a,b})),scale:$('scale').value,tone:$('tone').value})); } catch {} };
+
+/* ---------- ขนาดจอ ---------- */
+const cv = $('cv'), c = cv.getContext('2d');
+let W=1,H=1;
+const fit = () => { const r=$('stage').getBoundingClientRect(), d=Math.min(devicePixelRatio||1,2); W=r.width;H=r.height; cv.width=W*d;cv.height=H*d; c.setTransform(d,0,0,d,0,0); };
+const ro = new ResizeObserver(fit); ro.observe($('stage')); fit();
+const px = p => [p[0]*W,p[1]*H], nm = p => [p[0]/W,p[1]/H];
+const dist = (p,q) => Math.hypot(p[0]-q[0],p[1]-q[1]);
+const relLen = s => dist(px(s.a),px(s.b))/Math.hypot(W,H);
+
+/* ---------- ระดับเสียง: ความถี่แปรผกผันกับความยาวสาย ---------- */
+function note(s){
+  const sc = SCALES[$('scale').value];
+  const semi = Math.max(0,Math.min(36,12*Math.log2(.78/Math.max(relLen(s),.05))));
+  let best=0,bi=0,bd=99;
+  for (let o=0;o<4;o++) sc.s.forEach((v,i)=>{ const x=o*12+v, d=Math.abs(x-semi); if(d<bd){bd=d;best=x;bi=i;} });
+  const oct = 3+Math.floor(best/12+1e-6);
+  return {midi:48+best, name: sc.n ? sc.n[bi]+oct : NAMES[Math.round(best)%12]+oct, hue: 20+best/36*300};
+}
+
+/* ---------- เสียง: Karplus-Strong ---------- */
+let ac, out; const cache = new Map();
+function audio(){
+  if (!ac){
+    ac = new (window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'});
+    out = ac.createGain(); out.gain.value=.7;
+    const comp=ac.createDynamicsCompressor(), rev=ac.createConvolver(), wet=ac.createGain();
+    const n=ac.sampleRate*1.8|0, ir=ac.createBuffer(2,n,ac.sampleRate);
+    for(let ch=0;ch<2;ch++){const d=ir.getChannelData(ch);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n)**3;}
+    rev.buffer=ir; wet.gain.value=.22;
+    out.connect(comp); out.connect(rev); rev.connect(wet); wet.connect(comp); comp.connect(ac.destination);
+  }
+  if (ac.state!=='running') ac.resume().catch(()=>{});
+}
+function pluckBuffer(f,k){
+  const T=TONES[k], sr=ac.sampleRate, N=Math.max(2,Math.floor(sr/f-T.d)), key=k+N;
+  let e=cache.get(key);
+  if(!e){
+    const len=sr*3|0, b=ac.createBuffer(1,len,sr), y=b.getChannelData(0);
+    for(let i=0;i<N;i++) y[i]=Math.random()*2-1;
+    for(let r=0;r<T.soft;r++){ let p=y[N-1]; for(let i=0;i<N;i++){const v=y[i];y[i]=(v+p)/2;p=v;} }
+    let m=0,mx=1e-6; for(let i=0;i<N;i++) m+=y[i]/N;
+    for(let i=0;i<N;i++){ y[i]-=m; mx=Math.max(mx,Math.abs(y[i])); }
+    for(let i=0;i<N;i++) y[i]/=mx;
+    for(let i=N;i<len;i++) y[i]=T.g*((1-T.d)*y[i-N]+T.d*(i>N?y[i-N-1]:0));
+    for(let i=0;i<2000;i++) y[len-1-i]*=i/2000;
+    e={b,f:sr/(N+T.d)}; cache.set(key,e);
+  }
+  return e;
+}
+function pluck(s,speed,at=.5){
+  audio();
+  const n=note(s), k=$('tone').value, f=440*2**((n.midi+TONES[k].oct-69)/12), e=pluckBuffer(f,k);
+  const src=ac.createBufferSource(), g=ac.createGain(), v=Math.min(1,.25+speed/3500);
+  src.buffer=e.b; src.playbackRate.value=f/e.f; g.gain.value=v;
+  src.connect(g); g.connect(out); src.start();
+  if(s.g){ s.g.gain.setTargetAtTime(0,ac.currentTime,.02); } // สายเดียวกันดีดซ้ำ เสียงเก่าหยุด
+  s.g=g; s.amp=6+18*v; s.t=performance.now(); s.at=at;
+  log(`flick ${Math.round(speed)} px/s`,`play ${n.name}`,'play');
+}
+
+/* ---------- บันทึกสด ---------- */
+function log(l,r,cls=''){
+  const li=document.createElement('li'); li.className=cls;
+  const x=document.createElement('span'), y=document.createElement('span');
+  x.textContent='> '+l; y.textContent='→ '+r; li.append(x,y); $('log').append(li);
+  while($('log').children.length>7) $('log').firstChild.remove();
+}
+
+/* ---------- การดีด: เส้นทางปลายนิ้วตัดผ่านสาย ---------- */
+function cross(p,q,a,b){
+  const d=(q[0]-p[0])*(b[1]-a[1])-(q[1]-p[1])*(b[0]-a[0]); if(Math.abs(d)<1e-6) return null;
+  const t=((a[0]-p[0])*(b[1]-a[1])-(a[1]-p[1])*(b[0]-a[0]))/d, u=((a[0]-p[0])*(q[1]-p[1])-(a[1]-p[1])*(q[0]-p[0]))/d;
+  return t>=0&&t<=1&&u>=0&&u<=1 ? u : null;
+}
+function sweep(p,q,dt,now){
+  const sp=dist(p,q)/Math.max(dt,1)*1000; if(sp<MIN_FLICK) return;
+  for(const s of strings){ if(s.live||now-(s.t||-1e9)<90) continue; const u=cross(p,q,px(s.a),px(s.b)); if(u!==null) pluck(s,sp,u); }
+}
+
+/* ---------- มือ ---------- */
+const slots=[null,null]; let pull=null, lastGapLog=0;
+function endpointNear(p){
+  let r=null,d=GRAB_R; for(const s of strings) for(const e of ['a','b']){ const x=dist(px(s[e]),p); if(x<d){d=x;r={s,e};} } return r;
+}
+function dropIfShort(s){ if(relLen(s)<MIN_LEN){ strings=strings.filter(x=>x!==s); log('string too short','delete'); return true; } }
+function release(h){
+  h.pinch=false; h.quiet=h.seen+220;
+  if(h.grab){ const s=h.grab.s; h.grab=null; if(!slots.some(o=>o&&o.grab&&o.grab.s===s)){ s.live=false; dropIfShort(s); save(); } }
+  if(pull){ pull.live=false; if(!dropIfShort(pull)) log('release',`string ${note(pull).name}`,'pinch'); pull=null; save(); }
+}
+// list = [[ [x,y] x21 ], ...] หน่วยพิกเซลบนจอ
+function onHands(list,now){
+  const free=[0,1], use=[];
+  // จับคู่มือกับเฟรมก่อนตามระยะข้อมือ
+  const pairs=[]; list.forEach((l,i)=>slots.forEach((h,j)=>{ if(h) pairs.push([dist(l[0],h.pts[0]),i,j]); }));
+  pairs.sort((x,y)=>x[0]-y[0]);
+  const got=new Set();
+  for(const [,i,j] of pairs) if(!got.has(i)&&free.includes(j)){ use[i]=j; got.add(i); free.splice(free.indexOf(j),1); }
+  list.forEach((l,i)=>{ if(use[i]===undefined){ const empty=free.findIndex(j=>!slots[j]); use[i]=free.splice(Math.max(0,empty),1)[0]; } });
+  list.forEach((l,i)=>{
+    const j=use[i]; if(j===undefined) return;
+    const o=slots[j], palm=Math.max(dist(l[0],l[9]),dist(l[5],l[17])*1.3,1);
+    const h=o||{pinch:false,quiet:0,tip:null}; slots[j]=h;
+    // กรองสั่น: ช้า = นุ่ม, เร็ว = ตามทัน
+    h.pts=l.map((p,k)=>{ const q=o&&o.pts[k]; if(!q) return p; const a=Math.min(1,.35+dist(p,q)/palm*3); return [q[0]+(p[0]-q[0])*a,q[1]+(p[1]-q[1])*a]; });
+    const dt=now-(h.seen||now-33); h.seen=now;
+    h.gap=dist(l[4],l[8])/palm; h.mid=[(h.pts[4][0]+h.pts[8][0])/2,(h.pts[4][1]+h.pts[8][1])/2];
+    if(!h.pinch&&h.gap<PINCH_ON){
+      h.pinch=true; log(`fingers touch, gap ${h.gap.toFixed(2)}`,'pinch','pinch');
+      const g=pull?null:endpointNear(h.mid); if(g){ h.grab=g; g.s.live=true; }
+    } else if(h.pinch&&h.gap>PINCH_OFF) release(h);
+    if(h.grab) h.grab.s[h.grab.e]=nm(h.mid);
+    const tip=l[8];
+    if(!h.pinch&&h.tip&&now>h.quiet&&dt<200) sweep(h.tip,tip,dt,now);
+    h.tip=tip;
+    if(now-lastGapLog>900){ lastGapLog=now; log(`index tip ${(tip[0]/W).toFixed(3)}, ${(tip[1]/H).toFixed(3)}`,`gap ${h.gap.toFixed(2)}`); }
+  });
+  slots.forEach((h,j)=>{ if(h&&now-h.seen>LOST_MS){ if(h.pinch) release(h); slots[j]=null; } });
+  const [h0,h1]=slots;
+  if(h0&&h1&&h0.pinch&&h1.pinch&&!h0.grab&&!h1.grab){
+    if(!pull&&strings.length<MAX_STRINGS){ pull={a:nm(h0.mid),b:nm(h1.mid),live:true}; strings.push(pull); log('both hands pinch','pull a string','pinch'); }
+    if(pull){ pull.a=nm(h0.mid); pull.b=nm(h1.mid); }
+  }
+}
+
+/* ---------- กล้อง ---------- */
+const video=document.createElement('video'); video.playsInline=true; video.muted=true;
+let on=false, hands=null, box=null, frames=[], ms=0;
+function cover(){ const k=Math.max(W/video.videoWidth,H/video.videoHeight), w=video.videoWidth*k, h=video.videoHeight*k; return {x:(W-w)/2,y:(H-h)/2,w,h}; }
+const addScript = src => new Promise((ok,no)=>{ const s=document.createElement('script'); s.src=src; s.onload=ok; s.onerror=()=>no(Error('โหลด '+src+' ไม่สำเร็จ')); document.head.append(s); });
+async function loadHands(){
+  if(hands) return;
+  const base='hands/';
+  if(!window.Hands) await addScript(base+'hands.js');
+  const h=new Hands({locateFile:f=>base+f});
+  h.setOptions({maxNumHands:2,modelComplexity:matchMedia('(pointer:coarse)').matches?0:1,minDetectionConfidence:.6,minTrackingConfidence:.5});
+  h.onResults(r=>{
+    const b=cover(), list=(r.multiHandLandmarks||[]).map(l=>l.map(p=>[b.x+(1-p.x)*b.w,b.y+p.y*b.h]));
+    onHands(list,performance.now());
+  });
+  await h.initialize(); hands=h;
+}
+async function loop(){
+  let last=-1;
+  while(on){
+    if(video.readyState>=2&&video.currentTime!==last){
+      last=video.currentTime; const t=performance.now();
+      try{ await hands.send({image:video}); }catch(e){ stop(); $('msg').textContent='ตัวจับมือหยุดทำงาน: '+e.message; return; }
+      const n=performance.now(); ms=ms*.8+(n-t)*.2; frames.push(n); while(frames[0]<n-1000) frames.shift();
+    }
+    await new Promise(requestAnimationFrame);
+  }
+}
+async function start(){
+  audio(); const b=$('start'), m=$('msg'); b.disabled=true; m.textContent='กำลังขอใช้กล้อง';
+  let st;
+  try{
+    if(!navigator.mediaDevices) throw Object.assign(Error(),{name:'NotAllowedError'});
+    st=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:1280},height:{ideal:720},frameRate:{ideal:30}},audio:false});
+  }catch(e){
+    b.disabled=false;
+    m.textContent = e.name==='NotFoundError' ? 'ไม่พบกล้องในเครื่องนี้ ยังเล่นด้วยนิ้วหรือเมาส์ได้'
+      : e.name==='NotReadableError' ? 'กล้องถูกโปรแกรมอื่นใช้อยู่ ปิดโปรแกรมนั้นแล้วลองใหม่'
+      : 'ยังใช้กล้องไม่ได้ อนุญาตกล้องให้เว็บนี้ในเบราว์เซอร์แล้วลองใหม่ ระหว่างนี้เล่นด้วยนิ้วบนจอได้';
+    return;
+  }
+  try{
+    video.srcObject=st; await video.play();
+    m.textContent='กำลังโหลดตัวจับมือ ครั้งแรกประมาณ 17 MB';
+    await loadHands();
+  }catch(e){ st.getTracks().forEach(t=>t.stop()); video.srcObject=null; b.disabled=false; m.textContent='โหลดตัวจับมือไม่สำเร็จ ตรวจอินเทอร์เน็ตแล้วลองใหม่ ('+(e.message||e)+')'; return; }
+  on=true; b.disabled=false; m.textContent=''; $('intro').hidden=true; $('hud').hidden=false; $('stop').hidden=false; loop();
+}
+function stop(){
+  on=false; slots.forEach((h,j)=>{ if(h&&h.pinch) release(h); slots[j]=null; });
+  video.srcObject?.getTracks().forEach(t=>t.stop()); video.srcObject=null;
+  $('intro').hidden=false; $('hud').hidden=true; $('stop').hidden=true;
+}
+$('back').onclick=()=>location.href='guitar.html'; $('start').onclick=start; $('stop').onclick=stop;
+
+/* ---------- นิ้วบนจอ / เมาส์: ปัด = ดีด, ลากปลายสาย = ย้าย, สองนิ้ว = ดึงสายใหม่ ---------- */
+const ptr=new Map(); let tp=null;
+const at=e=>{ const r=cv.getBoundingClientRect(); return [e.clientX-r.left,e.clientY-r.top]; };
+cv.onpointerdown=e=>{
+  audio(); cv.setPointerCapture(e.pointerId); const p=at(e), g=endpointNear(p);
+  ptr.set(e.pointerId,{p,t:e.timeStamp,g}); if(g) g.s.live=true;
+  const f=[...ptr.values()].filter(x=>!x.g);
+  if(f.length===2&&!tp&&strings.length<MAX_STRINGS){ tp={a:nm(f[0].p),b:nm(f[1].p),live:true,f}; strings.push(tp); }
+};
+cv.onpointermove=e=>{
+  const o=ptr.get(e.pointerId); if(!o) return; const p=at(e);
+  if(o.g) o.g.s[o.g.e]=nm(p); else if(!tp) sweep(o.p,p,e.timeStamp-o.t,performance.now());
+  o.p=p; o.t=e.timeStamp; if(tp){ tp.a=nm(tp.f[0].p); tp.b=nm(tp.f[1].p); }
+};
+cv.onpointerup=cv.onpointercancel=e=>{
+  const o=ptr.get(e.pointerId); if(!o) return; ptr.delete(e.pointerId);
+  if(o.g){ o.g.s.live=false; dropIfShort(o.g.s); }
+  if(tp&&tp.f.includes(o)){ tp.live=false; dropIfShort(tp); delete tp.f; tp=null; }
+  save();
+};
+
+/* ---------- ปุ่ม ---------- */
+$('add').onclick=()=>{ if(strings.length>=MAX_STRINGS) return; const i=strings.length, y=.12+(i*.09)%.6, w=.38-(i%6)*.045; const s={a:[.46-w,y+.05],b:[.46+w,y]}; strings.push(s); save(); pluck(s,1500); };
+$('undo').onclick=()=>{ strings=strings.filter((s,i)=>i<strings.length-1||s.live); save(); };
+$('clear').onclick=()=>{ strings=strings.filter(s=>s.live); save(); };
+$('scale').onchange=$('tone').onchange=save;
+
+/* ---------- วาด ---------- */
+const BONES=[[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
+let hudT=0;
+function draw(now){
+  requestAnimationFrame(draw);
+  c.fillStyle='#3b1013'; c.fillRect(0,0,W,H);
+  if(on&&video.videoWidth){ const b=cover(); c.save(); c.translate(W,0); c.scale(-1,1); c.drawImage(video,b.x,b.y,b.w,b.h); c.restore(); c.fillStyle='#0003'; c.fillRect(0,0,W,H); }
+  c.lineCap='round'; c.lineJoin='round';
+  if(on) for(const h of slots) if(h){
+    c.strokeStyle='#ff2d2d'; c.lineWidth=2.5; c.beginPath(); for(const [i,j] of BONES){ c.moveTo(...h.pts[i]); c.lineTo(...h.pts[j]); } c.stroke();
+    c.fillStyle='#7dff3c'; for(const p of h.pts){ c.beginPath(); c.arc(p[0],p[1],4,0,7); c.fill(); }
+    if(h.pinch){ c.strokeStyle='#fff'; c.lineWidth=2; c.beginPath(); c.arc(h.mid[0],h.mid[1],14,0,7); c.stroke(); }
+  }
+  for(const s of strings){
+    const a=px(s.a), b=px(s.b), n=note(s), L=dist(a,b)||1, nx=-(b[1]-a[1])/L, ny=(b[0]-a[0])/L;
+    const age=now-(s.t||-1e9), amp=(s.amp||0)*Math.exp(-age/420), hot=Math.exp(-age/500);
+    const path=k=>{ c.beginPath(); c.moveTo(...a); for(let i=1;i<=32;i++){ const t=i/32, w=k*amp*(Math.sin(Math.PI*t)+.35*Math.sin(2*Math.PI*t)*Math.cos(Math.PI*(s.at??.5))); c.lineTo(a[0]+(b[0]-a[0])*t+nx*w,a[1]+(b[1]-a[1])*t+ny*w); } };
+    const osc=Math.cos(age*.09);
+    if(amp>.6){ c.strokeStyle=`hsl(${n.hue} 100% 75% / .28)`; c.lineWidth=1.5; for(const k of [-1,1]){ path(k); c.stroke(); } }
+    path(osc);
+    c.strokeStyle=`hsl(${n.hue} 100% 65% / ${.28+.4*hot})`; c.lineWidth=9+8*hot; c.stroke();
+    c.strokeStyle=`hsl(${n.hue} 100% ${88+8*hot}%)`; c.lineWidth=2.6; c.stroke();
+    c.strokeStyle='#fff'; c.lineWidth=2; c.beginPath(); for(const e of [a,b]){ c.moveTo(e[0]+nx*8,e[1]+ny*8); c.lineTo(e[0]-nx*8,e[1]-ny*8); } c.stroke();
+    if(s.live||hot>.04||!on){
+      const x=(a[0]+b[0])/2+nx*-20, y=(a[1]+b[1])/2-Math.abs(ny)*18;
+      c.globalAlpha=s.live||!on?1:Math.min(1,hot*3); c.font='600 15px Sarabun,sans-serif'; c.textAlign='center'; c.textBaseline='middle';
+      c.lineWidth=4; c.strokeStyle='#22080acc'; c.strokeText(n.name,x,y); c.fillStyle='#fff'; c.fillText(n.name,x,y); c.globalAlpha=1;
+    }
+  }
+  if(on&&now-hudT>250){ hudT=now; const k=slots.filter(Boolean).length; $('fps').textContent=`${frames.length} fps  ${Math.round(ms)} ms`; $('cnt').textContent=`hands ${k}   points ${k*21}   strings ${strings.length}`; }
+}
+requestAnimationFrame(draw);
+if(location.hash==='#test') window.__t={onHands,get strings(){return strings},slots,note,size:()=>[W,H],log:()=>$('log').innerText,buf:(f,k)=>{audio();return pluckBuffer(f,k)}};
+}
+</script>
+</body>
+</html>

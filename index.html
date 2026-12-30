@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#a62a1e">
-<meta name="description" content="รวม 49 เกมธีมกรุงเก่า พร้อมความรู้การละเล่นไทยสำหรับเด็ก มวยไทย กีฬางานวัด การละเล่นไทย และเกมสมัยใหม่ เล่นได้ทั้งมือถือและคอม แม้ไม่ต่อเน็ต">
+<meta name="description" content="รวม 51 เกมธีมกรุงเก่า พร้อมความรู้การละเล่นไทยสำหรับเด็ก มวยไทย กีฬางานวัด การละเล่นไทย และเกมสมัยใหม่ เล่นได้ทั้งมือถือและคอม แม้ไม่ต่อเน็ต">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1794,6 +1794,7 @@ const SPOT=[
  {id:'shop',x:-23,z:-11,lz:-13,ly:6.2,k:'g',n:'เรือนช่างทอ',t:'แลกผ้าและเครื่องหัวด้วยเบี้ย',b:'เปิดตู้ผ้า',go:()=>shop()},
  {id:'book',x:-5.4,z:-9,lz:-11,ly:3.7,k:'g',n:'ลานคุณตา',t:'ฟังคุณตาเล่าเรื่องของเล่นสมัยก่อน ตอบคำถามรับเบี้ย',b:'นั่งฟังคุณตา',go:()=>book(null,'vil')},
  {id:'car',x:33.4,z:5.4,ly:4.4,k:'g',n:'สนามแข่งรถ',t:'แข่งรถรอบทุ่งนา เมืองเก่า และงานวัดกลางคืน',b:'ลงสนามแข่ง',go:()=>intro('car')},
+ {id:'gtr',x:16.4,z:5.2,ly:4.4,k:'g',n:'เวทีกีตาร์ลม',t:'ดีดกีตาร์กลางอากาศด้วยกล้อง เล่นตามเพลงหรือแจมกับวง',b:'ขึ้นเวที',go:()=>{location.href='guitar.html'}},
  {id:'cup',x:0,z:-12.6,ly:5,k:'g',n:'ถ้วยงานวัด',t:'แข่ง 5 เกมรวด รวมแต้มชิงถ้วย',b:'สมัครแข่ง',go:()=>cupStart()}];
 /* ═════════ เวียงกรุงเก่า: เมืองกำแพงล้อมคูน้ำ (ออกแบบขึ้นใหม่สำหรับเกม) ═════════ */
 const CT={z:-62,in:24,out:30};
@@ -3421,6 +3422,9 @@ function drawShop(){$('coin').textContent=`มี ${fmt(coins)} เบี้ย`
   for(const w of WARD)$('w_'+w.id).onclick=()=>{if(!own.includes(w.id)){if(coins<w.p){$('coin').textContent=`ขาดอีก ${w.p-coins} เบี้ย เล่นเกมเก็บเพิ่มก่อน`;Snd.fx('lane');return}coins-=w.p;own.push(w.id);save('coins',coins);save('own',own);Snd.fx('gate',2)}else Snd.fx('power');wear[w.k]=w.id;save('wear',wear);dress();drawShop()}}
 
 $('cards').innerHTML=SEC.map(([k,n,L])=>`<h3 data-k="${k}">${n}</h3>`+L.map(id=>`<button class="gc" id="g_${id}" data-k="${k}"><canvas width="360" height="230"></canvas><b>${(id==='run'?RUN:GAMES[id]).n}</b><small></small></button>`).join('')).join('');
+/* เกมดนตรีที่ใช้กล้อง อยู่หน้าแยก */
+$('cards').insertAdjacentHTML('afterbegin','<h3 data-k="f">ดนตรีกลางอากาศ</h3>'+[['guitar','กีตาร์ลม','ใช้กล้องหรือแตะจอ'],['airharp','พิณอากาศ','ใช้กล้องหรือแตะจอ']].map(([k,n,t])=>`<button class="gc" id="g_${k}" data-k="f"><canvas width="360" height="230"></canvas><b>${n}</b><small>${t}</small></button>`).join(''));
+for(const k of['guitar','airharp']){const b=$('g_'+k),i=new Image();i.onload=()=>b.firstChild.getContext('2d').drawImage(i,0,0,360,230);i.src=`thumb-${k}.webp`;b.onclick=()=>{location.href=k+'.html'}}
 $('chips').innerHTML=[['','ทั้งหมด'],['e','แนะนำ'],['f','เด่น'],['s','กีฬา'],['b','ลูกทุ่ง'],['t','ไทยเดิม'],['a','แอ็กชัน'],['z','ปริศนา']].map(([k,n])=>`<button id="ch_${k||'all'}" aria-pressed="${!k}">${n}</button>`).join('');
 [...$('chips').children].forEach(b=>b.onclick=()=>{const k=b.id.slice(3);[...$('chips').children].forEach(x=>x.setAttribute('aria-pressed',x===b));for(const h of $('cards').children)h.hidden=k==='e'?h.tagName==='H3'||!EZ.includes(h.id.slice(2)):k!=='all'&&h.dataset.k!==k;Snd.fx('tick')});
 for(const id of IDS)$('g_'+id).onclick=()=>{Snd.init();Snd.fx('tick');intro(id)};
@@ -3448,6 +3452,7 @@ function size(){const w=innerWidth||1,h=innerHeight||1;R.setPixelRatio(dpr);R.se
 const stickOff=()=>{stick.on=0;for(const k in keys)keys[k]=0;A.hold[0]=A.hold[1]=0};
 addEventListener('resize',()=>{if(G.state!=='list'||thumbs>98)size()});size();icons();dress();choose(sel);menu();draw(0);
 setEasy(easy);$('start').disabled=$('quick').disabled=$('glist').disabled=false;
+if(location.hash==='#list'){history.replaceState(null,'','./');list('all')}
 
 /* ลูปหลัก: ถ้าเครื่องช้าจะลดความละเอียดภาพเองเพื่อให้ลื่น */
 let t0=0,acc=0,cnt=0;
