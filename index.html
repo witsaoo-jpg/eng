@@ -3423,8 +3423,9 @@ function drawShop(){$('coin').textContent=`มี ${fmt(coins)} เบี้ย`
 
 $('cards').innerHTML=SEC.map(([k,n,L])=>`<h3 data-k="${k}">${n}</h3>`+L.map(id=>`<button class="gc" id="g_${id}" data-k="${k}"><canvas width="360" height="230"></canvas><b>${(id==='run'?RUN:GAMES[id]).n}</b><small></small></button>`).join('')).join('');
 /* เกมดนตรีที่ใช้กล้อง อยู่หน้าแยก */
+$('cards').insertAdjacentHTML('beforeend','<h3 data-k="f">สุขภาพ (ต้นแบบเพื่อการศึกษา)</h3><button class="gc" id="g_muebaan" data-k="f"><canvas width="360" height="230"></canvas><b>มือบาน</b><small>บริหารมือ ผู้รับเคมีบำบัด</small></button>');
 $('cards').insertAdjacentHTML('afterbegin','<h3 data-k="f">ดนตรีกลางอากาศ</h3>'+[['guitar','กีตาร์ลม','ใช้กล้องหรือแตะจอ'],['airharp','พิณอากาศ','ใช้กล้องหรือแตะจอ']].map(([k,n,t])=>`<button class="gc" id="g_${k}" data-k="f"><canvas width="360" height="230"></canvas><b>${n}</b><small>${t}</small></button>`).join(''));
-for(const k of['guitar','airharp']){const b=$('g_'+k),i=new Image();i.onload=()=>b.firstChild.getContext('2d').drawImage(i,0,0,360,230);i.src=`thumb-${k}.webp`;b.onclick=()=>{location.href=k+'.html'}}
+for(const k of['guitar','airharp','muebaan']){const b=$('g_'+k),i=new Image();i.onload=()=>b.firstChild.getContext('2d').drawImage(i,0,0,360,230);i.src=`thumb-${k}.webp`;b.onclick=()=>{location.href=k+'.html'}}
 $('chips').innerHTML=[['','ทั้งหมด'],['e','แนะนำ'],['f','เด่น'],['s','กีฬา'],['b','ลูกทุ่ง'],['t','ไทยเดิม'],['a','แอ็กชัน'],['z','ปริศนา']].map(([k,n])=>`<button id="ch_${k||'all'}" aria-pressed="${!k}">${n}</button>`).join('');
 [...$('chips').children].forEach(b=>b.onclick=()=>{const k=b.id.slice(3);[...$('chips').children].forEach(x=>x.setAttribute('aria-pressed',x===b));for(const h of $('cards').children)h.hidden=k==='e'?h.tagName==='H3'||!EZ.includes(h.id.slice(2)):k!=='all'&&h.dataset.k!==k;Snd.fx('tick')});
 for(const id of IDS)$('g_'+id).onclick=()=>{Snd.init();Snd.fx('tick');intro(id)};

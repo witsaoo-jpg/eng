@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>มือบาน: บริหารมือระหว่างรับเคมีบำบัด</title>
+<meta name="description" content="แอปต้นแบบช่วยบริหารมือสำหรับผู้ที่มีอาการชาปลายมือจากยาเคมีบำบัด มีภาพนำ กล้องนับครั้ง บันทึกอาการ และหลักฐานอ้างอิงทุกท่า">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#0d4d42">
+<style>
+@font-face{font-family:Chonburi;font-display:swap;src:url(chonburi-thai-400-normal.woff2) format('woff2');unicode-range:U+0E01-0E5B,U+200C-200D,U+25CC}
+@font-face{font-family:Chonburi;font-display:swap;src:url(chonburi-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:Sarabun;font-weight:500;font-display:swap;src:url(sarabun-thai-500-normal.woff2) format('woff2');unicode-range:U+0E01-0E5B,U+200C-200D,U+25CC}
+@font-face{font-family:Sarabun;font-weight:500;font-display:swap;src:url(sarabun-latin-500-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:Sarabun;font-weight:700 800;font-display:swap;src:url(sarabun-thai-700-normal.woff2) format('woff2');unicode-range:U+0E01-0E5B,U+200C-200D,U+25CC}
+@font-face{font-family:Sarabun;font-weight:700 800;font-display:swap;src:url(sarabun-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F}
+:root{color-scheme:light;--leaf:#0d4d42;--leaf2:#1b6f5f;--lotus:#c42a66;--blush:#fde9ef;--ink:#12302a;--soft:#4b655f}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:#fff;color:var(--ink);font:500 18px/1.6 Sarabun,"Noto Sans Thai",Thonburi,sans-serif;-webkit-tap-highlight-color:transparent}
+h1,h2{font-family:Chonburi,Sarabun,serif;font-weight:400;line-height:1.3;margin:0}
+h2{font-size:28px}h3{font-size:20px;margin:26px 0 6px}
+p{margin:0 0 12px}
+button,select,input{font:700 18px/1.3 Sarabun,"Noto Sans Thai",sans-serif;color:var(--ink);background:var(--blush);border:0;border-radius:14px;min-height:54px;padding:10px 18px}
+button{cursor:pointer;touch-action:manipulation}button:active{transform:translateY(1px)}
+:focus-visible{outline:4px solid #f0a92e;outline-offset:2px}
+[aria-pressed=true]{background:var(--leaf);color:#fff}
+.go{background:var(--lotus);color:#fff;font-size:21px;min-height:64px}
+.line{background:#fff;box-shadow:inset 0 0 0 2px var(--leaf)}
+[hidden]{display:none!important}
+main>section{max-width:820px;margin:auto;padding:max(16px,env(safe-area-inset-top)) 18px 40px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.row{display:flex;flex-wrap:wrap;gap:10px}.row>*{flex:1 1 170px}
+.note{background:var(--blush);border-radius:14px;padding:12px 16px}
+.warn{background:#7d1238;color:#fff;border-radius:14px;padding:14px 18px}
+.small{font-size:16px;color:var(--soft)}
+.nrs{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:4px;margin:6px 0 4px}
+.nrs button{padding:0;min-height:52px;border-radius:9px}
+.ends{display:flex;justify-content:space-between;font-size:15px;color:var(--soft);margin-bottom:16px}
+.chk{display:grid;gap:8px}.chk label{display:flex;gap:12px;align-items:flex-start;background:var(--blush);border-radius:12px;padding:12px 14px}
+.chk input{min-height:0;width:26px;height:26px;flex:none;margin:2px 0 0;accent-color:var(--lotus)}
+@media(max-width:520px){.nrs{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media print{button,.noprint{display:none!important}main>section{padding:0;max-width:none}body{font-size:12pt}}
+</style>
+</head>
+<body>
+<main>
+
+<style>
+#home{padding:0;max-width:none}
+#hero{position:relative;background:var(--leaf);color:#fff;overflow:hidden}
+#hc{display:block;width:100%;height:min(54vh,460px)}
+#ht{position:absolute;left:0;right:0;top:0;padding:max(14px,env(safe-area-inset-top)) 18px;max-width:1000px;margin:auto;pointer-events:none}
+#ht button{pointer-events:auto;min-height:44px;font-size:16px;background:#ffffff26;color:#fff}
+#ht h1{font-size:clamp(44px,10vw,72px);margin-top:10px}
+#ht p{max-width:15em;font-size:19px}
+#hb{max-width:820px;margin:auto;padding:20px 18px 40px}
+#days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:6px 0 16px}
+#days div{text-align:center;font-size:15px;color:var(--soft)}
+#days i{display:block;height:34px;border-radius:10px;background:var(--blush);margin-bottom:2px;font:800 17px/34px Sarabun;font-style:normal;color:#fff}
+#days .y{background:var(--leaf2)}
+</style>
+<section id="home">
+  <div id="hero"><canvas id="hc" aria-hidden="true"></canvas>
+    <div id="ht"><button id="back">กลับกรุงเก่า</button><h1>มือบาน</h1><p>บริหารมือวันละ 8–12 นาที ระหว่างรับยาเคมีบำบัด</p></div></div>
+  <div id="hb">
+    <p id="hello" style="font-weight:700"></p>
+    <div id="days"></div>
+    <button class="go" id="begin" style="width:100%;margin-bottom:10px">เริ่มบริหารมือ</button>
+    <div class="row"><button id="toTap">ทดสอบเคาะนิ้ว 15 วินาที</button><button id="toWeek">ถามกิจวัตรประจำสัปดาห์</button></div>
+    <h3>สำหรับพยาบาลและอาจารย์</h3>
+    <div class="row"><button class="line" id="toNurse">สรุปผล</button><button class="line" id="toEv">หลักฐานและที่มาของท่า</button><button class="line" id="demo">สาธิตโดยไม่ใช้กล้อง</button></div>
+    <p class="small" style="margin-top:18px">ต้นแบบเพื่อการศึกษา ยังไม่ผ่านการรับรองจากผู้เชี่ยวชาญ ไม่ใช้วินิจฉัยหรือแทนการรักษา ภาพจากกล้องประมวลผลในเครื่อง ไม่บันทึกและไม่ส่งออก</p>
+  </div>
+</section>
+
+<section id="pre" hidden>
+  <div class="top"><h2>ก่อนเริ่ม</h2><button data-home>กลับ</button></div>
+  <h3 style="margin-top:0">วันนี้มีข้อใดต่อไปนี้ไหม</h3>
+  <div class="chk" id="flags"></div>
+  <h3>กำลังให้ยาหรือน้ำเกลือทางเส้นที่มือหรือแขนข้างไหน</h3>
+  <div class="row" id="iv" role="group"></div>
+  <h3>วันนี้บริหารมือข้างไหน</h3>
+  <div class="row" id="hand" role="group"></div>
+  <h3>ตอนนี้ชาที่มือแค่ไหน</h3><div class="nrs" id="n0"></div><div class="ends"><span>0 ไม่ชา</span><span>10 ชามากที่สุด</span></div>
+  <h3>ตอนนี้ปวดมือแค่ไหน</h3><div class="nrs" id="p0"></div><div class="ends"><span>0 ไม่ปวด</span><span>10 ปวดมากที่สุด</span></div>
+  <h3>ความยาว</h3><div class="row" id="len" role="group"></div>
+  <div class="warn" id="block" role="alert" style="margin:18px 0" hidden></div>
+  <div class="row" style="margin-top:20px"><button class="go" id="goCam">เริ่ม ใช้กล้องนับ</button><button class="line" id="goFollow">เริ่ม ทำตามภาพ ไม่ใช้กล้อง</button></div>
+  <p id="cmsg" role="status" style="margin-top:12px"></p>
+</section>
+
+<style>
+#play{position:fixed;inset:0;max-width:none;padding:0;background:var(--leaf);color:#fff;display:flex;flex-direction:column}
+#ph{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:max(10px,env(safe-area-inset-top)) 14px 6px}
+#ph h2{font-size:clamp(23px,5vw,32px)}
+#cnt{font:800 30px/1 Sarabun;white-space:nowrap}
+#say{padding:0 14px 8px;font-size:clamp(18px,3.4vw,23px);line-height:1.4;min-height:3.1em;margin:0}
+#sw{position:relative;flex:1;min-height:0}
+#sc{position:absolute;inset:0;width:100%;height:100%}
+#pf{display:flex;gap:8px;padding:10px 14px max(12px,env(safe-area-inset-bottom))}
+#pf button{flex:1;padding:8px 6px;font-size:17px}
+#ouch{background:#fff;color:#7d1238}
+#sheet{position:absolute;inset:0;background:#0d4d42e8;display:grid;place-items:center;padding:16px;text-align:center}
+#sheet>div{max-width:460px;display:grid;gap:12px}
+</style>
+<section id="play" hidden>
+  <div id="ph"><h2 id="en"></h2><span id="cnt"></span></div>
+  <p id="say" aria-live="polite"></p>
+  <div id="sw"><canvas id="sc" aria-label="ภาพนำและภาพมือ"></canvas><div id="sheet" hidden></div></div>
+  <div id="pf"><button id="voice">เสียง: เปิด</button><button id="next">ข้ามท่านี้</button><button id="ouch">หยุด รู้สึกไม่ดี</button></div>
+</section>
+
+<section id="post" hidden>
+  <div class="top"><h2 id="ph2">เสร็จแล้ว เก่งมาก</h2></div>
+  <p id="psum"></p>
+  <h3>ตอนนี้ชาที่มือแค่ไหน</h3><div class="nrs" id="n1"></div><div class="ends"><span>0 ไม่ชา</span><span>10 ชามากที่สุด</span></div>
+  <h3>ตอนนี้ปวดมือแค่ไหน</h3><div class="nrs" id="p1"></div><div class="ends"><span>0 ไม่ปวด</span><span>10 ปวดมากที่สุด</span></div>
+  <h3>รู้สึกหนักแค่ไหน</h3><div class="nrs" id="e1"></div><div class="ends"><span>0 สบายมาก</span><span>10 หนักที่สุด</span></div>
+  <div class="warn" id="pw" role="alert" hidden></div>
+  <button class="go" id="savep" style="width:100%;margin-top:14px">บันทึก</button>
+</section>
+
+<section id="tap" hidden>
+  <div class="top"><h2>ทดสอบเคาะนิ้ว</h2><button data-home>กลับ</button></div>
+  <p>วางเครื่องบนโต๊ะ ใช้นิ้วชี้กับนิ้วกลางของมือเดียว แตะสองปุ่มสลับกันให้เร็วและสม่ำเสมอ 15 วินาที</p>
+  <div class="row" id="th" role="group"></div>
+  <p id="tr" style="font-size:24px;font-weight:800;margin:18px 0 10px" role="status">แตะปุ่มไหนก็ได้เพื่อเริ่ม</p>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><button id="t0" style="height:34vh;font-size:26px">นิ้วชี้</button><button id="t1" style="height:34vh;font-size:26px">นิ้วกลาง</button></div>
+  <p class="small" style="margin-top:14px">ใช้ดูแนวโน้มของตัวเองเท่านั้น ยังไม่มีค่าปกติหรือจุดตัดที่ผ่านการตรวจสอบ</p>
+</section>
+
+<section id="week" hidden>
+  <div class="top"><h2>กิจวัตรสัปดาห์นี้</h2><button data-home>กลับ</button></div>
+  <p>สัปดาห์ที่ผ่านมา ทำสิ่งเหล่านี้ด้วยมือลำบากแค่ไหน</p><div id="wq"></div>
+  <button class="go" id="wsave" style="width:100%;margin-top:18px">บันทึก</button>
+  <p class="small" style="margin-top:12px">คำถามชุดนี้แต่งขึ้นเพื่อดูแนวโน้ม ไม่ใช่แบบประเมินมาตรฐาน งานวิจัยควรใช้แบบประเมินที่ขออนุญาตแล้ว เช่น EORTC QLQ-CIPN20</p>
+</section>
+
+<style>
+.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}
+.kp div{background:var(--blush);border-radius:14px;padding:12px 14px;font-size:16px;line-height:1.4}.kp b{display:block;font:800 32px/1.1 Sarabun}
+#grid{display:grid;grid-template-columns:repeat(14,1fr);gap:4px}#grid i{aspect-ratio:1;border-radius:5px;background:var(--blush)}#grid .y{background:var(--leaf2)}#grid .f{background:none;box-shadow:inset 0 0 0 1px #d9c3cb}
+.sv{width:100%;height:210px;display:block}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:16px;line-height:1.45}th,td{text-align:left;vertical-align:top;padding:9px 10px 9px 0;border-bottom:1px solid #d5e2de}th{color:var(--leaf)}
+</style>
+<section id="nurse" hidden>
+  <div class="top"><h2>สรุปผล</h2><button data-home>กลับ</button></div>
+  <div class="row noprint"><label style="flex:2 1 240px">รหัสผู้ใช้ (ห้ามใส่ชื่อหรือ HN)<br><input id="code" maxlength="12" autocomplete="off" style="width:100%"></label><button id="sample" aria-pressed="false">ดูข้อมูลตัวอย่าง</button></div>
+  <div class="warn" id="isS" style="margin-top:12px" hidden>ข้อมูลตัวอย่างที่แต่งขึ้น ไม่ใช่ผู้ป่วยจริง</div>
+  <div id="nb"></div>
+  <div class="row noprint" style="margin-top:18px"><button id="copy">คัดลอกสรุป</button><button id="csv">ดาวน์โหลด CSV</button><button id="prt">พิมพ์</button><button id="wipe" class="line">ลบข้อมูลในเครื่อง</button></div>
+  <p id="nmsg" role="status" class="small" style="margin-top:10px"></p>
+</section>
+
+<section id="ev" hidden>
+  <div class="top"><h2>หลักฐานและที่มาของท่า</h2><button data-home>กลับ</button></div>
+  <p><b>การบริหารมืออาจช่วยลดอาการและคงการใช้มือได้ แต่หลักฐานยังไม่แน่ชัด</b> งานทดลองส่วนใหญ่มีผู้ร่วมไม่ถึง 80 คน ปิดบังกลุ่มไม่ได้ และมีงานที่ไม่พบผล แนวทาง ASCO 2020 จึงยังไม่ออกคำแนะนำให้ใช้การออกกำลังกายนอกงานวิจัย แต่ระบุว่าค่อนข้างปลอดภัย</p>
+  <p class="note">ยังไม่มีงานใดทดสอบ "เกมกล้องนับท่าบริหารมือ" ในผู้มีอาการชาจากเคมีบำบัดเท่าที่ค้นพบ นี่คือช่องว่างที่ต้นแบบนี้เสนอให้ศึกษา</p>
+  <h3>ท่าในแอปมาจากไหน</h3><div class="tw"><table id="emap"></table></div>
+  <h3>งานวิจัยหลัก</h3><div class="tw"><table id="est"></table></div>
+  <p class="small">* อ่านจากบทคัดย่อเท่านั้น &nbsp; † อ่านฉบับก่อนตีพิมพ์ฉบับเต็ม ฉบับตีพิมพ์มีประกาศแก้ไขที่ยังไม่ได้เปิดอ่าน</p>
+  <h3>ข้อจำกัดของแอป</h3>
+  <ul><li>งานของ Uysal และ Eroğlu ให้บริหารทั้งมือและเท้า แต่แอปนี้มีเฉพาะมือ จึงคาดผลเท่ากันไม่ได้</li><li>กล้องใช้นับว่า "ทำท่าแล้ว" ไม่ใช้วัดองศา งานของ Sprague 2025 พบว่า MediaPipe คลาดเคลื่อนเฉลี่ย 22.5 องศา และแย่ลงเมื่อขยับเร็ว</li><li>แบบทดสอบเคาะนิ้วเป็นข้อมูลสำรวจ งานของ Chen 2025 พบว่าการเคาะนิ้วเป็นตัวแปรสำคัญที่สุดในโมเดลตรวจอาการที่มือ แต่ทั้งโมเดลยังแยกผู้มีอาการได้ไม่ดีพอ (AUC 67.9%)</li><li>เกณฑ์หยุด (ปวดตั้งแต่ 7 หรือปวดเพิ่มตั้งแต่ 2) ผู้พัฒนาตั้งขึ้นเพื่อความปลอดภัย ต้องให้ผู้เชี่ยวชาญรับรอง</li></ul>
+  <h3>สิ่งที่ต้องทำก่อนใช้กับผู้ป่วย</h3>
+  <ol><li>นักกายภาพหรือนักกิจกรรมบำบัด แพทย์มะเร็ง และพยาบาล ตรวจความตรงของเนื้อหา</li><li>ขอจริยธรรมการวิจัย และตรวจว่าเข้าข่ายเครื่องมือแพทย์หรือไม่</li><li>ทดสอบการนับเทียบกับคนนับ แล้วจึงศึกษาความเป็นไปได้</li></ol>
+</section>
+</main>
+
+<script>
+{
+const $=i=>document.getElementById(i),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t,ez=t=>t<.5?2*t*t:1-(2-2*t)**2/2;
+const KEY='muebaan.v1';let DB={code:'',ses:[],wk:[],tap:[]};try{DB=Object.assign(DB,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch{}
+const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(DB))}catch{}};
+const day=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`,back=n=>{const d=new Date();d.setHours(12);d.setDate(d.getDate()-n);return day(d)};
+const show=id=>{for(const s of document.querySelectorAll('main>section'))s.hidden=s.id!==id;scrollTo(0,0);if(id==='home')home()};
+for(const b of document.querySelectorAll('[data-home]'))b.onclick=()=>show('home');
+const pickRow=(el,opts,val,cb)=>{el.innerHTML=opts.map(([v,t])=>`<button data-v="${v}" aria-pressed="${v===val}">${t}</button>`).join('');for(const b of el.children)b.onclick=()=>{for(const x of el.children)x.setAttribute('aria-pressed',x===b);cb(b.dataset.v)}};
+const nrs=(id,cb)=>{const e=$(id);e.innerHTML=Array.from({length:11},(_,i)=>`<button aria-pressed="false" aria-label="ระดับ ${i}">${i}</button>`).join('');[...e.children].forEach((b,i)=>b.onclick=()=>{for(const x of e.children)x.setAttribute('aria-pressed',x===b);cb(i)})};
+
+/* ───────── ท่าบริหาร ที่มาอยู่ในหน้า "หลักฐาน" ───────── */
+const FN=['นิ้วชี้','นิ้วกลาง','นิ้วนาง','นิ้วก้อย'];
+const EX=[
+ {id:'roll',n:'ม้วนนิ้วกำ แล้วคลี่แบ',r:8,c:4.4,s:'หันฝ่ามือเข้าหากล้อง ค่อยๆ ม้วนนิ้วกำมือเท่าที่ไหว แล้วคลี่ออกให้สุด',src:'Uysal 2025: ม้วนนิ้ว (rolling the fingers) 8–10 ครั้ง',ad:'ใช้ตามเดิม'},
+ {id:'tilt',n:'โยกข้อมือซ้ายขวา',r:8,c:5,s:'แขนอยู่นิ่ง แบมือ แล้วโยกเฉพาะข้อมือไปทางซ้าย และทางขวา ช้าๆ',src:'Uysal 2025: ยืดข้อมือ (stretching the wrist)',ad:'ปรับเป็นโยกซ้ายขวา เพราะกล้องด้านหน้าเห็นชัดกว่ากระดกขึ้นลง'},
+ {id:'tap',n:'เคาะนิ้วทีละนิ้ว',r:8,c:2.6,s:'แบมือไว้ งอลงทีละนิ้วเหมือนเคาะโต๊ะ แล้วเหยียดกลับ',src:'Uysal 2025: เคาะนิ้ว (tapping the fingers)',ad:'กำหนดลำดับนิ้ว ชี้ กลาง นาง ก้อย'},
+ {id:'thumb',n:'กวาดนิ้วโป้ง',r:8,c:4,s:'กางนิ้วโป้งออก แล้วกวาดข้ามฝ่ามือไปหาโคนนิ้วก้อย แล้วกางกลับ',src:'Uysal 2025: หมุนนิ้วโป้ง (circling the thumbs)',ad:'ปรับเป็นกวาดข้ามฝ่ามือ เพื่อให้กล้องนับได้'},
+ {id:'opp',n:'จีบนิ้วทีละนิ้ว',r:8,c:3,s:'เอาปลายนิ้วโป้งแตะปลายนิ้วที่บอก ให้เป็นวงกลม แล้วคลายออก',src:'Ikio 2022: ฝึกแรงหนีบนิ้ว (pinch) อย่างน้อย 3 วันต่อสัปดาห์',ad:'ต้นฉบับใช้เครื่องบริหารนิ้วที่ 40–60% ของแรงสูงสุด แอปไม่ใส่แรงต้าน'},
+ {id:'ball',n:'บีบบอลนุ่มค้าง 10 วินาที',r:8,c:13,s:'วางบอลนุ่มในฝ่ามือ บีบเบาๆ ค้างไว้ 10 วินาที แล้วคลาย ไม่มีบอลให้กำผ้าม้วน',src:'Uysal 2025: บีบบอล 10 วินาทีแล้วคลาย 8–10 ครั้ง',ad:'ใช้ตามเดิม'},
+ {id:'rub',n:'กลิ้งบอลระหว่างสองมือ',t:60,s:'วางบอลไว้ระหว่างฝ่ามือสองข้าง กลิ้งเบาๆ ให้ทั่วฝ่ามือและนิ้ว ไม่มีบอลให้ถูฝ่ามือเบาๆ',src:'Uysal 2025: กลิ้งบอลด้วยแรงเบา (sensory exercise)',ad:'ผู้พัฒนากำหนดเวลา 60 วินาที',two:1},
+ {id:'tex',n:'ทายพื้นผิว',t:60,s:'หลับตา ใช้ปลายนิ้วลูบของใกล้ตัวทีละชิ้น เช่น ผ้า กระดาษ ช้อน แล้วทายว่าคืออะไร ไม่ใช้ของร้อน เย็นจัด หรือมีคม',src:'Ikio 2022: แยกวัสดุจากพื้นผิว (sensory training)',ad:'ใช้ของใกล้ตัว ผู้พัฒนากำหนดเวลา 60 วินาที',two:1}
+];
+const STUD=[
+ ['Ikio 2022 †','10.1007/s00520-022-06846-5','42 คน มะเร็งเลือดและทางเดินอาหาร','กิจวัตรที่ใช้มือถดถอยน้อยกว่ากลุ่มควบคุม 7.23 คะแนน (95% CI 0.35–14.10) แต่คะแนนเสียบหมุดแย่กว่า และเหลือวิเคราะห์ 29 คน','ผลบวกบางส่วน'],
+ ['Uysal 2025','10.1007/s00520-025-09145-x','79 คน มะเร็งเต้านม 8 สัปดาห์','อาการระดับ 2 ขึ้นไป: กลุ่มควบคุม 57.7% บอลนวด 19.2% บอลบีบ 11.1% (3 ใน 27 คน บทความพิมพ์ 1.1%) กลุ่มควบคุมมีอาการมากกว่าตั้งแต่ต้น และไม่ปิดบังกลุ่ม','ผลบวก'],
+ ['Eroğlu 2024 *','10.1016/j.ejon.2024.102641','39 คน มะเร็งลำไส้ 8 สัปดาห์','ปวดน้อยกว่าตั้งแต่สัปดาห์ที่ 4 อาการน้อยกว่าในสัปดาห์ที่ 8 การหกล้มไม่ต่าง มีประกาศแก้ไขปี 2026 ที่ยังไม่ได้เปิดอ่าน','ผลบวก'],
+ ['Wang 2025 *','10.1007/s00520-025-10121-8','74 คน มะเร็งเต้านม ระหว่างรับ taxane','ความรุนแรงของอาการและคุณภาพชีวิตไม่ต่างจากกลุ่มดูแลปกติ','ไม่พบผล'],
+ ['Andersen Hammond 2020 *','10.1177/1545968319899918','48 คน ท่าเคลื่อนเส้นประสาทแขน','แนวโน้มปวดน้อยกว่า (OR 0.41, 95% CI 0.17–1.01) แรงบีบมือดีกว่า','ก้ำกึ่ง'],
+ ['Siebert 2025','10.1007/s00520-025-09712-2','50 คน จบ 40 คน 12 สัปดาห์','ทำได้จริงและไม่มีเหตุร้ายแรง แต่อาการที่มือแย่ลงทั้งสองกลุ่ม ไม่มีกลุ่มใดดีกว่าชัดเจน','เป็นไปได้ ยังไม่พิสูจน์ผล'],
+ ['Hwang 2025 *','10.1097/NCC.0000000000001322','34 คน มะเร็งลำไส้ ใช้แอป 6 สัปดาห์','กลุ่มแอปออกกำลังนานกว่า และอาการน้อยกว่ากลุ่มสมุดคู่มือ','ผลบวก'],
+ ['Han 2026 *','10.3389/fonc.2026.1878533','ทบทวน 19 กลุ่มศึกษา เกมออกกำลังในผู้ป่วยมะเร็ง','ทำได้จริงและยอมรับได้ แต่ผลต่อความปวดไม่สอดคล้องกัน','เป็นไปได้'],
+ ['Loprinzi 2020 (ASCO)','10.1200/JCO.20.01399','แนวทางเวชปฏิบัติ','ไม่ออกคำแนะนำเรื่องการออกกำลังกายนอกงานวิจัย คุณภาพหลักฐานต่ำ','ยังไม่แนะนำ'],
+ ['Sprague 2025','10.3390/s25185716','11 คน เทียบ MediaPipe กับ Vicon','คลาดเคลื่อนเฉลี่ย 22.5 องศา และแย่ลงเมื่อขยับเร็ว','ข้อจำกัดกล้อง'],
+ ['Chen 2025','10.2196/65615','45 คน แอปติดตามอาการ','การเคาะนิ้วมีน้ำหนักมากที่สุดในโมเดลอาการที่มือ แต่แยกผู้มีอาการได้ไม่ดี (AUC 67.9%)','ใช้สำรวจเท่านั้น']
+];
+$('emap').innerHTML='<tr><th>ท่า</th><th>ที่มา</th><th>สิ่งที่ปรับ</th></tr>'+EX.map(e=>`<tr><td><b>${e.n}</b><br>${e.r?e.r+' ครั้ง':e.t+' วินาที'}</td><td>${e.src}</td><td>${e.ad}</td></tr>`).join('');
+$('est').innerHTML='<tr><th>งาน</th><th>ใครและเท่าไร</th><th>พบอะไร</th><th>ทิศทาง</th></tr>'+STUD.map(s=>`<tr><td><a href="https://doi.org/${s[1]}" target="_blank" rel="noopener">${s[0]}</a></td><td>${s[2]}</td><td>${s[3]}</td><td><b>${s[4]}</b></td></tr>`).join('');
+
+/* ───────── มือจำลอง 21 จุด (หน่วย: ข้อมือถึงโคนนิ้วกลาง = 1) ใช้เป็นภาพนำและใช้ทดสอบตัวนับ ───────── */
+const D=Math.PI/180,MC=[[-.34,-.93],[-.08,-1],[.15,-.95],[.36,-.82]],LN=[[.45,.27,.22],[.5,.31,.23],[.46,.29,.23],[.36,.2,.2]],SP=[-9,-1,6,14];
+function model(fx,th,rot=0,side=1){ // fx[นิ้ว]=[MCP,PIP,DIP] องศา, th=ปลายนิ้วโป้ง, side 1=ขวา -1=ซ้าย
+  const p=Array(21);p[0]=[0,0,0];
+  MC.forEach((m,k)=>{let q=[m[0],m[1],0],a=0;p[5+k*4]=q;const s=SP[k]*D*(1-clamp(fx[k][0]/90,0,1)*.7);LN[k].forEach((l,j)=>{a+=fx[k][j]*D;q=[q[0]+Math.sin(s)*Math.cos(a)*l,q[1]-Math.cos(s)*Math.cos(a)*l,q[2]-Math.sin(a)*l];p[6+k*4+j]=q})});
+  const b=[-.24,-.2,-.03],v=[th[0]-b[0],th[1]-b[1],th[2]-b[2]],bow=.14;p[1]=b;p[2]=[b[0]+v[0]*.36-bow*.7,b[1]+v[1]*.36-bow*.1,b[2]+v[2]*.36-bow*.4];p[3]=[b[0]+v[0]*.7-bow*.5,b[1]+v[1]*.7,b[2]+v[2]*.7-bow*.5];p[4]=th;
+  const c=Math.cos(rot),s=Math.sin(rot);return p.map(([x,y,z])=>[(x*c-y*s)*side,x*s+y*c,z]);
+}
+const OUT=[-.86,-.86,-.05],flat=()=>[[4,5,3],[3,4,3],[4,5,3],[6,6,4]],mix=(a,b,t)=>a.map((x,i)=>lerp(x,b[i],t));
+const pulse=u=>u<.35?ez(u/.35):u<.55?1:u<.9?1-ez((u-.55)/.35):0;
+function pose(id,u,i,side){ // u เฟส 0-1, i ครั้งที่
+  const f=flat(),t=pulse(u),k=i%4;
+  if(id==='roll')return model(f.map((x,j)=>mix(x,[78,98,58],ez(clamp(t*1.3-(3-j)*.09,0,1)))),mix(OUT,[-.02,-.72,-.42],ez(clamp(t*1.4-.4,0,1))),0,side);
+  if(id==='tilt'){const a=Math.sin(u*2*Math.PI);return model(f,OUT,a*24*D*side*-1,side)}
+  if(id==='tap'){f[k]=mix(f[k],[62,34,12],t);return model(f,OUT,0,side)}
+  if(id==='thumb')return model(f,mix(OUT,[.24,-.6,-.24],t),0,side);
+  if(id==='opp'){f[k]=mix(f[k],[52,52+k*4,24],t);const tip=model(f,OUT)[8+k*4];return model(f,mix(OUT,[tip[0]-.03,tip[1]+.03,tip[2]],t),0,side)}
+  if(id==='ball'){const h=u<.1?ez(u/.1):u<.86?1:1-ez((u-.86)/.14);return model(f.map(x=>mix([20,20,10],[58,72,40],h)),mix([-.8,-.8,-.2],[-.3,-1.0,-.62],h),0,side)}
+  return model(f,OUT,Math.sin(u*2*Math.PI)*5*D,side);
+}
+const SK='#f1b68d',SD='#b8683f';
+function drawHand(c,p,x,y,s,o={}){
+  const q=p.map(a=>[x+a[0]*s,y+a[1]*s,a[2]]),w=[.125,.13,.12,.105],cap=(a,b,r,col)=>{c.strokeStyle=col;c.lineWidth=r*2*s;c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.stroke()};c.save();c.lineCap='round';c.lineJoin='round';
+  const both=(g)=>{g(SD,.022);g(SK,0)};
+  both((col,e)=>{c.strokeStyle=c.fillStyle=col;c.lineWidth=(.24+e*2)*s;c.beginPath();for(const i of[0,1,5,9,13,17])c[i?'lineTo':'moveTo'](q[i][0],q[i][1]);c.closePath();c.fill();c.stroke();const d=[q[0][0]-q[9][0],q[0][1]-q[9][1]];if(o.arm!==0){c.lineWidth=(.5+e*2)*s;c.beginPath();c.moveTo(q[0][0],q[0][1]-.02*s);c.lineTo(q[0][0]+(o.tilt?0:d[0]*.6),q[0][1]+s*.95);c.stroke()}});
+  const parts=[0,1,2,3].map(k=>({z:q[7+k*4][2]+q[8+k*4][2],f:()=>both((col,e)=>{for(let j=0;j<3;j++)cap(q[5+k*4+j],q[6+k*4+j],w[k]-j*.012+e,col)}),k}));
+  if(o.ball)parts.push({z:-.5,f:()=>{c.fillStyle='#e8a92f';c.beginPath();c.arc((q[9][0]+q[0][0])/2,(q[9][1]*1.35+q[0][1]*.65)/2,.36*s,0,7);c.fill()}});
+  parts.push({z:q[4][2]*2+.01,f:()=>both((col,e)=>{cap(q[1],q[2],.17+e,col);cap(q[2],q[3],.14+e,col);cap(q[3],q[4],.115+e,col)})});
+  parts.sort((a,b)=>b.z-a.z).forEach(a=>a.f());
+  if(o.hi!==undefined)for(const i of o.hi){c.fillStyle='#c42a66';c.beginPath();c.arc(q[i][0],q[i][1],.07*s,0,7);c.fill()}
+  c.restore();
+}
+function lotus(c,x,y,s,open,n){ // open = จำนวนกลีบที่บาน
+  c.save();c.translate(x,y);c.fillStyle='#2f8a6d';c.beginPath();c.ellipse(0,s*.18,s*1.35,s*.3,0,0,7);c.fill();c.fillStyle='#247359';c.beginPath();c.moveTo(0,s*.18);c.lineTo(s*1.2,s*.02);c.lineTo(s*1.3,s*.24);c.fill();
+  const pet=(a,l,w,col)=>{c.save();c.rotate(a);c.fillStyle=col;c.beginPath();c.moveTo(0,0);c.bezierCurveTo(-w,-l*.35,-w*.75,-l*.8,0,-l);c.bezierCurveTo(w*.75,-l*.8,w,-l*.35,0,0);c.fill();c.restore()};
+  const idx=[...Array(n).keys()].sort((a,b)=>Math.abs(b-(n-1)/2)-Math.abs(a-(n-1)/2));
+  for(const i of idx){const on=clamp(open-idx.length+1+idx.slice().reverse().indexOf(i)+0,0,1),ord=idx.slice().reverse().indexOf(i),k=clamp(open-ord,0,1),a=((i/(n-1||1))-.5)*2.5;pet(a*lerp(.12,1,k),s*lerp(.72,1,k),s*lerp(.12,.27,k),k>.02?(i%2?'#f07ba3':'#f9a3c0'):'#7fae92')}
+  c.fillStyle='#ffd25e';if(open>=n){c.beginPath();c.arc(0,-s*.12,s*.16,0,7);c.fill()}c.restore();
+}
+
+/* ───────── ตัวนับ: รับ 21 จุด คืนสถานะ ───────── */
+const d3=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
+const curlOf=(p,k)=>clamp(1-(d3(p[8+k*4],p[0])/(d3(p[5+k*4],p[0])||1)-.95)/.85,0,1);
+function counter(id,rng){
+  let st=0,n=0,t0=0,hold=0,last=0,base=null,bs=[],lr=0,msg='',goal=0;const R=()=>Math.max(.3,rng[1]-rng[0]),nc=v=>(v-rng[0])/R();
+  const rep=()=>{n++;st=0;return true};
+  return{get n(){return n},get msg(){return msg},get goal(){return goal},get st(){return st},
+   feed(im,w,t){ // im=พิกัดภาพ, w=พิกัด 3 มิติ, t=วินาที
+    const dt=last?Math.min(.3,t-last):0;last=t;msg='';const cu=[0,1,2,3].map(k=>nc(curlOf(w,k))),av=(cu[0]+cu[1]+cu[2]+cu[3])/4,pm=d3(w[0],w[9])||1;
+    if(id==='roll'){goal=st?1-av:av;if(!st){if(av<.3&&!t0)t0=t;if(av>.7&&t0){if(t-t0<.5)msg='ช้าลงอีกนิด';st=1}}else if(av<.3){t0=t;return rep()}}
+    else if(id==='ball'){if(av>.38){hold+=dt;goal=hold/10;st=1;if(hold>=10){msg='คลายมือได้';goal=1}}else if(hold>=10){hold=0;goal=0;return rep()}else if(hold>0&&av<.2){hold=Math.max(0,hold-dt*2);goal=hold/10;if(st)msg='บีบค้างต่ออีกนิด'}}
+    else if(id==='tap'){const k=n%4,o=(cu.reduce((a,b)=>a+b,0)-cu[k])/3,df=cu[k]-o;goal=clamp(df/.22,0,1);if(!st){if(df>.22&&cu[k]>=Math.max(...cu)-1e-6)st=1}else if(df<.1)return rep()}
+    else if(id==='opp'){const k=n%4,ds=[0,1,2,3].map(j=>d3(w[4],w[8+j*4])/pm);goal=clamp(1-(ds[k]-.3)/.8,0,1);const m=Math.min(...ds);if(!st){if(ds[k]<.34&&ds[k]<=m+.06)st=1;else if(m<.25)msg='ลองแตะ'+FN[k]}else if(ds[k]>.52)return rep()}
+    else if(id==='thumb'){const a=w[5],v=[0,1,2].map(i=>w[17][i]-a[i]),u=[0,1,2].reduce((s,i)=>s+(w[4][i]-a[i])*v[i],0)/(v[0]**2+v[1]**2+v[2]**2||1);goal=clamp((u+.2)/.7,0,1);if(!t0){if(u<-.2)t0=1}else if(!st){if(u>.45&&av<.5)st=1}else if(u<-.2)return rep()}
+    else if(id==='tilt'){const a=Math.atan2(im[9][0]-im[0][0],im[0][1]-im[9][1])/D;if(base===null){bs.push(a);if(bs.length>=8)base=bs.sort((x,y)=>x-y)[bs.length>>1];msg='ตั้งมือตรง นิ่งไว้ก่อน';return false}const e=a-base;goal=clamp(Math.abs(e)/12,0,1);if(e<-11)st|=1;if(e>11)st|=2;if(st===3&&Math.abs(e)<7)return rep()}
+    return false}};
+}
+
+/* ───────── เสียง ───────── */
+let ac,sound=true;const MEL=[0,2,4,7,4,2,7,9,12,9,7,4,7,4,2,0];let mi=0;
+function audio(){ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume().catch(()=>{})}
+function ding(semi,at=0,v=.3){if(!ac||!sound)return;const sr=ac.sampleRate,f=261.6*2**(semi/12),N=Math.floor(sr/f-.5),b=ac.createBuffer(1,sr*2.4,sr),y=b.getChannelData(0);for(let i=0;i<N;i++)y[i]=Math.random()*2-1;for(let r=0;r<3;r++){let p=y[N-1];for(let i=0;i<N;i++){const q=y[i];y[i]=(q+p)/2;p=q}}for(let i=N;i<y.length;i++)y[i]=.997*.5*(y[i-N]+(i>N?y[i-N-1]:0));const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;s.playbackRate.value=f/(sr/(N+.5));g.gain.value=v*2;s.connect(g);g.connect(ac.destination);s.start(ac.currentTime+at)}
+function speak(t){if(!sound||!window.speechSynthesis)return;const v=speechSynthesis.getVoices().find(v=>/^th/i.test(v.lang));if(!v)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.voice=v;u.lang='th-TH';u.rate=.92;speechSynthesis.speak(u)}
+$('voice').onclick=()=>{sound=!sound;$('voice').textContent='เสียง: '+(sound?'เปิด':'ปิด');if(!sound&&window.speechSynthesis)speechSynthesis.cancel()};
+
+/* ───────── ก่อนเริ่ม ───────── */
+const FLAG=['มือหรือแขนบวม แดง เป็นแผล ผิวลอก หรือพอง','ปวด แสบ หรือบวมตรงที่แทงเข็ม','ชาหรืออ่อนแรงเพิ่มขึ้นเร็วในไม่กี่วันนี้ หรือหยิบของหล่นบ่อยขึ้น','มีมะเร็งลุกลามกระดูกแขนหรือมือ กระดูกหัก หรือเพิ่งผ่าตัด','มีไข้ เวียนหัว หายใจเหนื่อย หรือเพลียมาก','แพทย์หรือพยาบาลบอกให้งดใช้มือข้างที่จะบริหาร'];
+$('flags').innerHTML=FLAG.map((t,i)=>`<label><input type="checkbox" id="f${i}">${t}</label>`).join('');
+let S={};
+function openPre(){S={iv:'0',hand:'R',len:'full',n0:null,p0:null};for(const i of $('flags').querySelectorAll('input')){i.checked=false;i.onchange=check}
+  pickRow($('iv'),[['0','ไม่ได้ให้ หรือให้ทางพอร์ต'],['R','ข้างขวา'],['L','ข้างซ้าย'],['B','ไม่แน่ใจ']],'0',v=>{S.iv=v;if(v===S.hand||S.hand==='B')S.hand=v==='R'?'L':v==='L'?'R':S.hand;hands();check()});hands();
+  pickRow($('len'),[['full','เต็ม ราว 8 นาที (สองข้างราว 12 นาที)'],['short','สั้น สำหรับวันแรก']],'full',v=>S.len=v);nrs('n0',v=>S.n0=v);nrs('p0',v=>{S.p0=v;check()});$('cmsg').textContent='';check();show('pre')}
+function hands(){pickRow($('hand'),[['R','ข้างขวา'],['L','ข้างซ้าย'],['B','ทั้งสองข้าง']].filter(([v])=>S.iv==='0'||S.iv==='B'||v===(S.iv==='R'?'L':'R')),S.hand,v=>S.hand=v)}
+function check(){let m='';if([...$('flags').querySelectorAll('input')].some(i=>i.checked))m='วันนี้ยังไม่ควรเริ่ม แจ้งพยาบาลหรือแพทย์ก่อน ถ้าปวด แสบ หรือบวมตรงที่แทงเข็มขณะให้ยา ให้เรียกพยาบาลทันที';else if(S.iv==='B')m='ถามพยาบาลก่อนว่าให้ยาทางข้างไหน แล้วเลือกมืออีกข้าง';else if(S.p0>=7)m='ปวดมากอยู่ วันนี้พักก่อน และแจ้งพยาบาล';$('block').textContent=m;$('block').hidden=!m;$('goCam').disabled=$('goFollow').disabled=!!m;$('goCam').style.opacity=$('goFollow').style.opacity=m?.4:1;return!m}
+const ready=()=>{if(!check())return false;if(S.n0===null||S.p0===null){$('cmsg').textContent='เลือกระดับชาและระดับปวดก่อนเริ่ม';return false}return true};
+$('begin').onclick=openPre;$('goFollow').onclick=()=>{if(ready()){audio();run('follow')}};
+$('goCam').onclick=async()=>{if(!ready())return;audio();if(await camOn())run('cam')};
+$('demo').onclick=()=>{audio();S={hand:'R',len:'demo',n0:4,p0:2,iv:'0'};run('demo')};
+
+/* ───────── กล้อง ───────── */
+const vd=document.createElement('video');vd.playsInline=true;vd.muted=true;let hp=null,camera=false,seen=null;
+async function camOn(){
+  const m=$('cmsg');$('goCam').disabled=true;m.textContent='กำลังขอใช้กล้อง';let st;const done=t=>{m.textContent=t;$('goCam').disabled=false;return false};
+  try{if(!navigator.mediaDevices)throw{name:'x'};st=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:'user',width:{ideal:960},height:{ideal:720}}})}catch(e){return done(e.name==='NotFoundError'?'ไม่พบกล้อง ใช้แบบทำตามภาพได้':'ใช้กล้องไม่ได้ อนุญาตกล้องในเบราว์เซอร์แล้วลองใหม่ หรือใช้แบบทำตามภาพ')}
+  try{vd.srcObject=st;await vd.play();if(!hp){m.textContent='กำลังโหลดตัวจับมือ ครั้งแรกประมาณ 17 MB';if(!window.Hands)await new Promise((ok,no)=>{const s=document.createElement('script');s.src='hands/hands.js';s.onload=ok;s.onerror=()=>no(Error('โหลดไฟล์ไม่ได้'));document.head.append(s)});
+    const h=new Hands({locateFile:f=>'hands/'+f});h.setOptions({maxNumHands:1,modelComplexity:matchMedia('(pointer:coarse)').matches?0:1,minDetectionConfidence:.6,minTrackingConfidence:.5});
+    h.onResults(r=>{const l=(r.multiHandLandmarks||[])[0];if(!l){return}const W=vd.videoWidth,H=vd.videoHeight,im=l.map(p=>[(1-p.x)*W,p.y*H,p.z*W]),wl=(r.multiHandWorldLandmarks||[])[0];seen={im,w:wl?wl.map(p=>[-p.x,p.y,p.z]):im,t:performance.now()}});await h.initialize();hp=h}
+  }catch(e){st.getTracks().forEach(t=>t.stop());return done('โหลดตัวจับมือไม่สำเร็จ ตรวจอินเทอร์เน็ต หรือใช้แบบทำตามภาพ')}
+  camera=true;done('');(async()=>{let last=-1;while(camera){if(vd.readyState>=2&&vd.currentTime!==last){last=vd.currentTime;try{await hp.send({image:vd})}catch{break}}await new Promise(requestAnimationFrame)}})();return true;
+}
+function camOff(){camera=false;seen=null;vd.srcObject?.getTracks().forEach(t=>t.stop());vd.srcObject=null}
+
+/* ───────── ลำดับการบริหาร ───────── */
+let G=null;
+function run(kind){
+  const hs=S.hand==='B'?['R','L']:[S.hand],r=S.len==='short'?4:S.len==='demo'?2:8,steps=[];
+  if(kind!=='follow')steps.push({ex:{id:'cal',n:'ทำความรู้จักมือ'},h:hs[0]});
+  for(const h of hs){if(kind!=='follow'&&h!==hs[0])steps.push({ex:{id:'cal',n:'ทำความรู้จักมือ'},h});for(const e of EX)if(!e.two)steps.push({ex:e,h,goal:e.id==='ball'&&S.len!=='full'?Math.min(r,2):r})}
+  const twoOk=S.iv==='0';for(const e of EX)if(e.two&&(twoOk||e.id==='tex'))steps.push({ex:e,h:e.id==='rub'?'B':S.hand,goal:S.len==='demo'?6:S.len==='short'?30:e.t});
+  G={kind,steps,i:-1,log:[],t0:performance.now(),rng:[0,1],raf:0};show('play');nextStep();if(!G.raf)G.raf=requestAnimationFrame(frame);
+}
+const HN={R:'มือขวา',L:'มือซ้าย',B:'สองมือ'};
+function nextStep(){
+  const g=G;g.i++;if(g.i>=g.steps.length){end(null);return}const s=g.cur=g.steps[g.i];g.ph='show';g.pt=performance.now();g.n=0;g.fl=0;g.cn=s.ex.id==='cal'?null:s.ex.two?null:counter(s.ex.id,g.rng);g.cal=[];
+  const e=s.ex;$('en').textContent=e.n;$('cnt').textContent=e.id==='cal'?'':`${HN[s.h]}`;g.text=e.id==='cal'?`ยก${HN[s.h]}ให้กล้องเห็นทั้งมือ แบออกให้สุดเท่าที่ไหว`:`${HN[s.h]} ${e.s}`;$('say').textContent=g.text;speak(e.n+' '+g.text);
+}
+function finishStep(skip){const g=G,s=g.cur;if(s.ex.id!=='cal')g.log.push({id:s.ex.id,h:s.h,n:s.ex.two?Math.round(g.n):g.n,g:s.goal,s:Math.round((performance.now()-g.pt)/1000),k:skip?'skip':g.kind});if(!skip&&s.ex.id!=='cal'){[0,4,7,12].forEach((x,i)=>ding(x,i*.09,.22))}nextStep()}
+$('next').onclick=()=>{if(G&&$('sheet').hidden)finishStep(true)};
+$('ouch').onclick=()=>{G.pause=performance.now();const e=$('sheet');e.hidden=false;e.innerHTML='<div><h2>หยุดพักก่อน รู้สึกอย่างไร</h2><button data-r="pain">ปวดหรือแสบมากขึ้น</button><button data-r="numb">ชาหรืออ่อนแรงมากขึ้น</button><button data-r="unwell">เวียนหัว เหนื่อย ไม่สบาย</button><button data-r="tired">แค่อยากพอแค่นี้</button><button data-r="" class="line">ไปต่อได้</button></div>';for(const b of e.querySelectorAll('button'))b.onclick=()=>{e.hidden=true;const d=performance.now()-G.pause;G.pause=0;if(b.dataset.r)end(b.dataset.r);else G.pt+=d}};
+function end(stop){const g=G;cancelAnimationFrame(g.raf);camOff();if(window.speechSynthesis)speechSynthesis.cancel();if(stop&&g.cur&&g.cur.ex.id!=='cal'&&g.n)g.log.push({id:g.cur.ex.id,h:g.cur.h,n:Math.round(g.n),g:g.cur.goal,s:0,k:'stop'});g.stop=stop;g.min=Math.round((performance.now()-g.t0)/6000)/10;
+  S.n1=S.p1=S.e1=null;nrs('n1',v=>S.n1=v);nrs('p1',v=>{S.p1=v;pw()});nrs('e1',v=>S.e1=v);$('ph2').textContent=stop?'พักได้เลย ไม่เป็นไร':'เสร็จแล้ว เก่งมาก';
+  const ok=g.log.filter(l=>l.k!=='skip'&&l.n>=l.g).length,tot=g.steps.filter(s=>s.ex.id!=='cal').length;$('psum').textContent=`ทำครบ ${ok} จาก ${tot} ท่า ใช้เวลา ${g.min} นาที${g.kind==='demo'?' (โหมดสาธิต ไม่บันทึกผล)':''}`;pw();show('post')}
+function pw(){const g=G;let m='';if(['pain','numb','unwell'].includes(g.stop))m='แจ้งพยาบาลหรือแพทย์ก่อนทำครั้งต่อไป ถ้ากำลังให้ยาอยู่ให้เรียกพยาบาลตอนนี้';else if(S.p1!==null&&S.p1-S.p0>=2)m='ปวดเพิ่มขึ้นหลังบริหาร ให้พักมือ และแจ้งพยาบาลก่อนทำครั้งต่อไป';$('pw').textContent=m;$('pw').hidden=!m}
+$('savep').onclick=()=>{if(G.kind!=='demo'){DB.ses.push({d:day(),t:Date.now(),h:S.hand,k:G.kind,len:S.len,min:G.min,n0:S.n0,p0:S.p0,n1:S.n1,p1:S.p1,e:S.e1,stop:G.stop,x:G.log});keep()}G=null;show('home')};
+
+/* ───────── วาดระหว่างบริหาร ───────── */
+const sc=$('sc'),x=sc.getContext('2d');
+function size(cv){const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2),w=Math.round(r.width*d),h=Math.round(r.height*d);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}cv.getContext('2d').setTransform(d,0,0,d,0,0);return[r.width,r.height]}
+const BN=[[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
+function frame(t){
+  if(!G)return;G.raf=requestAnimationFrame(frame);const g=G,s=g.cur,e=s.ex,[W,H]=size(sc);if(!s||W<2)return;if(g.pause){return}
+  const el=(t-g.pt)/1000,side=s.h==='L'?-1:1,cyc=(e.c||4)*(g.kind==='demo'?(e.id==='ball'?.95:.6):1),SHOW=g.kind==='demo'?1.2:7;let u,i;
+  // ช่วงดูภาพนำก่อน แล้วค่อยเริ่มนับ
+  if(g.ph==='show'&&e.id!=='cal'&&el>SHOW){g.ph='do';g.pt=t;$('cnt').textContent=e.two?`${s.goal} วิ`:`0/${s.goal}`}
+  const run=g.ph==='do',el2=run?(t-g.pt)/1000:el;u=(el2/cyc)%1;i=run&&g.kind!=='follow'?g.n:Math.floor(el2/cyc);
+  if(e.id==='cal'){u=el<4?0:.45;i=0}
+  const wide=W>H,gx=wide?W*.24:W*.5,camV=g.kind!=='follow'&&!e.two;
+  x.clearRect(0,0,W,H);x.fillStyle='#0d4d42';x.fillRect(0,0,W,H);x.fillStyle='#125c4e';x.beginPath();x.ellipse(W/2,H*1.02,W*.9,H*.3,0,0,7);x.fill();
+  /* กล้องหรือมือสาธิต */
+  let vb=null,obs=null;
+  if(camV){const vw=wide?W*.5:W-24,vh=wide?H*.8:H*.5,X=wide?W*.46:12,Y=wide?H*.04:H*.42;vb=[X,Y,vw,vh];x.save();x.beginPath();x.roundRect(X,Y,vw,vh,18);x.clip();x.fillStyle='#083a32';x.fillRect(X,Y,vw,vh);
+    if(g.kind==='cam'&&vd.videoWidth){const k=Math.max(vw/vd.videoWidth,vh/vd.videoHeight),w=vd.videoWidth*k,h=vd.videoHeight*k,ox=X+(vw-w)/2,oy=Y+(vh-h)/2;x.save();x.translate(ox+w,oy);x.scale(-1,1);x.drawImage(vd,0,0,w,h);x.restore();if(seen&&t-seen.t<350){obs=seen;obs.map=p=>[ox+p[0]*k,oy+p[1]*k]}}
+    if(g.kind==='demo'){const m=e.id==='cal'?pose('roll',el<2?0:.45,0,side):pose(e.id,run?u:0,g.n,side),j=()=>Math.random()*.012-.006,z=vh*.36,p=m.map(a=>[X+vw/2+(a[0]+j())*z,Y+vh*.8+(a[1]+j())*z,a[2]*z]);drawHand(x,m,X+vw/2,Y+vh*.8,z,{ball:e.id==='ball',tilt:1});obs={im:p,w:p,map:q=>q}}
+    if(obs){x.strokeStyle='#ffd25e';x.lineWidth=3;x.beginPath();for(const[a,b]of BN){x.moveTo(...obs.map(obs.im[a]).slice(0,2));x.lineTo(...obs.map(obs.im[b]).slice(0,2))}x.stroke();x.fillStyle='#fff';for(const p of obs.im){const q=obs.map(p);x.beginPath();x.arc(q[0],q[1],4,0,7);x.fill()}}
+    else{x.fillStyle='#fff';x.font='700 19px Sarabun';x.textAlign='center';x.fillText('ยกมือให้กล้องเห็นทั้งมือ',X+vw/2,Y+vh/2)}
+    x.restore();if(g.kind==='demo'){x.fillStyle='#fff';x.font='700 15px Sarabun';x.textAlign='left';x.fillText('มือจำลอง ใช้ทดสอบตัวนับ',X+12,Y+22)}}
+  /* ภาพนำ */
+  const gs=camV?(wide?Math.min(H*.3,W*.13):H*.145):Math.min(H*.3,W*.24),gy=camV?(wide?H*.62:H*.32):H*.66,GX=camV&&!wide?W*.3:camV?gx:W*.5;
+  x.save();if(camV&&!wide){x.beginPath();x.rect(0,0,W,H*.41);x.clip()}
+  if(e.id==='rub'){const a=t/700;drawHand(x,pose('rest',u,0,1),W*.5+gs*.95,gy,gs*.82,{arm:0});drawHand(x,pose('rest',u,0,-1),W*.5-gs*.95,gy,gs*.82,{arm:0});x.fillStyle='#e8a92f';x.beginPath();x.arc(W*.5+Math.cos(a)*gs*.35,gy-gs*.8+Math.sin(a)*gs*.35,gs*.36,0,7);x.fill()}
+  else if(e.id==='tex'){x.fillStyle='#f9a3c0';for(let k=0;k<9;k++)x.fillRect(GX-gs*1.6,gy-gs*2.1+k*gs*.22,gs*3.2,gs*.11);drawHand(x,pose('rest',u,0,side),GX+Math.sin(t/600)*gs*.4,gy,gs)}
+  else drawHand(x,pose(e.id==='cal'?'roll':e.id,u,i,side),GX,gy,gs,{ball:e.id==='ball',tilt:1,hi:e.id==='tap'?[8+(i%4)*4]:e.id==='opp'?[4,8+(i%4)*4]:undefined});x.restore();
+  /* ตัวนับ */
+  let msg='';
+  if(e.id==='cal'){if(obs)g.cal.push([el<4?0:1,[0,1,2,3].reduce((a,k)=>a+curlOf(obs.w,k),0)/4,el]);const T2=g.kind==='demo'?2:4,T3=T2*2;if(el>T2&&!g.fl){g.fl=1;$('say').textContent='ดีมาก ทีนี้กำมือเข้าเท่าที่ไหว ไม่ต้องฝืน';speak('ทีนี้กำมือเข้าเท่าที่ไหว ไม่ต้องฝืน')}
+    if(el>T3){const med=a=>a.sort((p,q)=>p-q)[a.length>>1],o=g.cal.filter(c=>c[2]>T2*.4&&c[2]<T2).map(c=>c[1]),f=g.cal.filter(c=>c[2]>T2*1.5).map(c=>c[1]);if(o.length>4&&f.length>4){const a=med(o),b=med(f);g.rng=[a,Math.max(b,a+.3)];g.calok=1;finishStep()}else{g.pt=t;g.fl=0;g.cal=[];g.try=(g.try||0)+1;$('say').textContent='ยังเห็นมือไม่ชัด ขยับให้เห็นทั้งมือ แล้วแบมือค้างไว้';if(g.try>2){g.try=0;finishStep()}}return}}
+  else if(run&&e.two){g.n=Math.min(s.goal,el2);$('cnt').textContent=`${Math.ceil(s.goal-g.n)} วิ`;if(el2>=s.goal){finishStep();return}}
+  else if(run&&g.kind==='follow'){const n=Math.floor(el2/cyc);if(n>g.n){g.n=n;hit()}}
+  else if(run&&obs&&(g.kind==='demo'||seen!==g.lastSeen)){g.lastSeen=seen;if(g.cn.feed(obs.im,obs.w,t/1000)){g.n=g.cn.n;hit()}msg=g.cn?.msg||''}
+  if(G!==g||g.cur!==s)return;
+  if(run&&!e.two){const k=i%4,tx=e.id==='opp'?`แตะ${FN[k]}`:e.id==='tap'?`งอ${FN[k]}`:'';const line=msg||(tx?`${tx} แล้วคลายออก`:g.text);if($('say').textContent!==line)$('say').textContent=line}
+  /* ดอกบัว */
+  const nP=e.two?8:s.goal||8,op=e.two?g.n/s.goal*8:g.n;if(e.id!=='cal'){const ls=camV&&!wide?H*.12:Math.min(H*.17,W*.14),lx=camV&&!wide?W*.76:camV?gx:W*.5,ly=camV&&!wide?H*.3:H*.93;lotus(x,lx,ly,ls,op,Math.max(5,nP))}
+  if(run&&g.cn&&vb){x.fillStyle='#ffffff40';x.fillRect(vb[0]+14,vb[1]+vb[3]-20,vb[2]-28,8);x.fillStyle='#ffd25e';x.fillRect(vb[0]+14,vb[1]+vb[3]-20,(vb[2]-28)*clamp(g.cn.goal,0,1),8)}
+  if(g.ph==='show'&&e.id!=='cal'){x.fillStyle='#fff';x.font='700 20px Sarabun';x.textAlign='center';x.fillText(`ดูภาพนำก่อน เริ่มใน ${Math.max(1,Math.ceil(SHOW-el))}`,W/2,H-14)}
+  function hit(){ding(MEL[mi++%MEL.length]);$('cnt').textContent=`${g.n}/${s.goal}`;if(g.n>=s.goal)finishStep()}
+}
+
+/* ───────── หน้าแรก ───────── */
+$('back').onclick=()=>location.href='./#list';
+function home(){
+  const D7=[6,5,4,3,2,1,0].map(back),nm=['อา','จ','อ','พ','พฤ','ศ','ส'],have=new Set(DB.ses.map(s=>s.d));$('days').innerHTML=D7.map(d=>`<div><i class="${have.has(d)?'y':''}">${have.has(d)?'✓':''}</i>${nm[new Date(d+'T12:00').getDay()]}</div>`).join('');
+  const l=DB.ses[DB.ses.length-1],h=l?(Date.now()-l.t)/36e5:0;$('hello').textContent=!l?'ยินดีต้อนรับ เริ่มจากแบบสั้นก่อนก็ได้':have.has(back(0))?'วันนี้บริหารมือแล้ว ดีมาก':h>48?'หยุดไปเกิน 2 วันแล้ว กลับมาเริ่มใหม่ได้เสมอ':'วันนี้ยังไม่ได้บริหารมือ';
+}
+const hc=$('hc'),hx=hc.getContext('2d');
+function hero(t){requestAnimationFrame(hero);if($('home').hidden)return;const[W,H]=size(hc),c=hx,still=matchMedia('(prefers-reduced-motion:reduce)').matches?0:t;c.fillStyle='#0d4d42';c.fillRect(0,0,W,H);c.fillStyle='#14614f';c.beginPath();c.ellipse(W*.6,H*1.05,W*.95,H*.42,0,0,7);c.fill();
+  const w=W>700,cx=w?W*.7:W*.72,s=Math.min(H*.3,W*.2),q=(still/5200)%1,o=pulse(q);c.fillStyle='#1c7762';for(const[a,b,r]of[[.08,.93,.09],[.34,.86,.07],[.93,.84,.08]]){c.beginPath();c.ellipse(W*a,H*b,W*r,H*.04,0,0,7);c.fill()}
+  lotus(c,cx-s*2.0,H*.9,s*.62,(1-o)*8,8);lotus(c,cx+s*1.75,H*.84,s*.45,8-(1-o)*3,8);drawHand(c,pose('roll',q,0,1),cx,H*.83,s,{});}
+requestAnimationFrame(hero);
+
+/* ───────── ทดสอบเคาะนิ้ว ───────── */
+let T={h:'R'};const TS=15;
+$('toTap').onclick=()=>{T={h:'R'};pickRow($('th'),[['R','มือขวา'],['L','มือซ้าย']],'R',v=>{T={h:v};$('tr').textContent='แตะปุ่มไหนก็ได้เพื่อเริ่ม'});$('tr').textContent='แตะปุ่มไหนก็ได้เพื่อเริ่ม';show('tap')};
+for(const k of[0,1])$('t'+k).onpointerdown=e=>{e.preventDefault();const n=performance.now();if(T.done&&n-T.done<1500)return;if(T.done)T={h:T.h};if(!T.a){T.a=[];T.t0=n;T.iv=setInterval(()=>{const r=TS-(performance.now()-T.t0)/1000;if($('tap').hidden){clearInterval(T.iv);T={h:T.h};return}if(r>0){$('tr').textContent=`เหลือ ${Math.ceil(r)} วินาที  แตะแล้ว ${T.a.length}`;return}clearInterval(T.iv);const g=T.a.slice(1).map((x,i)=>x-T.a[i]),m=g.reduce((a,b)=>a+b,0)/(g.length||1),sd=Math.sqrt(g.reduce((a,b)=>a+(b-m)**2,0)/(g.length||1)),cv=Math.round(sd/(m||1)*100);T.done=performance.now();DB.tap.push({d:day(),h:T.h,n:T.a.length,cv});keep();$('tr').textContent=`${T.a.length} ครั้ง ความไม่สม่ำเสมอ ${cv}% บันทึกแล้ว`},100)}if(T.l!==k&&!T.done){T.a.push(n);T.l=k}};
+
+/* ───────── กิจวัตรรายสัปดาห์ ───────── */
+const WQ=['ติดกระดุมหรือรูดซิป','จับช้อน ตะเกียบ หรือปากกา','เปิดขวดหรือแกะซองยา','กดโทรศัพท์หรือหยิบเหรียญ'],WO=['ไม่ลำบาก','นิดหน่อย','ลำบาก','ทำไม่ได้'];let wa;
+$('toWeek').onclick=()=>{wa=[null,null,null,null];$('wq').innerHTML=WQ.map((q,i)=>`<h3>${q}</h3><div class="row" id="w${i}"></div>`).join('');WQ.forEach((q,i)=>{pickRow($('w'+i),WO.map((o,j)=>[String(j),o]),null,v=>wa[i]=+v)});$('wsave').textContent='บันทึก';show('week')};
+$('wsave').onclick=()=>{if(wa.includes(null)){$('wsave').textContent='ตอบให้ครบ 4 ข้อก่อน';return}DB.wk.push({d:day(),a:wa});keep();show('home')};
+
+/* ───────── สรุปสำหรับพยาบาล ───────── */
+let smp=false;
+function sample(){const ses=[];for(let i=34;i>=0;i--){if([3,9,10,17,24,30].includes(i))continue;const p=(34-i)/34,n0=Math.round(6-2*p+Math.sin(i*1.7)),p0=Math.round(3-p+Math.sin(i*2.3)*.8);ses.push({d:back(i),t:0,h:'B',k:i%5?'cam':'follow',len:'full',min:11+i%4,n0,p0,n1:Math.max(0,n0-(i%3?1:0)),p1:p0,e:3,stop:i===20?'tired':null,x:EX.map(e=>({id:e.id,h:'R',n:e.r||60,g:e.r||60}))})}return{code:'TEST-01',ses,wk:[35,28,21,14,7,0].map((b,i)=>({d:back(b),a:[2,2,1,1].map(v=>Math.max(0,v-(i>2?1:0)))})),tap:[35,21,7].map((b,i)=>({d:back(b),h:'R',n:52+i*4,cv:24-i*2}))}}
+const src=()=>smp?sample():DB,RS={pain:'ปวดเพิ่ม',numb:'ชาหรืออ่อนแรงเพิ่ม',unwell:'ไม่สบาย',tired:'ขอพัก'};
+function line(ses,a,b,la,lb){const pts=ses.slice(-40),W=600,H=210,X=i=>34+i*(W-130)/Math.max(1,pts.length-1),Y=v=>14+(10-v)*(H-42)/10,pa=(k,c)=>{const q=pts.map((s,i)=>s[k]===null||s[k]===undefined?null:[X(i),Y(s[k])]).filter(Boolean);return`<polyline fill="none" stroke="${c}" stroke-width="3" points="${q.map(p=>p.map(v=>v.toFixed(1)).join()).join(' ')}"/>`+q.map(p=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3.5" fill="${c}"/>`).join('')},L=pts[pts.length-1],ya=Y(L[a]??0),yb=Y(L[b]??0),of=Math.abs(ya-yb)<20?(ya<=yb?[-9,11]:[11,-9]):[0,0];
+  return`<svg class="sv" viewBox="0 0 ${W} ${H}" role="img" aria-label="แนวโน้มระดับชาและปวดก่อนบริหาร">${[0,5,10].map(v=>`<path d="M34 ${Y(v)}H${W-92}" stroke="#d5e2de"/><text x="26" y="${Y(v)+5}" text-anchor="end" font-size="15" fill="#4b655f">${v}</text>`).join('')}${pa(a,'#c42a66')}${pa(b,'#0d4d42')}<text x="${W-88}" y="${ya+5+of[0]}" font-size="16" font-weight="700" fill="#c42a66">${la} ${L[a]}</text><text x="${W-88}" y="${yb+5+of[1]}" font-size="16" font-weight="700" fill="#0d4d42">${lb} ${L[b]}</text><text x="34" y="${H-4}" font-size="15" fill="#4b655f">${pts[0].d}</text><text x="${W-92}" y="${H-4}" text-anchor="end" font-size="15" fill="#4b655f">${L.d}</text></svg>`}
+function facts(){const d=src(),s=d.ses,ds=new Set(s.map(q=>q.d));if(!s.length)return null;const span=Math.max(1,Math.round((new Date(back(0)+'T12:00')-new Date(s[0].d+'T12:00'))/864e5)+1),av=(k,l)=>{const v=l.map(q=>q[k]).filter(v=>v!==null&&v!==undefined);return v.length?(v.reduce((a,b)=>a+b,0)/v.length).toFixed(1):'-'};return{d,s,ds,span,av,ad:Math.round(ds.size/span*100),f:s.slice(0,7),l:s.slice(-7),st:s.filter(q=>q.stop)}}
+function nurse(){
+  $('isS').hidden=!smp;$('sample').setAttribute('aria-pressed',smp);$('code').value=src().code;$('code').disabled=smp;const F=facts(),nb=$('nb');if(!F){nb.innerHTML='<p class="note" style="margin-top:16px">ยังไม่มีข้อมูล เริ่มบริหารครั้งแรก หรือกดดูข้อมูลตัวอย่าง</p>';return}
+  const{d,s,ds,span,av,ad,f,l,st}=F,w0=d.wk[0],w1=d.wk[d.wk.length-1],sum=a=>a.reduce((x,y)=>x+y,0),t1=d.tap[d.tap.length-1],start=s[0].d;
+  nb.innerHTML=`<div class="kp"><div><b>${ad}%</b>วันที่ทำ ${ds.size} จาก ${span} วัน</div><div><b>${av('n0',l)}</b>ชาเฉลี่ย ${Math.min(7,s.length)} ครั้งล่าสุด (ช่วงแรก ${av('n0',f)})</div><div><b>${av('p0',l)}</b>ปวดเฉลี่ย (ช่วงแรก ${av('p0',f)})</div>${w1?`<div><b>${sum(w1.a)}/12</b>ความลำบากในกิจวัตร (ครั้งแรก ${sum(w0.a)})</div>`:''}${t1?`<div><b>${+t1.n}</b>เคาะนิ้วใน 15 วินาที มือ${t1.h==='R'?'ขวา':'ซ้าย'}</div>`:''}</div>
+  <h3>ระดับชาและปวดก่อนบริหาร</h3>${line(s,'n0','p0','ชา','ปวด')}
+  <h3>8 สัปดาห์</h3><div id="grid">${Array.from({length:56},(_,i)=>{const q=new Date(start+'T12:00');q.setDate(q.getDate()+i);const k=day(q);return`<i class="${ds.has(k)?'y':k>back(0)?'f':''}" title="${k}"></i>`}).join('')}</div>
+  <h3>ครั้งล่าสุด</h3><div class="tw"><table><tr><th>วันที่</th><th>วิธีนับ</th><th>ท่าครบ</th><th>ชา ก่อน/หลัง</th><th>ปวด ก่อน/หลัง</th><th>หยุดก่อน</th></tr>${s.slice(-7).reverse().map(q=>`<tr><td>${q.d}</td><td>${q.k==='cam'?'กล้อง':'ทำตามภาพ'}</td><td>${q.x.filter(e=>e.n>=e.g).length}/${q.x.length}</td><td>${q.n0}/${q.n1??'-'}</td><td>${q.p0}/${q.p1??'-'}</td><td>${RS[q.stop]||''}</td></tr>`).join('')}</table></div>
+  <p class="small">แนวโน้มนี้บอกไม่ได้ว่าเกิดจากการบริหารมือ อาการเปลี่ยนตามรอบยาและขนาดยาสะสมได้ "ทำตามภาพ" คือแอปนับตามเวลา ไม่ได้ตรวจว่าทำจริง${st.length?` หยุดก่อนครบ ${st.length} ครั้ง`:''}</p>`}
+$('toNurse').onclick=()=>{smp=false;$('nmsg').textContent='';nurse();show('nurse')};$('toEv').onclick=()=>show('ev');$('sample').onclick=()=>{smp=!smp;nurse()};$('code').onchange=e=>{DB.code=e.target.value.trim();keep()};
+$('copy').onclick=async()=>{const F=facts();if(!F){$('nmsg').textContent='ยังไม่มีข้อมูลให้คัดลอก';return}const t=`มือบาน ${smp?'(ข้อมูลตัวอย่าง) ':''}รหัส ${F.d.code||'-'}\nทำ ${F.ds.size}/${F.span} วัน (${F.ad}%)\nชาก่อนบริหาร: ช่วงแรก ${F.av('n0',F.f)} ล่าสุด ${F.av('n0',F.l)}\nปวดก่อนบริหาร: ช่วงแรก ${F.av('p0',F.f)} ล่าสุด ${F.av('p0',F.l)}\nหยุดก่อนครบ ${F.st.length} ครั้ง${F.st.length?' ('+F.st.map(q=>RS[q.stop]).join(', ')+')':''}`;try{await navigator.clipboard.writeText(t);$('nmsg').textContent='คัดลอกแล้ว'}catch{$('nmsg').textContent='คัดลอกไม่ได้ในเบราว์เซอร์นี้'}};
+$('csv').onclick=()=>{const d=src();if(!d.ses.length){$('nmsg').textContent='ยังไม่มีข้อมูล';return}const q=v=>{v=String(v??'');if(/^[=+\-@]/.test(v))v="'"+v;return`"${v.replace(/"/g,'""')}"`},R=[['sample','code','date','hand','count_mode','length','minutes','numb_pre','numb_post','pain_pre','pain_post','effort','stop_reason',...EX.map(e=>e.id)]];for(const s of d.ses)R.push([smp?1:0,d.code,s.d,s.h,s.k,s.len,s.min,s.n0,s.n1,s.p0,s.p1,s.e,s.stop,...EX.map(e=>s.x.filter(k=>k.id===e.id).reduce((a,k)=>a+k.n,0))]);
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+R.map(r=>r.map(q).join()).join('\r\n')],{type:'text/csv'}));a.download=smp?'muebaan-sample.csv':'muebaan.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+$('prt').onclick=()=>print();let wt=0;$('wipe').onclick=()=>{if(Date.now()-wt<5000){DB={code:'',ses:[],wk:[],tap:[]};keep();smp=false;nurse();$('nmsg').textContent='ลบแล้ว';$('wipe').textContent='ลบข้อมูลในเครื่อง';wt=0}else{wt=Date.now();$('wipe').textContent='กดอีกครั้งเพื่อลบถาวร';setTimeout(()=>$('wipe').textContent='ลบข้อมูลในเครื่อง',5000)}};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&G&&!$('play').hidden&&$('sheet').hidden)$('ouch').click()});
+home();if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+if(location.hash==='#test')window.__m={pose,counter,curlOf,EX,st:()=>G&&{i:G.i,ex:G.cur.ex.id,n:G.n,ph:G.ph,rng:G.rng,log:G.log},DB};
+}
+</script>
+</body>
+</html>

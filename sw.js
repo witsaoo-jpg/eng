@@ -1,7 +1,7 @@
 // Service worker: เก็บไฟล์เกมไว้ในเครื่องเพื่อเล่นแบบไม่ต่อเน็ต
 // เปลี่ยน VERSION ทุกครั้งที่แก้ไฟล์ เพื่อให้เครื่องผู้เล่นโหลดชุดใหม่
-const PREFIX='krungkao-',VERSION='d576302dd7',CACHE=PREFIX+VERSION,HANDS=PREFIX+'hands-1'; // HANDS: ตัวจับมือไฟล์ใหญ่ เก็บแยก ไม่ต้องโหลดใหม่ทุกครั้งที่อัปเดตเกม
-const FILES=['./','guitar.html','airharp.html','thumb-guitar.webp','thumb-airharp.webp','manifest.webmanifest','three.min.js','matter.min.js','icon-180.png','icon-192.png','icon-512.png','icon-maskable-512.png','chonburi-thai-400-normal.woff2','chonburi-latin-400-normal.woff2','sarabun-thai-500-normal.woff2','sarabun-latin-500-normal.woff2','sarabun-thai-700-normal.woff2','sarabun-latin-700-normal.woff2','sarabun-thai-800-normal.woff2','sarabun-latin-800-normal.woff2'];
+const PREFIX='krungkao-',VERSION='1a84ad597e',CACHE=PREFIX+VERSION,HANDS=PREFIX+'hands-1'; // HANDS: ตัวจับมือไฟล์ใหญ่ เก็บแยก ไม่ต้องโหลดใหม่ทุกครั้งที่อัปเดตเกม
+const FILES=['./','guitar.html','airharp.html','muebaan.html','thumb-muebaan.webp','thumb-guitar.webp','thumb-airharp.webp','manifest.webmanifest','three.min.js','matter.min.js','icon-180.png','icon-192.png','icon-512.png','icon-maskable-512.png','chonburi-thai-400-normal.woff2','chonburi-latin-400-normal.woff2','sarabun-thai-500-normal.woff2','sarabun-latin-500-normal.woff2','sarabun-thai-700-normal.woff2','sarabun-latin-700-normal.woff2','sarabun-thai-800-normal.woff2','sarabun-latin-800-normal.woff2'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));
 // ลบเฉพาะแคชเก่าของเกมนี้ ไม่แตะแคชของเว็บอื่นที่อยู่โดเมนเดียวกัน
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith(PREFIX)&&n!==CACHE&&n!==HANDS).map(n=>caches.delete(n)))).then(()=>self.clients.claim())));
