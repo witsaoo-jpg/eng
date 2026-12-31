@@ -8,14 +8,14 @@ export class Match{
   this.B={x:0,y:.22,z:0,vx:0,vy:0,vz:0,own:null,last:null,to:null,ch:0};this.ctl=[4,9];this.cs=[0,0];this.inp=[{x:0,z:0},{x:0,z:0}];this.chg=[0,0];this.stat={sh:[0,0],sv:[0,0],st:[0,0],su:[0,0],po:[0,0]};this.kick(0)}
  e(e,o={}){this.ev.push({e,...o})}
  T(t){return this.P.slice(t*5,t*5+5)}
- kick(t){for(const p of this.P){const h=HOME[p.i];p.x=h[0]*p.d;p.z=h[1]*p.d;if(p.i===4)p.x=-1.5*p.d;p.dx=p.d;p.dz=0;p.v=0;p.st='run';p.t=p.cd=p.inv=p.bo=0}const k=this.P[t*5+4],B=this.B;k.x=-.8*k.d;k.z=0;Object.assign(B,{x:0,y:.22,z:0,vx:0,vy:0,vz:0,last:null,to:null,own:null});this.give(k);this.ctl=[4,9];this.st='kick';this.t=1.3;this.e('kick',{t})}
+ kick(t){for(const p of this.P){const h=HOME[p.i];p.x=h[0]*p.d;p.z=h[1]*p.d;if(p.i===4)p.x=-1.5*p.d;p.dx=p.d;p.dz=0;p.v=0;p.st='run';p.t=p.cd=p.inv=p.bo=p.vx0=p.vz0=0}const k=this.P[t*5+4],B=this.B;k.x=-.8*k.d;k.z=0;Object.assign(B,{x:0,y:.22,z:0,vx:0,vy:0,vz:0,last:null,to:null,own:null});this.give(k);this.ctl=[4,9];this.st='kick';this.t=1.3;this.e('kick',{t})}
  give(p){const B=this.B;B.own=p;B.last=p;B.to=null;B.vx=B.vy=B.vz=0;p.inv=.5;p.hold=0;if(this.hum.includes(p.tm)&&!p.gk)this.ctl[p.tm]=p.id}
  add(t,v){if(!this.o.practice||t===0)this.g[t]=cl(this.g[t]+v*(this.sc[t]<this.sc[1-t]?1.4:1),0,100)}
- step(dt){if(this.st==='kick'||this.st==='goal'||this.st==='half'){this.t-=dt;if(this.st==='goal')this.party(dt);if(this.t<=0){if(this.st==='goal')this.kick(1-this.gt);else if(this.st==='half')this.kick(1);else this.st='play'}return}
+ step(dt){if(this.st==='kick'||this.st==='goal'||this.st==='half'){this.t-=dt;if(this.st==='goal')this.party(dt);if(this.t<=0){if(this.st==='goal')this.kick(1-this.gt);else if(this.st==='half')this.kick(1);else{this.st='play';for(const I of this.inp)I.pass=I.sup=0}}return}
   if(this.st==='cut'){const c=this.cut;c.t+=dt;if(c.t>=c.T)this.endCut();return}if(this.st==='duel'){this.duelStep(dt);return}if(this.st!=='play')return;
   this.clk+=dt;if(!this.o.practice&&!this.gold&&this.clk>=this.H){this.clk=0;if(this.half===1){this.half=2;this.st='half';this.t=3;this.e('half');return}if(this.sc[0]===this.sc[1]&&this.o.cup){this.gold=1;this.e('gold')}else{this.st='full';this.e('full');return}}
   for(const t of[0,1])this.add(t,dt*1.5);if(this.o.practice)this.g[0]=100;
-  this.think(dt);this.move(dt);this.ball(dt)}
+  this.think(dt);this.move(dt);this.ball(dt);const b=this.B;if(!Number.isFinite(b.x+b.y+b.z+b.vx+b.vy+b.vz)||this.P.some(p=>!Number.isFinite(p.x+p.z+p.dx+p.dz+p.v)))this.kick(0)}
  /* ── คุมนักเตะ ── */
  think(dt){const B=this.B;for(const t of[0,1]){const hu=this.hum.includes(t),L=this.T(t),own=B.own&&B.own.tm===t;this.cs[t]-=dt;
    if(hu){if(own&&!B.own.gk)this.ctl[t]=B.own.id;else{const c=this.P[this.ctl[t]],pr=B.to&&B.to.tm===t?B.to:null;if(pr&&!pr.gk)this.ctl[t]=pr.id;else if(this.cs[t]<=0){let b=c,bd=this.dB(c)-2.6;for(const p of L)if(!p.gk&&p.st==='run'&&this.dB(p)<bd){bd=this.dB(p);b=p}if(b!==c){this.ctl[t]=b.id;this.cs[t]=.45}}}}
