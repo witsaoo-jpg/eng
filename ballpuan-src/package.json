@@ -1,0 +1,14 @@
+{
+  "name": "ballpuan-krungkao",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "bash build.sh"
+  },
+  "dependencies": {
+    "three": "0.170.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.0"
+  }
+}
