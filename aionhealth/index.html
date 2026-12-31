@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>AION Health</title>
+<meta name="description" content="ส่งรูปจากแอปนาฬิกา แล้วดูผลวิเคราะห์การออกกำลังกาย การนอน และสุขภาพ">
+<meta name="theme-color" content="#070C13">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+@font-face{font-family:Anuphan;src:url(anuphan-thai-wght-normal.woff2) format("woff2");font-weight:100 700;font-display:swap;unicode-range:U+0E01-0E5B,U+200C-200D,U+25CC}
+@font-face{font-family:Anuphan;src:url(anuphan-latin-wght-normal.woff2) format("woff2");font-weight:100 700;font-display:swap;unicode-range:U+0000-00FF,U+2013-2014,U+2018-201A,U+201C-201E,U+2022,U+2026,U+20AC,U+2122,U+2212}
+:root{--bg:#070C13;--card:#111A25;--line:#1E2B39;--soft:#1B2735;--ink:#EDF4F7;--mute:#A3B5BF;--run:#FF9257;--sleep:#9DADFF;--heart:#FF7FA2;--teal:#56E3C8;--on:#10151B;--runG:rgba(255,130,70,.5);--sleepG:rgba(125,145,255,.5);--heartG:rgba(255,95,140,.45);--tealG:rgba(70,225,195,.42);--runT:rgba(255,130,70,.8);--sleepT:rgba(125,145,255,.85);--heartT:rgba(255,95,140,.8);--tealT:rgba(70,225,195,.75);--g:28px;color-scheme:dark}
+:root[data-t=light]{--bg:#EFF4F8;--card:#FFF;--line:#DCE5EC;--soft:#E3EBF1;--ink:#12202B;--mute:#4A5D69;--run:#B23A0A;--sleep:#3D4CB0;--heart:#A3264B;--teal:#0E6A5F;--on:#FFF;--runG:rgba(255,130,70,.42);--sleepG:rgba(115,135,255,.4);--heartG:rgba(255,95,140,.34);--tealG:rgba(40,200,170,.36);--runT:transparent;--sleepT:transparent;--heartT:transparent;--tealT:transparent;color-scheme:light}
+:root[data-g="0"]{--g:0px}:root[data-g="1"]{--g:13px}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 Anuphan,"Noto Sans Thai",sans-serif;min-height:100dvh}
+[hidden]{display:none!important}
+#app{max-width:520px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) 20px calc(112px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:20px}
+h1,h2,h3,p{margin:0}h1{font-size:27px;line-height:1.35;font-weight:600;text-wrap:balance}h2{font-size:19px;font-weight:600}h3{font-size:16px;font-weight:600}
+button,input,select{font:inherit;color:inherit}button{border:0;background:none;padding:0;cursor:pointer;font-weight:600;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px}.col{display:flex;flex-direction:column;gap:14px}.tight{gap:4px}
+.m{color:var(--mute)}.s{font-size:15px}.xs{font-size:14px;line-height:1.45}
+.run{color:var(--run)}.sleep{color:var(--sleep)}.heart{color:var(--heart)}.teal{color:var(--teal)}
+.card{background:var(--card);border-radius:20px;padding:18px 20px;box-shadow:inset 0 0 0 1px var(--line)}
+.gr{box-shadow:inset 0 0 0 1px var(--line),0 0 var(--g) var(--runG)}.gs{box-shadow:inset 0 0 0 1px var(--line),0 0 var(--g) var(--sleepG)}.gh{box-shadow:inset 0 0 0 1px var(--line),0 0 var(--g) var(--heartG)}.gt{box-shadow:inset 0 0 0 1px var(--line),0 0 var(--g) var(--tealG)}
+.ico{width:46px;height:46px;border-radius:23px;background:var(--card);display:grid;place-items:center;box-shadow:0 0 var(--g) var(--tealG);flex:none}
+.pill{min-height:44px;padding:0 18px;border-radius:22px;background:var(--soft)}
+.big{min-height:54px;border-radius:27px;padding:0 22px;font-size:17px;background:var(--run);color:var(--on);box-shadow:0 0 var(--g) var(--runG);width:100%}
+.big:disabled{opacity:.5;cursor:default}.big.t{background:var(--teal);box-shadow:0 0 var(--g) var(--tealG)}
+.txt{min-height:44px;text-align:left}
+#orb{width:92px;height:92px;flex:none;border-radius:50%;background:radial-gradient(circle at 36% 32%,#E9FFF9 0,#6FF0D6 26%,#2A9FC0 60%,#2B3FA6 100%);box-shadow:0 0 var(--g) var(--tealG),0 0 calc(var(--g)*2) var(--sleepG);animation:br 5s ease-in-out infinite}
+#orb.l1{background:radial-gradient(circle at 36% 32%,#FFF6EA 0,#FFC27E 28%,#F0793F 62%,#8A2C4A 100%);box-shadow:0 0 var(--g) var(--runG),0 0 calc(var(--g)*2) var(--heartG)}
+@keyframes br{50%{transform:scale(1.06)}}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;grid-auto-flow:row dense}.w2{grid-column:span 2}
+.tile{min-height:126px;padding:16px 18px;display:flex;flex-direction:column;gap:3px;text-align:left;font-weight:400;border-radius:20px;background:var(--card)}
+.tile b{font-weight:600;font-size:15px}.v{font-size:31px;line-height:1.25;font-weight:600}.tile .v{overflow-wrap:anywhere}.tile .xs{margin-top:auto}.v small{font-size:15px;font-weight:400;margin-left:6px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;background:var(--soft);border-radius:26px;padding:5px}.seg button{min-height:46px;border-radius:23px}
+.seg [aria-pressed=true]{background:var(--teal);color:var(--on);box-shadow:0 0 var(--g) var(--tealG)}
+.li{display:flex;align-items:center;gap:6px;min-height:60px;border-bottom:1px solid var(--line)}.li:last-child{border:0}.li .n{flex:1;font-weight:500}
+.ar{width:44px;height:44px;display:grid;place-items:center}.ar:disabled{opacity:.25}
+.sw{min-width:66px;min-height:44px;border-radius:22px;background:var(--soft)}.sw[aria-pressed=true]{background:var(--teal);color:var(--on)}
+.f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 20px}.f label,.lb{display:flex;flex-direction:column;gap:2px;font-size:14px;color:var(--mute);min-width:0}
+.f input,.f select{width:100%;min-width:0;min-height:44px;border:0;border-bottom:1.5px solid var(--line);border-radius:0;background:none;color:var(--ink);font-size:19px;font-weight:600;padding:0}.f select option{color:#12202B}.f .w2 input{font-size:17px}
+.box{width:100%;min-height:50px;border:1.5px solid var(--mute);border-radius:16px;padding:0 16px;background:var(--card);color:var(--ink);font-size:17px}
+.rpe{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}.rpe button{min-height:46px;border-radius:12px;background:var(--card);font-size:18px}.rpe [aria-pressed=true]{background:var(--run);color:var(--on);box-shadow:0 0 var(--g) var(--runG)}
+.track{position:relative;flex:1;height:10px;border-radius:5px;background:var(--soft)}.track i{position:absolute;top:-4px;width:18px;height:18px;margin-left:-9px;border-radius:50%;background:var(--sleep);box-shadow:0 0 var(--g) var(--sleepG)}
+.stg{display:flex;gap:3px;height:28px}.stg i{border-radius:6px;min-width:3px}.dot{width:14px;height:14px;border-radius:4px;flex:none}
+.bars{display:flex;align-items:flex-end;gap:6px;height:120px;position:relative}.bars div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;height:100%;font-size:13px;color:var(--mute)}.bars i{width:100%;border-radius:6px 6px 3px 3px;background:var(--sleep);min-height:3px}.bars i.z{background:var(--soft)}
+svg.ch{display:block;width:100%;height:auto;overflow:visible}svg.ch text{fill:var(--ink);font:600 14px Anuphan,sans-serif;text-anchor:middle}svg.ch .x{fill:var(--mute);font-weight:400}
+#tab{position:fixed;left:0;right:0;bottom:0;background:var(--card);box-shadow:0 -1px 0 var(--line);padding:10px 14px calc(12px + env(safe-area-inset-bottom));z-index:5}#tab>div{max-width:492px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+#tab button{min-height:48px;border-radius:24px}#tab [aria-current=page]{color:var(--on)}#tab .a0[aria-current]{background:var(--teal);box-shadow:0 0 var(--g) var(--tealG)}#tab .a1[aria-current],#tab .a3[aria-current]{background:var(--run);box-shadow:0 0 var(--g) var(--runG)}#tab .a2[aria-current]{background:var(--sleep);box-shadow:0 0 var(--g) var(--sleepG)}
+#toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:18px;padding:11px 18px;max-width:calc(100vw - 40px);width:max-content;z-index:9;font-weight:500}
+.prog{height:8px;border-radius:4px;background:var(--soft);overflow:hidden}.prog i{display:block;height:100%;background:var(--run);transition:width .2s}
+.ans{white-space:pre-wrap}
+@media (prefers-reduced-motion:reduce){#orb{animation:none}.prog i{transition:none}}
+</style>
+<script>try{const s=JSON.parse(localStorage.getItem('aionhealth.v1')||'{}').set||{},t=s.theme||'dark',d=document.documentElement;d.dataset.t=t==='auto'?(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'):t;d.dataset.g=s.glow??2}catch{}</script>
+</head>
+<body>
+<main id="app"></main>
+<nav id="tab" aria-label="เมนูหลัก"><div></div></nav>
+<div id="toast" role="status" hidden></div>
+<input type="file" id="pics" accept="image/*" multiple hidden>
+<input type="file" id="imp" accept=".json,application/json" hidden>
+<noscript>แอปนี้ต้องเปิดใช้ JavaScript</noscript>
+<script src="parse.js"></script>
+<script src="analyze.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
