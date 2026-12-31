@@ -103,7 +103,7 @@ export class View{
  px(x,y,z){const v=this.v1||(this.v1=new T.Vector3());v.set(x,y,z).project(this.cam);return{x:(v.x+1)/2*innerWidth,y:(1-v.y)/2*innerHeight,z:v.z}}
  draw(sim,dt,al,me){this.tm+=dt;const U=this.U;U.t.value=this.tm;const tm=me<0?null:sim.P[me].tm,wl=sim.W-.02;U.wl.value+=(wl-U.wl.value)*Math.min(1,dt*.7);this.wt.position.y=U.wl.value;
   const wt=sim.sea===1||sim.sea===3?1:sim.sea===2?.45:0;U.nite.value+=(wt*.75-U.nite.value)*Math.min(1,dt*.3);const d=U.nite.value;this.sun.intensity=lp(3.3,1.15,d);this.sun.color.setRGB(1,lp(.86,.93,d),lp(.68,.95,d));this.hemi.intensity=lp(.5,.95,d);
-  this.pan();const cx=this.cx,cz=this.cz,sr=cl(this.zm*.92,34,130),sh=this.sun.shadow.camera;if(Math.abs(sh.right-sr)>4){sh.left=sh.bottom=-sr;sh.right=sh.top=sr;sh.near=10;sh.far=420;sh.updateProjectionMatrix()}const sn=sr/512;this.sun.target.position.set(Math.round(cx/sn)*sn,0,Math.round((cz-this.zm*.12)/sn)*sn);this.sun.position.copy(this.sun.target.position).addScaledVector(this.sd,200);
+  this.pan();const cx=this.cx,cz=this.cz,sr=cl(this.zm*.92,34,130),sh=this.sun.shadow.camera;if(Math.abs(sh.right-sr)>4){sh.left=sh.bottom=-sr;sh.right=sh.top=sr;sh.near=10;sh.far=420;sh.updateProjectionMatrix()}const sn=sr/512;this.sun.target.position.set(Math.round((cx-Math.sin(this.yaw)*this.zm*.12)/sn)*sn,0,Math.round((cz-Math.cos(this.yaw)*this.zm*.12)/sn)*sn);this.sun.position.copy(this.sun.target.position).addScaledVector(this.sd,200);
   // หมอกสงคราม
   const V=tm==null?null:sim.V[tm];for(let i=0;i<VN*VN;i++){const g=V?V[i]===2?1:V[i]?.5:0:1,f=this.fs[i]+=(g-this.fs[i])*Math.min(1,dt*4);this.fd[i*4]=f*255}this.ft.needsUpdate=true;
   this.drawU(sim,dt,al,me);this.drawB(sim,dt,me);this.drawFx(dt);this.R.render(this.S,this.cam)}

@@ -4,13 +4,17 @@
 
 ## 1. ติดตั้ง
 
-เปิด Terminal บน Mac mini แล้วรัน (แก้ที่อยู่โฟลเดอร์ให้ตรง)
+เปิด Terminal บน Mac mini แล้ววางคำสั่งนี้ทั้งบรรทัด
 
-    bash ~/Downloads/suek-server/install.sh
+    mkdir -p ~/suek-setup && cd ~/suek-setup && curl -fsSLO https://witsaoo-jpg.github.io/eng/suek-src/server/install.sh && curl -fsSLO https://witsaoo-jpg.github.io/eng/suek-src/server/suek-server.mjs && bash install.sh
+
+หรือถ้ามีไฟล์ zip ให้แตกแล้วรัน `bash ~/Downloads/suek-server/install.sh`
 
 ต้องมี Node.js รุ่น 20 ขึ้นไป โปรแกรมจะเปิดเองเมื่อเครื่องเปิดและเข้าสู่ระบบ และเปิดใหม่เองถ้าล้ม
 
 ## 2. เปิดชื่อ suek.oyadata.com
+
+ถ้า tunnel ตั้งค่าด้วยไฟล์ในเครื่อง ตัวติดตั้งจะหาเจอและถามก่อนแก้ให้ ตอบ y ได้เลย (สำรองไฟล์เดิมไว้ และคืนให้เองถ้าตรวจแล้วไม่ผ่าน) ถ้าไม่เจอ ให้ทำเองตามนี้
 
 เลือกตามแบบที่ใช้กับ Cloudflare Tunnel อยู่
 

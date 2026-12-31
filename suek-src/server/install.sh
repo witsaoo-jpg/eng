@@ -28,9 +28,35 @@ cat > "$PL" <<P
 P
 : > "$REAL/server.log"; launchctl bootstrap "$ME" "$PL"; ok=""; for _ in 1 2 3 4 5 6 7 8; do sleep 1; if curl -fsS "http://127.0.0.1:$PORT/health" 2>/dev/null; then ok=1; echo; break; fi; done
 [ -n "$ok" ] || { echo "เซิร์ฟเวอร์ยังไม่ตอบ ดูสาเหตุที่ $REAL/server.log"; tail -5 "$REAL/server.log"; exit 1; }
-cat <<T
+H=suek.oyadata.com; CF="$(command -v cloudflared || true)"; for p in /opt/homebrew/bin/cloudflared /usr/local/bin/cloudflared; do [ -z "$CF" ] && [ -x "$p" ] && CF="$p"; done
+echo; echo "เซิร์ฟเวอร์ทำงานแล้วในเครื่องนี้ที่พอร์ต $PORT"
+if curl -fsS -m 8 "https://$H/health" >/dev/null 2>&1; then echo "https://$H พร้อมแล้ว เล่นกับเพื่อนได้เลย"; exit 0; fi
+# หาไฟล์ตั้งค่าของ tunnel ที่มีอยู่ในเครื่อง ถ้าเจอจะถามก่อนแก้
+CFG=""; for f in "$HOME/.cloudflared/config.yml" "$HOME/.cloudflared/config.yaml" /opt/homebrew/etc/cloudflared/config.yml /usr/local/etc/cloudflared/config.yml /etc/cloudflared/config.yml; do [ -z "$CFG" ] && [ -r "$f" ] && grep -q '^ingress:' "$f" && CFG="$f"; done
+guide(){ cat <<T
 
-เซิร์ฟเวอร์ทำงานแล้วในเครื่องนี้ที่พอร์ต $PORT
-เหลือ 1 ขั้น: เพิ่มชื่อ suek.oyadata.com ใน Cloudflare Tunnel ที่มีอยู่ ชี้ไปที่ http://localhost:$PORT
-อ่านวิธีใน README.md ข้อ 2 แล้วทดสอบด้วย: curl https://suek.oyadata.com/health
+เหลือ 1 ขั้น: เปิดชื่อ $H ในหน้าเว็บ Cloudflare
+  Zero Trust > Networks > Tunnels > เลือก tunnel เดิม > Public Hostname > Add
+  Subdomain: suek   Domain: oyadata.com   Type: HTTP   URL: localhost:$PORT
+  ชื่อนี้ไม่ต้องตั้งหน้าล็อกอิน Access
+แล้วทดสอบด้วย: curl https://$H/health
 T
+}
+if [ -z "$CFG" ] || [ -z "$CF" ]; then guide; exit 0; fi
+TUN="$(sed -n 's/^tunnel:[[:space:]]*//p' "$CFG" | tr -d "\"' " | head -1)"
+echo; echo "พบ Cloudflare Tunnel เดิม: $CFG"
+echo "จะเพิ่มชื่อ $H ชี้ไป http://localhost:$PORT โดยสำรองไฟล์เดิมไว้ ชื่ออื่นคงเดิม"
+echo "ต้องเปิด cloudflared ใหม่ เว็บอื่นใน tunnel นี้จะสะดุดไม่กี่วินาที"
+printf "ให้ทำเลยไหม (y/N) "; read -r A </dev/tty || A=n; case "$A" in y|Y) ;; *) guide; exit 0;; esac
+[ -w "$CFG" ] || { echo "แก้ไฟล์นี้ไม่ได้เพราะไม่มีสิทธิ์"; guide; exit 1; }
+if ! grep -q "hostname:[[:space:]]*$H" "$CFG"; then
+  BK="$CFG.suek-backup-$(date +%Y%m%d%H%M%S)"; cp -p "$CFG" "$BK"
+  "$NODE" -e 'const fs=require("fs"),[f,h,p]=process.argv.slice(1),L=fs.readFileSync(f,"utf8").split("\n"),i=L.findIndex(l=>/^ingress:/.test(l));const k=L.findIndex((l,j)=>j>i&&/^\s*-\s/.test(l));if(i<0||k<0)process.exit(2);const s=L[k].match(/^\s*/)[0];L.splice(k,0,`${s}- hostname: ${h}`,`${s}  service: http://localhost:${p}`);fs.writeFileSync(f,L.join("\n"))' "$CFG" "$H" "$PORT" || { cp -p "$BK" "$CFG"; guide; exit 1; }
+  if ! "$CF" tunnel --config "$CFG" ingress validate >/dev/null 2>&1; then cp -p "$BK" "$CFG"; echo "ตรวจไฟล์แล้วไม่ผ่าน คืนไฟล์เดิมให้แล้ว"; guide; exit 1; fi
+  echo "แก้แล้ว สำรองไว้ที่ $BK"
+fi
+"$CF" tunnel --config "$CFG" route dns "$TUN" "$H" || echo "ผูกชื่อโดเมนไม่สำเร็จ ให้ดูข้อความด้านบน"
+R=""; for L in $(launchctl list | awk '/cloudflared/{print $3}'); do launchctl kickstart -k "$ME/$L" && R=1; done
+[ -n "$R" ] || echo "เปิด cloudflared ใหม่ด้วยตัวเองหนึ่งครั้ง (ถ้าติดตั้งเป็นบริการของระบบ: sudo launchctl kickstart -k system/com.cloudflare.cloudflared)"
+for _ in 1 2 3 4 5 6 7 8 9 10; do sleep 3; if curl -fsS -m 6 "https://$H/health" 2>/dev/null; then echo; echo "พร้อมแล้ว เล่นกับเพื่อนได้เลย"; exit 0; fi; done
+echo "ชื่อ $H ยังไม่ตอบ อาจต้องรอ DNS สักครู่ ลอง: curl https://$H/health"
