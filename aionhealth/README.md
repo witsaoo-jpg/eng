@@ -12,6 +12,7 @@
 - `index.html` หน้าเว็บและสี, `app.js` หน้าจอและการเก็บข้อมูล
 - `parse.js` แปลงข้อความจากรูปเป็นตัวเลข แก้ที่นี่ถ้าแอปนาฬิกาเปลี่ยนหน้าตา
 - `analyze.js` สูตรและเกณฑ์ พร้อมที่มา
+- `live.js` ชีพจรสดผ่านบลูทูธ (Chrome บน Android และนาฬิกาที่มี HR Data Broadcasts)
 - `ocr/` ตัวอ่านรูป (Tesseract, Apache 2.0), ฟอนต์ Anuphan (OFL)
 - `server/` โปรแกรมบน Mac mini
 - แก้ไฟล์ใดแล้วให้เปลี่ยน `VERSION` ใน `sw.js`

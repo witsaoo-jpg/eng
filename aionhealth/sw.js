@@ -1,6 +1,6 @@
 // เปิดแอปได้แม้ไม่มีเน็ต เปลี่ยน VERSION ทุกครั้งที่แก้ไฟล์ OCR เก็บแยกเพราะไฟล์ใหญ่และไม่ค่อยเปลี่ยน
-const PRE='aionhealth-',VERSION='1',CACHE=PRE+VERSION,OCR=PRE+'ocr-1';
-const FILES=['./','app.js','parse.js','analyze.js','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png','anuphan-thai-wght-normal.woff2','anuphan-latin-wght-normal.woff2'];
+const PRE='aionhealth-',VERSION='2',CACHE=PRE+VERSION,OCR=PRE+'ocr-1';
+const FILES=['./','app.js','live.js','parse.js','analyze.js','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png','anuphan-thai-wght-normal.woff2','anuphan-latin-wght-normal.woff2'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith(PRE)&&n!==CACHE&&n!==OCR).map(n=>caches.delete(n)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{

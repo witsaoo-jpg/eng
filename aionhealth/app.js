@@ -54,7 +54,7 @@ function tile(k){
   if(k==='run'){const r=byDate(DB.runs)[0];if(r){v=r.km;u=`กม. ใน ${C.ms(r.sec)}`;note=`${r.type} ${C.ago(r.date,now)}${r.hr?` ชีพจร ${r.hr}`:''}`;to='run'}}
   else if(k==='sleep'){const d=C.sleepDays(DB.sleeps).pop();if(d){v=C.hm(d.min);u='ชม.';note=C.ago(d.k,now);to='sleep'}}
   else if(k==='week'){const x=C.week(DB.runs,DB.set,now);v=x.min;u='นาที';note=`เทียบเท่าระดับปานกลาง ${x.eq} นาที เป้าหมาย WHO 150 ขึ้นไป`;to=DB.runs.length?'run':'send'}
-  else{const x=latest(k);if(x){v=typeof x.v==='number'?x.v.toLocaleString('en-US'):x.v;u=VIT[k][1];note=C.ago(x.date,now);if(C.gap(x.date,C.dk(now))>30)old=' ข้อมูลเก่า';if(k==='spo2')note+=(C.spo2Note(x.v)?' '+C.spo2Note(x.v):'');act='vit';to=k}}
+  else{const x=latest(k);if(x){v=typeof x.v==='number'?x.v.toLocaleString('en-US'):x.v;u=VIT[k][1];note=C.ago(x.date,now);if(C.gap(x.date,C.dk(now))>30)old=' ข้อมูลเก่า';if(k==='spo2')note+=(C.spo2Note(x.v)?' '+C.spo2Note(x.v):'');act='vit';to=k}else if(k==='heart')to='live'}
   return`<button class="tile ${g}${w?' w2':''}" data-a="${act}" data-v="${to}"><b class="${c}">${n}</b><span class="v" style="text-shadow:0 0 var(--g) var(--${c}T)">${esc(v)}${u?`<small>${esc(u)}</small>`:''}</span><span class="xs m">${esc(note+old)}</span></button>`;
 }
 function vHome(){
@@ -116,7 +116,7 @@ function vSleep(){
 /* ---------- ค่าอื่น ---------- */
 function vVit(){
   const k=S.vit,L=byDate(DB.vitals.filter(v=>v.k===k)),[n,u]=VIT[k],nums=[...L].reverse().slice(-14);
-  return head(n)+`<h1>${n}</h1>${k==='heart'?'<p class="m">ค่านี้คือชีพจรล่าสุดที่วัดได้ ไม่ใช่ชีพจรขณะพัก</p>':''}${k!=='mood'&&nums.length>2?`<div class="card gt" style="padding:18px 12px">${trend(nums)}</div>`:''}
+  return head(n)+`<h1>${n}</h1>${k==='heart'?'<p class="m">ค่านี้คือชีพจรล่าสุดที่วัดได้ ไม่ใช่ชีพจรขณะพัก</p><button class="big" data-a="tab" data-v="live">ดูชีพจรสดจากนาฬิกา</button>':''}${k!=='mood'&&nums.length>2?`<div class="card gt" style="padding:18px 12px">${trend(nums)}</div>`:''}
   <div class="card" style="padding:4px 18px">${L.map(x=>`<div class="li"><span class="n">${C.day(x.date)} ${x.date.slice(0,4)}</span><b style="font-weight:600">${esc(x.v)} ${u}</b>${delBtn('vitals',x).replace('ลบรายการนี้','ลบ').replace('แตะอีกครั้งเพื่อลบ','ยืนยันลบ')}</div>`).join('')||'<p class="m" style="padding:14px 0">ยังไม่มีข้อมูล</p>'}</div><button class="pill" data-a="new" data-v="vitals">เพิ่มค่า</button>`;
 }
 function trend(A){const v=A.map(x=>x.v),lo=Math.min(...v),hi=Math.max(...v),n=v.length,x=i=>34+i*(266/(n-1)),y=a=>hi===lo?60:92-(a-lo)/(hi-lo)*62;return`<svg class="ch" viewBox="0 0 334 124" role="img" aria-label="แนวโน้ม ${v.join(' ')}"><polyline points="${v.map((a,i)=>x(i)+','+y(a)).join(' ')}" style="fill:none;stroke:var(--teal);stroke-width:3;stroke-linejoin:round"/>${v.map((a,i)=>`<circle cx="${x(i)}" cy="${y(a)}" r="4" style="fill:var(--teal)"/>${i===0||i===n-1?`<text x="${x(i)}" y="${y(a)-12}">${a}</text><text class="x" x="${x(i)}" y="120">${C.day(A[i].date)}</text>`:''}`).join('')}</svg>`}
@@ -186,7 +186,7 @@ function saveDrafts(){
 function vSet(){
   const s=DB.set,r=byDate(DB.runs).find(x=>x.hr),z=r&&C.zone(r.hr,s),num=(k,n)=>`<label class="lb" style="gap:6px;font-size:15px">${n}<input class="box" inputmode="numeric" autocomplete="off" data-set="${k}" value="${esc(s[k])}" placeholder="ยังไม่ใส่"></label>`;
   return head('AION Health')+`<h1>ตั้งค่า</h1><div class="col tight" style="gap:10px"><h3>โหมดสี</h3>${seg('theme',s.theme,[['dark','มืด'],['light','สว่าง'],['auto','ตามเครื่อง']])}</div><div class="col tight" style="gap:10px"><h3>แสงเรือง</h3>${seg('glow',s.glow,[[0,'ปิด'],[1,'นุ่ม'],[2,'เต็ม']])}</div>
-  <div class="card col"><h3>ข้อมูลสำหรับคำนวณ</h3><div class="grid">${num('age','อายุ (ปี)')}${num('rest','ชีพจรขณะพัก')}</div><p class="s m" id="zt">${zt()}</p></div>
+  <div class="card col"><h3>ข้อมูลสำหรับคำนวณ</h3><div class="grid">${num('age','อายุ (ปี)')}${num('rest','ชีพจรขณะพัก')}</div><p class="s m" id="zt">${zt()}</p><button class="txt teal" data-a="tab" data-v="live">วัดชีพจรขณะพักจากนาฬิกา</button></div>
   <div class="card" style="padding:4px 20px"><div class="li" style="padding:12px 0"><div class="n"><b style="font-weight:600">ทำงานเวรดึก</b><p class="xs m">เพิ่มปุ่ม "ลงเวรดึกวันนี้" ในหน้าแรก วันนั้นจะแนะนำให้พักหรือซ้อมเบา</p></div><button class="sw" data-a="night" aria-pressed="${s.night}">${s.night?'เปิด':'ปิด'}</button></div><button class="txt teal" style="min-height:56px" data-a="topics">ปรับหัวข้อหน้าแรก</button></div>
   <form class="card col" data-f="mac"><div><h3>Mac mini</h3><p class="s m">ใช้ถาม AION และสำรองข้อมูล ถ้าไม่ต่อ แอปยังใช้ได้ตามปกติ</p></div><label class="lb" style="gap:6px">ที่อยู่<input class="box" name="url" inputmode="url" autocomplete="off" value="${esc(MAC.url)}"></label><label class="lb" style="gap:6px">รหัสเข้าใช้<input class="box" name="code" type="password" autocomplete="off" value="${esc(MAC.code)}"></label><button class="big t">${MAC.code?'บันทึกและซิงก์':'ต่อ Mac mini'}</button>${S.sync?`<p class="s">${esc(S.sync)}</p>`:''}${MAC.code?'<button type="button" class="txt m" data-a="unmac">เลิกต่อ Mac mini</button>':''}</form>
   <div class="card col tight"><h3>ข้อมูลในเครื่องนี้</h3><p class="s m">ออกกำลังกาย ${DB.runs.length} การนอน ${DB.sleeps.length} ค่าอื่น ${DB.vitals.length} รายการ ถ้าล้างข้อมูลเบราว์เซอร์จะหายหมด ควรเก็บไฟล์สำรองไว้</p><div class="row"><button class="txt teal" data-a="exp">เก็บไฟล์สำรอง</button><button class="txt teal" data-a="imp">นำเข้าไฟล์</button></div><button class="txt ${S.del==='all'?'heart':'m'}" data-a="wipe">${S.del==='all'?'แตะอีกครั้งเพื่อลบข้อมูลทั้งหมดในเครื่องนี้':'ลบข้อมูลทั้งหมดในเครื่องนี้'}</button></div>
@@ -209,7 +209,7 @@ function sync(){return sy=(sy||Promise.resolve()).catch(()=>{}).then(async()=>{f
 
 /* ---------- วาดและรับคำสั่ง ---------- */
 function draw(){
-  look();app.innerHTML=({home:vHome,run:vRun,sleep:vSleep,send:vSend,set:vSet,vit:vVit})[S.tab]();
+  look();app.innerHTML=({home:vHome,run:vRun,sleep:vSleep,send:vSend,set:vSet,vit:vVit,live:()=>vLive()})[S.tab]();
   $('tab').firstChild.innerHTML=[['home','วันนี้'],['run','การวิ่ง'],['sleep','การนอน'],['send','ส่งรูป']].map(([k,n],i)=>`<button class="a${i}" data-a="tab" data-v="${k}"${S.tab===k?' aria-current="page"':''}>${n}</button>`).join('');
 }
 const blank={run:()=>({kind:'run',warn:[],data:{type:'วิ่ง',date:C.dk(new Date)+'T06:00'}}),sleep:()=>({kind:'sleep',warn:[],data:{date:C.dk(new Date)}}),vitals:()=>({kind:'vitals',warn:[],data:Object.keys(VIT).map(k=>({k,v:'',date:C.dk(new Date)}))})};
