@@ -57,6 +57,25 @@ svg.ch{display:block;width:100%;height:auto;overflow:visible}svg.ch text{fill:va
 .prog{height:8px;border-radius:4px;background:var(--soft);overflow:hidden}.prog i{display:block;height:100%;background:var(--run);transition:width .2s}
 .ans{white-space:pre-wrap}
 @media (prefers-reduced-motion:reduce){#orb{animation:none}.prog i{transition:none}}
+@font-face{font-family:Chakra;src:url(chakra-petch-latin-600-normal.woff2) format("woff2");font-weight:600;font-display:swap;unicode-range:U+0000-00FF,U+2013}
+@font-face{font-family:Chakra;src:url(chakra-petch-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:swap;unicode-range:U+0000-00FF,U+2013}
+@font-face{font-family:Chakra;src:url(chakra-petch-thai-600-normal.woff2) format("woff2");font-weight:600 700;font-display:swap;unicode-range:U+0E01-0E5B,U+25CC}
+.num,.tape,.lamp b,.chips button,.ckm,svg .dn,svg .dl{font-family:Chakra,Anuphan,sans-serif}
+.ckm{display:grid;grid-template-columns:repeat(3,minmax(0,auto));gap:8px}.ckm button{min-height:46px;padding:0 4px;border-radius:10px;background:var(--card);box-shadow:inset 0 0 0 1.5px var(--line);font-size:15px}.ckm [aria-pressed=true]{background:var(--c);color:var(--on);box-shadow:0 0 var(--g) var(--cg)}
+.ckq{display:flex;align-items:center;gap:16px;min-height:92px}.ckq #orb{width:58px;height:58px;box-shadow:0 0 var(--g) var(--tealG)}.ckq h1{font-size:19px;line-height:1.4}
+.ckp{background:var(--card);border-radius:14px;box-shadow:inset 0 0 0 1.5px var(--line),0 0 var(--g) var(--heartG);padding:12px 8px;margin:0 -8px}
+.ckh{display:grid;grid-template-columns:62px 1fr 62px;gap:6px;text-align:center;font-size:13px;font-weight:600;padding-bottom:8px;white-space:nowrap}.ckb{display:grid;grid-template-columns:62px minmax(0,1fr) 62px;gap:6px;max-width:400px;margin:0 auto}.ckb svg{display:block;width:100%;height:auto}
+.tape{position:relative;overflow:hidden;border-radius:8px;background:var(--bg);font-weight:600}.tape .mv{position:absolute;left:0;right:0;top:50%}.tk{position:absolute;left:0;right:0;height:18px;margin-top:-9px;display:flex;align-items:center;gap:5px;font-size:13px;color:var(--mute)}.tl .tk{justify-content:flex-end}.tk i{width:10px;height:2px;background:currentColor}.tk.mk{color:var(--teal);font-weight:700}.tk.mk i{width:16px;height:3px}
+.tape b{position:absolute;left:2px;right:2px;top:50%;height:36px;margin-top:-18px;display:grid;place-items:center;background:var(--card);border:2px solid var(--c);border-radius:6px;box-shadow:0 0 calc(var(--g)*.7) var(--cg);font-size:18px;font-weight:700}
+.mv{transition:transform .9s cubic-bezier(.3,.8,.3,1),stroke-dasharray .9s cubic-bezier(.3,.8,.3,1)}
+svg .dl{fill:var(--mute);font-size:13px;font-weight:600;text-anchor:middle}svg .dn{fill:var(--ink);font-size:54px;font-weight:700;text-anchor:middle;filter:drop-shadow(0 0 calc(var(--g)/3) var(--heartT))}
+.beat{transform-box:fill-box;transform-origin:center;animation:cb 1s ease-in-out infinite}@keyframes cb{14%{transform:scale(1.35)}40%{transform:scale(1)}}
+.lamps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.lamp{min-height:90px;border-radius:10px;background:var(--card);box-shadow:inset 0 0 0 1.5px var(--line);text-align:left;padding:9px 10px;display:flex;flex-direction:column;gap:1px;font-weight:400;font-size:13px;line-height:1.4;--c:var(--mute);--cg:transparent}.lamp.ok{--c:var(--teal);--cg:var(--tealG)}.lamp.warn{--c:var(--run);--cg:var(--runG)}.lamp b{font-size:20px;font-weight:700;line-height:1.3;white-space:nowrap}.lamp[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--c),0 0 var(--g) var(--cg)}
+.ls{display:flex;align-items:center;gap:6px;color:var(--c);font-weight:600;white-space:nowrap}.ls i{width:9px;height:9px;border-radius:50%;flex:none;background:var(--c);box-shadow:0 0 10px var(--cg)}.off .ls i{background:none;border:2px solid var(--c)}
+.num{font-size:25px;font-weight:700}.num small{font:400 15px Anuphan,sans-serif}#ckT{width:100%;height:36px;margin:0;accent-color:var(--run)}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:4px 2px 8px}.chips button{flex:1 0 62px;min-height:60px;border-radius:10px;background:var(--card);box-shadow:inset 0 0 0 1.5px var(--line);font-size:16px;line-height:1.3}.chips span{display:block;font:400 13px Anuphan,sans-serif}.chips [aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--run),0 0 calc(var(--g)*.5) var(--runG)}
+@media (max-width:359px){.lamp{padding:9px 7px}.lamp b{font-size:16px}.ckh,.ckb{grid-template-columns:52px minmax(0,1fr) 52px}.tape b{font-size:16px}}
+@media (prefers-reduced-motion:reduce){.mv{transition:none}.beat{animation:none}}
 </style>
 <script>try{const s=JSON.parse(localStorage.getItem('aionhealth.v1')||'{}').set||{},t=s.theme||'dark',d=document.documentElement;d.dataset.t=t==='auto'?(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'):t;d.dataset.g=s.glow??2}catch{}</script>
 </head>
@@ -70,6 +89,7 @@ svg.ch{display:block;width:100%;height:auto;overflow:visible}svg.ch text{fill:va
 <script src="parse.js"></script>
 <script src="analyze.js"></script>
 <script src="app.js"></script>
+<script src="cockpit.js"></script>
 <script src="live.js"></script>
 </body>
 </html>

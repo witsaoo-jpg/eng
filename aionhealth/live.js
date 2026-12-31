@@ -30,7 +30,7 @@ async function startLive(){
   try{d=await navigator.bluetooth.requestDevice({filters:[{services:['heart_rate']},{namePrefix:'HUAWEI'}],optionalServices:['heart_rate']})}
   catch(e){LV.msg=e.name==='NotFoundError'?'ยังไม่ได้เลือกนาฬิกา ถ้าไม่เห็นชื่อ ตรวจว่าเปิดหน้าส่งชีพจรบนนาฬิกา และเปิดบลูทูธบนมือถือแล้ว':e.name==='SecurityError'?'เบราว์เซอร์ไม่อนุญาตบลูทูธในหน้านี้':'เปิดบลูทูธไม่ได้ ตรวจบลูทูธและสิทธิ์อุปกรณ์ใกล้เคียงของ Chrome';return draw()}
   if(LV.dev)LV.dev.removeEventListener('gattserverdisconnected',lost);
-  LV.dev=d;d.addEventListener('gattserverdisconnected',lost);LV.want=true;LV.st='wait';LV.msg='กำลังต่อ '+(d.name||'นาฬิกา');LV.s=[];LV.res=null;draw();
+  LV.dev=d;d.addEventListener('gattserverdisconnected',lost);LV.want=true;LV.st='wait';LV.msg='กำลังต่อ '+(d.name||'นาฬิกา');LV.s=[];LV.res=null;LV.t0=Date.now();draw();
   try{await link();clearInterval(LV.tm);LV.tm=setInterval(tick,1000);draw()}
   catch(e){stopLive(e.name==='NotFoundError'?'ต่อได้แต่นาฬิกาไม่ได้ส่งชีพจร เปิด HR Data Broadcasts บนนาฬิกาก่อน แล้วต่อใหม่':'ต่อนาฬิกาไม่สำเร็จ เอามาใกล้มือถือแล้วลองใหม่')}
 }
@@ -42,13 +42,14 @@ function liveChart(){
 }
 function tick(){
   if(S.tab!=='live'||LV.st!=='on')return;const x=LV.s[LV.s.length-1],now=Date.now(),old=!x||now-x.t>8000,$t=(i,t)=>{const e=$(i);if(e&&e.textContent!==t)e.textContent=t};
-  $t('lvH',old?'–':String(x.h));$t('lvZ',old?'ยังไม่ได้รับค่า ตรวจว่าใส่นาฬิกาแนบข้อมือ':zoneTxt(x.h));const c=$('lvC');if(c)c.innerHTML=liveChart();
+  movePanel(livePanel(old?null:x.h));$t('lvZ',old?'ยังไม่ได้รับค่า ตรวจว่าใส่นาฬิกาแนบข้อมือ':zoneTxt(x.h));const c=$('lvC');if(c)c.innerHTML=liveChart();
   const h=LV.s.map(x=>x.h);if(h.length){$t('lvLo',String(Math.min(...h)));$t('lvAv',String(Math.round(h.reduce((a,b)=>a+b,0)/h.length)));$t('lvHi',String(Math.max(...h)))}
   if(LV.rest){const q=Math.min(REST_MS,now-LV.rest);$t('lvR','เหลือ '+C.ms((REST_MS-q)/1000)+' นาที');const b=$('lvB');if(b)b.style.width=q/REST_MS*100+'%'}
 }
+function livePanel(h){const z=h!=null?C.zone(h,DB.set):null,can=!!C.zone(120,DB.set),m=LV.t0?(Date.now()-LV.t0)/60000:0;return{hr:h,name:'ชีพจรสด',band:band(),L:{n:'หนัก (%)',c:'teal',lo:0,hi:110,step:10,px:4,up:true,fmt:x=>x,val:z?Math.max(0,z.pct):null,keep:can,v:z?String(Math.max(0,z.pct)):'–'},R:{n:'นาทีที่ต่อ',c:'run',lo:0,hi:240,step:5,px:9,up:true,fmt:x=>x,val:m,v:C.ms(m*60)}}}
 function vLive(){
   const can='bluetooth'in navigator,on=LV.st==='on';setTimeout(tick);
-  return head('ชีพจรสด')+(on?`<div class="card gh" style="text-align:center"><div class="v" style="font-size:88px;line-height:1.1;text-shadow:0 0 var(--g) var(--heartT)"><span id="lvH">–</span><small>bpm</small></div><p class="m s" id="lvZ">รอค่าแรก</p></div>
+  return head('ชีพจรสด')+modes('live')+(on?`${panel(livePanel(null))}<p class="m s" id="lvZ" style="text-align:center">รอค่าแรก</p>
   <div class="card" style="padding:18px 12px"><h3 class="heart" style="padding:0 8px 8px">5 นาทีล่าสุด</h3><svg class="ch" viewBox="0 0 334 108" id="lvC" role="img" aria-label="กราฟชีพจร 5 นาทีล่าสุด"></svg><div class="row" style="padding:10px 8px 0">${[['ต่ำสุด','lvLo'],['เฉลี่ย','lvAv'],['สูงสุด','lvHi']].map(x=>`<div><div class="xs m">${x[0]}</div><b style="font-weight:600;font-size:19px" id="${x[1]}">–</b></div>`).join('')}</div></div>
   <div class="card col"><div><h3>วัดชีพจรขณะพัก</h3><p class="s m">นั่งหรือนอนนิ่ง 5 นาที ไม่คุย ไม่ดื่มกาแฟหรือออกกำลังกายก่อนวัด ตอนเช้าหลังตื่นได้ค่าดีที่สุด</p></div>
   ${LV.rest?`<div class="prog"><i id="lvB" style="background:var(--heart)"></i></div><div class="row"><span id="lvR"></span><button class="txt m" data-a="restX">ยกเลิก</button></div>`

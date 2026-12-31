@@ -5,9 +5,9 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const KEY='aionhealth.v1',MKEY='aionhealth.mac',uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 
 /* ---------- ข้อมูล ---------- */
-const TOP={run:['การวิ่งล่าสุด','run'],sleep:['การนอน','sleep'],heart:['หัวใจ','heart'],steps:['ก้าว','teal'],weight:['น้ำหนัก','teal'],spo2:['ออกซิเจนในเลือด','teal'],week:['ออกกำลังกาย 7 วันล่าสุด','run'],mood:['อารมณ์','teal'],temp:['อุณหภูมิผิวหนัง','teal']};
+const TOP={sleep:['การนอน','sleep'],shr:['ชีพจรขณะหลับ','sleep'],hrv:['HRV','sleep'],rec:['ฟื้นตัว','teal'],spo2:['ออกซิเจนในเลือด','teal'],run:['การวิ่งล่าสุด','run'],heart:['หัวใจ','heart'],steps:['ก้าว','teal'],weight:['น้ำหนัก','teal'],week:['ออกกำลังกาย 7 วันล่าสุด','run'],mood:['อารมณ์','teal'],temp:['อุณหภูมิผิวหนัง','teal']};
 const VIT={steps:['ก้าว','ก้าว'],heart:['ชีพจรล่าสุด','bpm'],weight:['น้ำหนัก','กก.'],spo2:['ออกซิเจนในเลือด','%'],mood:['อารมณ์',''],temp:['อุณหภูมิผิวหนัง','°C']};
-const OFF=['temp'],fresh=()=>({runs:[],sleeps:[],vitals:[],shifts:[],del:{},set:{theme:'dark',glow:2,age:'',rest:'',night:false,order:Object.keys(TOP),off:[...OFF],u:0}});
+const OFF=['heart','mood','temp'],OLD='run,sleep,heart,steps,weight,spo2,week,mood,temp',fresh=()=>({runs:[],sleeps:[],vitals:[],shifts:[],del:{},set:{theme:'dark',glow:2,age:'',rest:'',night:false,order:Object.keys(TOP),off:[...OFF],u:0}});
 /* กรองข้อมูลที่นำเข้า ให้เหลือเฉพาะช่องที่รู้จักและชนิดที่ถูก */
 const isDay=s=>typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&!isNaN(Date.parse(s)),isDT=s=>typeof s==='string'&&/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(s)&&!isNaN(Date.parse(s)),N=v=>typeof v==='number'&&isFinite(v)&&v>=0;
 const pickN=(o,K)=>{const r={};for(const k of K)if(N(o[k]))r[k]=o[k];return r};
@@ -19,7 +19,8 @@ function clean(d){
   o.vitals=A('vitals').filter(v=>VIT[v.k]&&isDay(v.date)&&(N(v.v)||v.k==='mood'&&typeof v.v==='string')).map(v=>({id:id(v),u:N(v.u)?v.u:0,k:v.k,date:v.date,v:v.k==='mood'?String(v.v).slice(0,20):v.v}));
   o.shifts=(Array.isArray(d.shifts)?d.shifts:[]).filter(isDay);
   if(d.del&&typeof d.del==='object')for(const k in d.del)if(/^[\w-]{1,40}$/.test(k)&&N(d.del[k]))o.del[k]=d.del[k];
-  const s=d.set||{},O=(Array.isArray(s.order)?s.order:[]).filter((k,i,a)=>TOP[k]&&a.indexOf(k)===i);
+  const s=d.set||{};if(Array.isArray(s.order)&&s.order.join()===OLD&&String(s.off)==='temp'){s.order=Object.keys(TOP);s.off=[...OFF]} /* ลำดับเดิมที่ไม่เคยปรับ ใช้ค่าเริ่มต้นใหม่ */
+  const O=(Array.isArray(s.order)?s.order:[]).filter((k,i,a)=>TOP[k]&&a.indexOf(k)===i);
   o.set={theme:['dark','light','auto'].includes(s.theme)?s.theme:'dark',glow:[0,1,2].includes(s.glow)?s.glow:2,age:N(+s.age)&&+s.age<=120&&s.age!==''?+s.age||'':'',rest:N(+s.rest)&&+s.rest<=150&&s.rest!==''?+s.rest||'':'',night:!!s.night,order:[...O,...Object.keys(TOP).filter(k=>!O.includes(k))],off:Array.isArray(s.off)?s.off.filter(k=>TOP[k]):[...OFF],u:N(s.u)?s.u:0};
   return o;
 }
@@ -48,24 +49,6 @@ const head=t=>`<div class="row"><b style="font-weight:600">${esc(t)}</b><button 
 const items=a=>a.map(([h,t])=>`<div><h3>${esc(h)}</h3><p class="m">${esc(t)}</p></div>`).join('');
 const seg=(a,cur,o)=>`<div class="seg">${o.map(([v,t])=>`<button data-a="${a}" data-v="${v}" aria-pressed="${String(v)===String(cur)}">${t}</button>`).join('')}</div>`;
 
-/* ---------- วันนี้ ---------- */
-function tile(k){
-  const now=new Date,[n,c]=TOP[k],g={run:'gr',sleep:'gs',heart:'gh',teal:'gt'}[c];let v='–',u='',note='ยังไม่มีข้อมูล',w=k==='run'||k==='week',act='tab',to='send',old='';
-  if(k==='run'){const r=byDate(DB.runs)[0];if(r){v=r.km;u=`กม. ใน ${C.ms(r.sec)}`;note=`${r.type} ${C.ago(r.date,now)}${r.hr?` ชีพจร ${r.hr}`:''}`;to='run'}}
-  else if(k==='sleep'){const d=C.sleepDays(DB.sleeps).pop();if(d){v=C.hm(d.min);u='ชม.';note=C.ago(d.k,now);to='sleep'}}
-  else if(k==='week'){const x=C.week(DB.runs,DB.set,now);v=x.min;u='นาที';note=`เทียบเท่าระดับปานกลาง ${x.eq} นาที เป้าหมาย WHO 150 ขึ้นไป`;to=DB.runs.length?'run':'send'}
-  else{const x=latest(k);if(x){v=typeof x.v==='number'?x.v.toLocaleString('en-US'):x.v;u=VIT[k][1];note=C.ago(x.date,now);if(C.gap(x.date,C.dk(now))>30)old=' ข้อมูลเก่า';if(k==='spo2')note+=(C.spo2Note(x.v)?' '+C.spo2Note(x.v):'');act='vit';to=k}else if(k==='heart')to='live'}
-  return`<button class="tile ${g}${w?' w2':''}" data-a="${act}" data-v="${to}"><b class="${c}">${n}</b><span class="v" style="text-shadow:0 0 var(--g) var(--${c}T)">${esc(v)}${u?`<small>${esc(u)}</small>`:''}</span><span class="xs m">${esc(note+old)}</span></button>`;
-}
-function vHome(){
-  const now=new Date,t=C.today(DB,now),s=DB.set,k=C.dk(now),D=['อา.','จ.','อ.','พ.','พฤ.','ศ.','ส.'];
-  const body=S.edit?`<div class="card" style="padding:6px 14px 6px 18px">${s.order.map((x,i)=>{const on=!s.off.includes(x),n=TOP[x][0];return`<div class="li"><span class="n${on?'':' m'}">${n}</span><button class="ar" data-a="mv" data-v="${i}" data-d="-1" aria-label="เลื่อน${n}ขึ้น"${i?'':' disabled'}>${AR(-1)}</button><button class="ar" data-a="mv" data-v="${i}" data-d="1" aria-label="เลื่อน${n}ลง"${i<s.order.length-1?'':' disabled'}>${AR(1)}</button><button class="sw" data-a="off" data-v="${x}" aria-pressed="${on}">${on?'แสดง':'ซ่อน'}</button></div>`}).join('')}<button class="txt run" data-a="rst" style="width:100%;text-align:center;min-height:52px">กลับเป็นค่าเริ่มต้น</button></div>`
-    :`<div class="grid">${s.order.filter(x=>!s.off.includes(x)).map(tile).join('')||'<p class="m w2">ซ่อนไว้ทุกหัวข้อ แตะ "ปรับหัวข้อ" เพื่อเลือก</p>'}</div>`;
-  return head(`${D[now.getDay()]} ${C.day(k)} ${now.getFullYear()}`)+`<div style="display:flex;align-items:center;gap:18px"><div id="orb" class="l${t.lv}" aria-hidden="true"></div><h1 style="font-size:25px">${esc(t.head)}</h1></div><p class="m">${esc(t.body)}</p>`
-    +(s.night?`<div class="row"><span>ลงเวรดึกวันนี้</span><button class="sw" data-a="shift" aria-pressed="${DB.shifts.includes(k)}">${DB.shifts.includes(k)?'ใช่':'ไม่'}</button></div>`:'')
-    +`<div class="row"><h2>${S.edit?'เลือกและเรียงหัวข้อ':'สุขภาพของฉัน'}</h2><button class="pill" data-a="edit">${S.edit?'เสร็จ':'ปรับหัวข้อ'}</button></div>`+body;
-}
-
 /* ---------- การวิ่ง ---------- */
 function line(F,get,fmt,col,label,inv){
   const v=F.map(get),lo=Math.min(...v),hi=Math.max(...v),n=F.length,W=334,step=(W-60)/Math.max(1,n-1),x=i=>30+i*step,y=a=>{const q=hi===lo?.5:(a-lo)/(hi-lo);return 30+(inv?q:1-q)*62},every=Math.ceil(n/8);
@@ -80,6 +63,7 @@ function vRun(){
   <div class="card" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 10px">${st.map(x=>`<div><div class="xs m">${x[0]}</div><div style="font-size:19px;font-weight:600">${esc(x[1])}<small class="xs m" style="font-weight:400"> ${x[2]}</small></div></div>`).join('')}</div>
   ${F.length>2?`<div class="card gr" style="padding:18px 12px">${F.every(s=>s.hr)?`<h3 class="run" style="padding:0 8px">ชีพจร (bpm)</h3>${line(F,s=>s.hr,x=>x,'run','ชีพจรรายกิโลเมตร')}`:''}<h3 class="teal" style="padding:10px 8px 0">เพซ (นาที/กม. ยิ่งสูงยิ่งเร็ว)</h3>${line(F,s=>s.sec/s.km,x=>C.ms(x),'teal','เพซรายกิโลเมตร',true)}</div>`:''}
   <div class="col">${items(a.items)}</div>
+  ${F.length>1?`<button class="pill" data-a="replay" data-v="${r.id}">เล่นซ้ำบนหน้าปัด</button>`:''}
   ${a.tip?`<div class="card" style="background:var(--soft)"><h3 class="run">ครั้งหน้าลองแบบนี้</h3><p style="font-size:18px;font-weight:500">${esc(a.tip)}</p></div>`:''}
   ${a.miss.length?`<div><h3>ยังบอกไม่ได้</h3>${a.miss.map(m=>`<p class="m s">${esc(m)}</p>`).join('')}</div>`:''}
   ${bad.length?`<div><h3>ตัวเลขที่ไม่ตรงกันในรูป</h3>${bad.map(m=>`<p class="m s">${esc(m)}</p>`).join('')}</div>`:''}
@@ -187,7 +171,7 @@ function vSet(){
   const s=DB.set,r=byDate(DB.runs).find(x=>x.hr),z=r&&C.zone(r.hr,s),num=(k,n)=>`<label class="lb" style="gap:6px;font-size:15px">${n}<input class="box" inputmode="numeric" autocomplete="off" data-set="${k}" value="${esc(s[k])}" placeholder="ยังไม่ใส่"></label>`;
   return head('AION Health')+`<h1>ตั้งค่า</h1><div class="col tight" style="gap:10px"><h3>โหมดสี</h3>${seg('theme',s.theme,[['dark','มืด'],['light','สว่าง'],['auto','ตามเครื่อง']])}</div><div class="col tight" style="gap:10px"><h3>แสงเรือง</h3>${seg('glow',s.glow,[[0,'ปิด'],[1,'นุ่ม'],[2,'เต็ม']])}</div>
   <div class="card col"><h3>ข้อมูลสำหรับคำนวณ</h3><div class="grid">${num('age','อายุ (ปี)')}${num('rest','ชีพจรขณะพัก')}</div><p class="s m" id="zt">${zt()}</p><button class="txt teal" data-a="tab" data-v="live">วัดชีพจรขณะพักจากนาฬิกา</button></div>
-  <div class="card" style="padding:4px 20px"><div class="li" style="padding:12px 0"><div class="n"><b style="font-weight:600">ทำงานเวรดึก</b><p class="xs m">เพิ่มปุ่ม "ลงเวรดึกวันนี้" ในหน้าแรก วันนั้นจะแนะนำให้พักหรือซ้อมเบา</p></div><button class="sw" data-a="night" aria-pressed="${s.night}">${s.night?'เปิด':'ปิด'}</button></div><button class="txt teal" style="min-height:56px" data-a="topics">ปรับหัวข้อหน้าแรก</button></div>
+  <div class="card" style="padding:4px 20px"><div class="li" style="padding:12px 0"><div class="n"><b style="font-weight:600">ทำงานเวรดึก</b><p class="xs m">เพิ่มปุ่ม "ลงเวรดึกวันนี้" ในหน้าแรก วันนั้นจะแนะนำให้พักหรือซ้อมเบา</p></div><button class="sw" data-a="night" aria-pressed="${s.night}">${s.night?'เปิด':'ปิด'}</button></div><button class="txt teal" style="min-height:56px" data-a="topics">ปรับไฟสถานะหน้าแรก</button></div>
   <form class="card col" data-f="mac"><div><h3>Mac mini</h3><p class="s m">ใช้ถาม AION และสำรองข้อมูล ถ้าไม่ต่อ แอปยังใช้ได้ตามปกติ</p></div><label class="lb" style="gap:6px">ที่อยู่<input class="box" name="url" inputmode="url" autocomplete="off" value="${esc(MAC.url)}"></label><label class="lb" style="gap:6px">รหัสเข้าใช้<input class="box" name="code" type="password" autocomplete="off" value="${esc(MAC.code)}"></label><button class="big t">${MAC.code?'บันทึกและซิงก์':'ต่อ Mac mini'}</button>${S.sync?`<p class="s">${esc(S.sync)}</p>`:''}${MAC.code?'<button type="button" class="txt m" data-a="unmac">เลิกต่อ Mac mini</button>':''}</form>
   <div class="card col tight"><h3>ข้อมูลในเครื่องนี้</h3><p class="s m">ออกกำลังกาย ${DB.runs.length} การนอน ${DB.sleeps.length} ค่าอื่น ${DB.vitals.length} รายการ ถ้าล้างข้อมูลเบราว์เซอร์จะหายหมด ควรเก็บไฟล์สำรองไว้</p><div class="row"><button class="txt teal" data-a="exp">เก็บไฟล์สำรอง</button><button class="txt teal" data-a="imp">นำเข้าไฟล์</button></div><button class="txt ${S.del==='all'?'heart':'m'}" data-a="wipe">${S.del==='all'?'แตะอีกครั้งเพื่อลบข้อมูลทั้งหมดในเครื่องนี้':'ลบข้อมูลทั้งหมดในเครื่องนี้'}</button></div>
   <p class="xs m">AION Health ช่วยอ่านแนวโน้มจากนาฬิกา ไม่ใช่เครื่องมือแพทย์และไม่ใช้วินิจฉัย เกณฑ์ที่ใช้: กิจกรรมทางกาย WHO 2020, ภาระซ้อมแบบ session-RPE (Foster 2001), ชีพจรสูงสุดโดยประมาณ 208 ลบ 0.7 คูณอายุ (Tanaka 2001) ห้ามใส่ข้อมูลผู้ป่วย</p>
@@ -209,13 +193,13 @@ function sync(){return sy=(sy||Promise.resolve()).catch(()=>{}).then(async()=>{f
 
 /* ---------- วาดและรับคำสั่ง ---------- */
 function draw(){
-  look();app.innerHTML=({home:vHome,run:vRun,sleep:vSleep,send:vSend,set:vSet,vit:vVit,live:()=>vLive()})[S.tab]();
-  $('tab').firstChild.innerHTML=[['home','วันนี้'],['run','การวิ่ง'],['sleep','การนอน'],['send','ส่งรูป']].map(([k,n],i)=>`<button class="a${i}" data-a="tab" data-v="${k}"${S.tab===k?' aria-current="page"':''}>${n}</button>`).join('');
+  look();app.innerHTML=({home:()=>vHome(),run:vRun,sleep:vSleep,send:vSend,set:vSet,vit:vVit,live:()=>vLive()})[S.tab]();
+  $('tab').firstChild.innerHTML=[['home','วันนี้'],['run','การวิ่ง'],['sleep','การนอน'],['send','ส่งรูป']].map(([k,n],i)=>`<button class="a${i}" data-a="tab" data-v="${k}"${S.tab===k||k==='home'&&S.tab==='live'?' aria-current="page"':''}>${n}</button>`).join('');
 }
 const blank={run:()=>({kind:'run',warn:[],data:{type:'วิ่ง',date:C.dk(new Date)+'T06:00'}}),sleep:()=>({kind:'sleep',warn:[],data:{date:C.dk(new Date)}}),vitals:()=>({kind:'vitals',warn:[],data:Object.keys(VIT).map(k=>({k,v:'',date:C.dk(new Date)}))})};
 const ACT={
   tab:v=>{if(S.prog)return toast('รออ่านรูปให้เสร็จก่อน');go(v)},vit:v=>go('vit',{vit:v}),
-  edit:()=>{S.edit=!S.edit;draw()},topics:()=>go('home',{edit:true}),
+  edit:()=>{S.edit=!S.edit;draw()},topics:()=>{CK.mode='day';go('home',{edit:true})},
   mv:(v,b)=>{const o=[...DB.set.order],i=+v,j=i+ +b.dataset.d;[o[i],o[j]]=[o[j],o[i]];setS({order:o});draw();const q=app.querySelector(`[data-a=mv][data-v="${j}"][data-d="${b.dataset.d}"]:not(:disabled)`);if(q)q.focus()},
   off:v=>{const o=DB.set.off;setS({off:o.includes(v)?o.filter(x=>x!==v):[...o,v]});draw()},
   rst:()=>{setS({order:Object.keys(TOP),off:[...OFF]});draw()},
@@ -246,6 +230,6 @@ document.addEventListener('submit',async e=>{const f=e.target.dataset.f;if(!f)re
 $('pics').onchange=e=>{const f=[...e.target.files];e.target.value='';if(f.length)readPics(f)};
 $('imp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const j=JSON.parse(await f.text());if(j.app!=='aionhealth')throw 0;const n=DB.runs.length+DB.sleeps.length+DB.vitals.length;DB=merge(DB,j);if(!save())return;syncSoon();toast(`นำเข้าแล้ว เพิ่ม ${DB.runs.length+DB.sleeps.length+DB.vitals.length-n} รายการ`);go('home')}catch{toast('ไฟล์นี้ไม่ใช่ไฟล์สำรองของ AION Health')}};
 matchMedia('(prefers-color-scheme: light)').addEventListener('change',look);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.tab==='home'&&!S.edit)draw()});
-draw();if(MAC.code)sync().then(()=>{if(S.tab==='home'&&!S.edit)draw()}).catch(()=>{});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.tab==='home'&&!S.edit&&!CK.iv)draw()});
+window.addEventListener('DOMContentLoaded',()=>{draw();if(MAC.code)sync().then(()=>{if(S.tab==='home'&&!S.edit&&!CK.iv)draw()}).catch(()=>{});});
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
