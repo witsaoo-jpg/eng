@@ -157,7 +157,7 @@ label{display:block;margin:14px 0 4px;font-weight:700}
   <p>AI บอกชื่อเมนูจากรูป แล้วแอปดึงตัวเลขจากคลังอาหาร</p>
   <label for="md">ใช้ AI จากไหน</label><select id="md"><option value="">ไม่ใช้ เลือกเมนูเอง</option><option value="mac">Mac mini ของ OYA</option><option value="gem">Google Gemini</option></select>
   <div id="pMac"><label for="mu">ที่อยู่เซิร์ฟเวอร์</label><input id="mu" type="url" inputmode="url" autocomplete="off" spellcheck="false"><label for="mc">รหัสเข้าใช้</label><input id="mc" type="password" autocomplete="off" spellcheck="false">
-  <p class="small" style="margin-top:12px">รหัสได้ตอนติดตั้งบน Mac mini รูปส่งผ่าน Cloudflare ไปที่เครื่องนั้น อ่านแล้วไม่เก็บ ห้ามถ่ายติดใบหน้า ป้ายชื่อ หรือเอกสารผู้ป่วย</p></div>
+  <p class="small" style="margin-top:12px">รหัสได้ตอนติดตั้งบน Mac mini รูปส่งผ่าน Cloudflare ไปที่เครื่องนั้น ถ้าเครื่องตั้งให้ใช้ NVIDIA รูปจะถูกส่งต่อไป NVIDIA ซึ่งอาจเก็บไว้พัฒนาบริการ ห้ามถ่ายติดใบหน้า ป้ายชื่อ หรือเอกสารผู้ป่วย</p></div>
   <div id="pGem"><label for="k">คีย์ Gemini API</label><input id="k" type="password" autocomplete="off" spellcheck="false">
   <label for="m">รุ่นของ AI</label><input id="m" spellcheck="false" autocomplete="off">
   <p class="small" style="margin-top:12px">ขอคีย์ได้ที่ <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a> มีแบบใช้ฟรี รูปจะถูกส่งไป Google และรุ่นฟรีอาจถูกนำไปพัฒนาบริการของ Google ห้ามถ่ายติดใบหน้า ป้ายชื่อ หรือเอกสารผู้ป่วย</p></div>
@@ -248,14 +248,14 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&stream){st
 
 /* ใช้ AI จากไหน: mac = เครื่อง Mac mini, gem = Gemini */
 const MAC='https://kinkhao.oyadata.com',mode=()=>load('mode',load('key','')?'gem':''),ready=()=>mode()==='mac'?!!load('code',''):mode()==='gem'&&!!load('key','');
-const MACERR={code:'รหัส Mac mini ไม่ถูก ตรวจใน "ตั้งค่า AI"',locked:'ใส่รหัสผิดหลายครั้ง รอ 10 นาทีแล้วลองใหม่',busy:'Mac mini กำลังอ่านรูปอื่นอยู่ รอสักครู่แล้วลองใหม่',model:'Mac mini ยังไม่มีโมเดลอ่านรูป รัน install.sh อีกครั้ง',timeout:'Mac mini ใช้เวลานานเกินไป ลองใหม่ หรือเลือกเมนูเอง',ollama:'Ollama บน Mac mini ไม่ตอบ เปิดแอป Ollama แล้วลองใหม่',origin:'เซิร์ฟเวอร์ยังไม่อนุญาตเว็บนี้ เพิ่มใน config.json'};
+const MACERR={key:'NVIDIA ไม่รับคีย์ รัน install.sh nvidia บน Mac mini เพื่อใส่คีย์ใหม่',quota:'ใช้ NVIDIA ถี่เกินไป รอ 1 นาทีแล้วลองใหม่ หรือเลือกเมนูเอง',nvmodel:'NVIDIA เลิกให้ใช้ AI รุ่นนี้ เปลี่ยนรุ่นบน Mac mini หรือเลือกเมนูเอง',nvidia:'NVIDIA ไม่ตอบ ลองใหม่ หรือเลือกเมนูเอง',answer:'อ่านคำตอบของ AI ไม่ได้ ลองใหม่ หรือเลือกเมนูเอง',code:'รหัส Mac mini ไม่ถูก ตรวจใน "ตั้งค่า AI"',locked:'ใส่รหัสผิดหลายครั้ง รอ 10 นาทีแล้วลองใหม่',busy:'Mac mini กำลังอ่านรูปอื่นอยู่ รอสักครู่แล้วลองใหม่',model:'Mac mini ยังไม่มีโมเดลอ่านรูป รัน install.sh อีกครั้ง',timeout:'Mac mini ใช้เวลานานเกินไป ลองใหม่ หรือเลือกเมนูเอง',ollama:'Ollama บน Mac mini ไม่ตอบ เปิดแอป Ollama แล้วลองใหม่',origin:'เซิร์ฟเวอร์ยังไม่อนุญาตเว็บนี้ เพิ่มใน config.json'};
 /* จับชื่อที่ AI ตอบกับคลัง: ตรงกันก่อน แล้วค่อยดูความคล้าย */
 const grams=s=>{const o=new Set;for(let i=0;i<s.length-1;i++)o.add(s.slice(i,i+2));return o},bare=s=>norm(s).replace(/\(.*?\)/g,'').replace(/\s+/g,'');
 function findFood(n){const a=bare(n);if(!a)return null;const e=FOODS.find(f=>f.name===n)||FOODS.find(f=>bare(f.name)===a);if(e)return e;
   const A=grams(a);let best=null,bs=0;for(const f of FOODS){const B=grams(bare(f.name));let k=0;for(const x of A)if(B.has(x))k++;const v=2*k/(A.size+B.size||1);if(v>bs)bs=v,best=f}return bs>=.72?best:null}
 function fromMac(j){const out=[],miss=[];for(const i of (Array.isArray(j.items)?j.items:[]).slice(0,5)){const g=(Array.isArray(i?.guesses)?i.guesses:[]).filter(x=>typeof x==='string'),F=[...new Set(g.map(findFood).filter(Boolean))];
   if(F.length){const it=mk(F[0],1,true);it.alt=F.slice(1).map(f=>f.id);out.push(it)}else if(g[0])miss.push(g[0].slice(0,60))}return{out,miss}}
-async function scanMac(){const my=job,ac=new AbortController(),tm=setTimeout(()=>ac.abort(),170000);$('busy').innerHTML='Mac mini กำลังดูจาน<br><span class="small">รูปแรกอาจนานกว่ารูปถัดไป</span>';$('busy').hidden=false;note('');let err='';
+async function scanMac(){const my=job,ac=new AbortController(),tm=setTimeout(()=>ac.abort(),170000);$('busy').innerHTML='กำลังดูว่าในจานมีอะไร<br><span class="small">อาจใช้เวลาสักครู่</span>';$('busy').hidden=false;note('');let err='';
   try{const r=await fetch(load('macurl',MAC)+'/scan',{method:'POST',signal:ac.signal,headers:{'Content-Type':'application/json','x-kinkhao-code':load('code','')},body:JSON.stringify({image:small.split(',')[1]})});
     const j=await r.json().catch(()=>({error:'ollama'}));if(my!==job)return;
     if(j.error||!r.ok)err=MACERR[j.error]||'Mac mini อ่านรูปนี้ไม่ได้ ลองใหม่ หรือเลือกเมนูเอง';
