@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8">
+<title>ขับรถชลบุรี</title>
+<meta name="description" content="ขับรถชลบุรี เกมขับรถ 3 มิติ จากบางแสน เขาสามมุข อ่างศิลา เข้าเมืองถึง รพ.ชลบุรี">
+<meta name="theme-color" content="#0b2f6b"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<style>
+@font-face{font-family:Kanit;font-weight:400 900;font-display:swap;src:url(kanit-thai-700-normal.woff2) format('woff2');unicode-range:U+0E01-0E5B,U+200C-200D,U+25CC}
+@font-face{font-family:Kanit;font-weight:400 900;font-display:swap;src:url(kanit-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:Anuphan;font-weight:400 900;font-display:swap;src:url(anuphan-thai-500-normal.woff2) format('woff2');unicode-range:U+0E01-0E5B,U+200C-200D,U+25CC}
+@font-face{font-family:Anuphan;font-weight:400 900;font-display:swap;src:url(anuphan-latin-500-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F}
+:root{--sea:#0b2f6b;--blue:#0c4da2;--red:#e5392f;--ink:#14222b;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;background:#0b2f6b;color-scheme:light}
+body{font:16px/1.5 Anuphan,"Noto Sans Thai",sans-serif;color:var(--ink);touch-action:none;user-select:none;-webkit-user-select:none}
+[hidden]{display:none!important}button{font:inherit;color:inherit;border:0;cursor:pointer}button:focus-visible,input:focus-visible{outline:3px solid #ffd23c;outline-offset:2px}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+h1,h2{font-family:Kanit,sans-serif;font-weight:800;line-height:1.1;margin:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
+</style></head><body>
+<canvas id="c" aria-label="ฉากขับรถ 3 มิติ"></canvas>
+<style>
+#load{position:fixed;inset:0;z-index:9;background:linear-gradient(#0c4da2,#0f6f8f 58%,#e7cf9d 58%,#d9bb82);color:#fff;display:flex;flex-direction:column;justify-content:flex-end;padding:24px max(24px,7vw) calc(56px + var(--sb));transition:opacity .6s}
+#load.off{opacity:0;pointer-events:none}#load h1{font-size:clamp(44px,13vw,84px);margin-bottom:auto;margin-top:calc(14vh + var(--st))}
+#load div{height:8px;background:rgba(20,34,43,.2);border-radius:4px;overflow:hidden}#bar{display:block;height:100%;width:3%;background:var(--red);transition:width .3s}#ldt{color:var(--ink);margin:10px 0 0;font-weight:500}#retry{margin-top:12px;background:var(--red);color:#fff;border-radius:10px;padding:12px 18px;align-self:flex-start;font-weight:600}
+</style>
+<section id="load"><h1>ขับรถชลบุรี</h1><div><span id="bar"></span></div><p id="ldt" role="status">กำลังสตาร์ตเครื่อง</p><button id="retry" hidden>ลองใหม่แบบประหยัด</button></section>
+<style>
+#menu{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:space-between;pointer-events:none}
+#menu header{padding:calc(20px + var(--st)) 22px 40px;color:#fff;background:linear-gradient(rgba(6,26,52,.62),rgba(6,26,52,0))}
+#menu h1{font-size:clamp(40px,12vw,72px)}#menu header p{margin:4px 0 0;max-width:34ch;font-weight:500}
+.bk{pointer-events:auto;display:inline-flex;align-items:center;min-height:44px;padding:0 14px 0 10px;margin:0 0 6px -4px;border-radius:10px;background:rgba(6,26,52,.55);color:#fff;text-decoration:none;font-weight:500}
+.sheet{pointer-events:auto;background:#fff;border-radius:20px 20px 0 0;padding:16px 18px calc(16px + var(--sb));max-height:62vh;overflow-y:auto;touch-action:pan-y}
+.sheet h2{font-size:15px;font-weight:600;margin:10px 0 6px;color:var(--sea)}.sheet h2:first-child{margin-top:0}
+.ch{display:flex;flex-wrap:wrap;gap:7px}@media(max-aspect-ratio:1/1){#menu .ch{flex-wrap:nowrap;overflow-x:auto;margin:0 -18px;padding:0 18px 4px;scrollbar-width:none;touch-action:pan-x}#menu .ch button{flex:none}}.ch button{min-height:44px;padding:8px 14px;border-radius:10px;background:#e9eef4;font-weight:500}.ch button[aria-pressed=true]{background:var(--blue);color:#fff}
+#cn{margin:4px 0 0;font-size:14px;color:#4a5b66;min-height:21px}
+.cta{width:100%;min-height:56px;margin-top:14px;border-radius:12px;background:var(--red);color:#fff;font:700 21px Kanit,sans-serif}.cta:active{background:#c22a21}
+.cr{font-size:13px;color:#5b6a74;margin:10px 0 0}.cr a{color:var(--blue)}
+@media(min-aspect-ratio:1/1){#menu{flex-direction:row;align-items:stretch}#menu header{flex:1;background:linear-gradient(90deg,rgba(6,26,52,.5),rgba(6,26,52,0))}.sheet{width:min(400px,48vw);max-height:none;border-radius:0;padding-top:calc(16px + var(--st));padding-right:calc(18px + var(--sr))}}
+</style>
+<section id="menu" hidden><header><a class="bk" href="index.html">‹ กลับกรุงเก่า</a><h1>ขับรถชลบุรี</h1><p>รับคนจากบางแสน ผ่านเขาสามมุขกับอ่างศิลา เข้าเมืองไปส่งถึง รพ.ชลบุรี</p></header>
+<div class="sheet"><h2>เลือกรถ</h2><div id="cars" class="ch"></div><p id="cn"></p><h2>เริ่มที่</h2><div id="plc" class="ch"></div><h2>บรรยากาศ</h2><div id="tim" class="ch"></div>
+<button id="go" class="cta">ออกรถ</button>
+<p class="cr">ผังถนนลอกแนวจาก <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a> ย่อระยะลงครึ่งหนึ่ง ตัวอาคารเป็นแบบสมมติ</p></div></section>
+<style>
+#hud{position:fixed;inset:0;pointer-events:none;color:#fff;font-weight:500}#hud button{pointer-events:auto;touch-action:none}
+.tl{position:absolute;left:calc(12px + var(--sl));top:calc(10px + var(--st));display:flex;gap:10px;align-items:flex-start}
+#maph{width:112px;height:112px;border-radius:14px;overflow:hidden;border:3px solid #fff}#map{width:100%;height:100%;display:block}
+.st{text-shadow:0 1px 4px rgba(0,0,0,.65)}#mny{font:700 27px/1.1 Kanit,sans-serif}.st p{margin:2px 0 0;font-size:14px}#road{max-width:42vw}.bad{color:#ff8a7c}
+.tr{position:absolute;right:calc(10px + var(--sr));top:calc(10px + var(--st));display:flex;flex-direction:column;gap:8px}
+.ib{width:46px;height:46px;border-radius:12px;background:rgba(11,32,58,.62);display:grid;place-items:center;padding:0}.ib svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.ib.act{background:var(--red)}.ib:active{background:var(--blue)}
+#nav{position:absolute;left:calc(12px + var(--sl));top:calc(132px + var(--st));max-width:min(300px,calc(100% - 84px));display:flex;gap:10px;align-items:center;background:#0b6b43;border:2px solid #fff;border-radius:12px;padding:7px 13px 7px 9px}
+#nav svg{width:34px;height:34px;flex:none;transition:transform .25s}#nt{font:600 18px/1.2 Kanit,sans-serif;display:block}#ns{font-size:14px;line-height:1.3;display:block}#tm{font:700 20px Kanit,sans-serif;background:#fff;color:#0b6b43;border-radius:8px;padding:2px 8px;white-space:nowrap}#tm.bad{background:var(--red);color:#fff}
+#sg{position:absolute;left:50%;top:calc(206px + var(--st));transform:translateX(-50%);min-width:52px;height:52px;border-radius:26px;display:none;place-items:center;font:700 24px Kanit,sans-serif;background:#14181b;border:3px solid #fff}#sg.r{display:grid;background:#d3261b}#sg.y{display:grid;background:#e29a00}#sg.g{display:grid;background:#12924f}
+#toast{position:absolute;left:50%;top:calc(268px + var(--st));transform:translate(-50%,-8px);width:max-content;max-width:min(88vw,460px);background:#fff;color:var(--ink);border-radius:12px;padding:9px 15px;text-align:center;opacity:0;transition:.25s}#toast.on{opacity:1;transform:translate(-50%,0)}#toast.bad{background:#d3261b;color:#fff}#toast.good{background:#12924f;color:#fff}
+.sp{position:absolute;left:50%;bottom:calc(138px + var(--sb));transform:translateX(-50%);width:122px;height:122px;text-align:center}.sp svg{position:absolute;inset:0;transform:rotate(135deg)}.sp circle{fill:none;stroke-width:7;stroke-linecap:round}#spd{display:block;font:700 42px/1 Kanit,sans-serif;padding-top:33px;text-shadow:0 1px 5px rgba(0,0,0,.6)}.sp small{font-size:13px;text-shadow:0 1px 4px #000}#gear{font:600 15px Kanit,sans-serif;color:#ffd23c}
+#lim{position:absolute;right:-28px;bottom:2px;width:42px;height:42px;border-radius:50%;background:#fff;color:#111;border:5px solid #d3261b;font:700 15px/32px Kanit,sans-serif}#lim.warn{background:#d3261b;color:#fff}
+.pad{position:absolute;bottom:calc(22px + var(--sb));display:flex;gap:10px;align-items:flex-end}.pad.l{left:calc(14px + var(--sl))}.pad.r{right:calc(14px + var(--sr))}
+.pad button{width:clamp(70px,20vw,92px);height:clamp(84px,24vw,104px);border-radius:18px;background:rgba(11,32,58,.55);border:2px solid rgba(255,255,255,.75);font:600 16px Kanit,sans-serif;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}.pad svg{width:34px;height:34px;fill:#fff}.pad button.on{background:var(--blue)}#bg{background:rgba(18,146,79,.72)}#bb{background:rgba(190,38,28,.62)}#bg.on{background:#12924f}#bb.on{background:#d3261b}
+#bnew{position:absolute;left:calc(12px + var(--sl));bottom:calc(144px + var(--sb));min-height:44px;padding:6px 14px;border-radius:10px;background:rgba(11,32,58,.62);color:#fff}
+@media(min-aspect-ratio:1/1){#nav{left:45%;max-width:270px;top:calc(10px + var(--st));transform:translateX(-50%)}#sg{top:calc(78px + var(--st))}#toast{top:calc(138px + var(--st))}.sp{bottom:calc(12px + var(--sb))}#bnew{bottom:calc(140px + var(--sb))}.tr{flex-direction:row}}
+@media(min-aspect-ratio:1/1) and (max-height:480px){.sp{left:auto;right:calc(226px + var(--sr));bottom:calc(8px + var(--sb));transform:scale(.82);transform-origin:bottom right}#menu .cta{position:sticky;bottom:0;min-height:50px}#nav{padding:4px 10px 4px 6px}#maph{width:92px;height:92px}.pad button{height:84px}#toast{top:72px}#bnew{bottom:118px}}
+@media(hover:hover) and (pointer:fine){.pad{opacity:.75}}
+</style>
+<section id="hud" hidden>
+<div class="tl"><div id="maph"><canvas id="map" width="224" height="224" aria-label="แผนที่ย่อ"></canvas></div><div class="st"><div id="mny">฿0</div><p>แต้มใบขับขี่ <b id="pts">12</b></p><p id="road"></p></div></div>
+<div class="tr"><button class="ib" id="bp" aria-label="หยุดและดูแผนที่"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button><button class="ib" id="ba" aria-label="ขับอัตโนมัติ" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.4"/><path d="M3.5 10.5 9.7 11.5M20.500 10.500 14.300 11.500M12 14.400V21"/></svg></button><button class="ib" id="bc" aria-label="เปลี่ยนมุมกล้อง"><svg viewBox="0 0 24 24"><path d="M3 8h11v9H3zM14 11l6-3v9l-6-3"/></svg></button><button class="ib" id="bh" aria-label="แตร"><svg viewBox="0 0 24 24"><path d="M4 10v4h4l6 4V6l-6 4zM17.500 9a4 4 0 0 1 0 6"/></svg></button><button class="ib" id="bx" aria-label="กลับขึ้นถนน"><svg viewBox="0 0 24 24"><path d="M4 5v5h5M4.500 10a8 8 0 1 1-.3 5"/></svg></button><button class="ib" id="bs" aria-label="ไซเรน" hidden><svg viewBox="0 0 24 24"><path d="M6 18v-5a6 6 0 0 1 12 0v5M4 20h16M12 2v2M3.500 5.500 5 7M20.500 5.500 19 7"/></svg></button></div>
+<div id="nav" hidden><svg id="nar" viewBox="0 0 24 24" fill="#fff"><path d="M12 2 20 11h-5v11H9V11H4z"/></svg><span><b id="nt"></b><span id="ns"></span></span><span id="tm" hidden></span></div>
+<div id="sg"></div><div id="toast" role="status"></div><button id="bnew" hidden>เปลี่ยนงาน</button>
+<div class="sp"><svg viewBox="0 0 122 122"><circle cx="61" cy="61" r="52" stroke="rgba(11,32,58,.55)" stroke-dasharray="245 999"/><circle id="arc" cx="61" cy="61" r="52" stroke="#ffd23c" stroke-dasharray="0 999"/></svg><span id="spd">0</span><small>กม./ชม.</small><div id="gear">N</div><span id="lim">60</span></div>
+<div class="pad l"><button id="bl" aria-label="เลี้ยวซ้าย"><svg viewBox="0 0 24 24"><path d="M15 4v16L5 12z"/></svg></button><button id="br" aria-label="เลี้ยวขวา"><svg viewBox="0 0 24 24"><path d="M9 4v16l10-8z"/></svg></button></div>
+<div class="pad r"><button id="bb">เบรก<small>ถอย</small></button><button id="bg">คันเร่ง</button></div></section>
+<style>
+.ov{position:fixed;inset:0;background:rgba(6,26,52,.72);display:grid;place-items:center;padding:16px}.ov .sheet{border-radius:18px;width:min(440px,100%);max-height:calc(100vh - 32px);padding-bottom:18px}.ov h1{font-size:30px;color:var(--sea)}#ps{margin:2px 0 10px;font-size:15px}
+#mapb{width:100%;max-width:min(100%,52vh);aspect-ratio:1;margin:0 auto 8px;border-radius:12px;overflow:hidden;background:#2b6f8c}
+.op{display:flex;justify-content:space-between;align-items:center;min-height:44px;gap:12px;border-top:1px solid #dde4ea}.op input{width:24px;height:24px;accent-color:var(--blue)}.two{display:flex;gap:10px}a.sec{display:grid;place-items:center;text-align:center;color:inherit;text-decoration:none}.sec{flex:1;min-height:56px;margin-top:14px;border-radius:12px;background:#e9eef4;font-weight:600}.two .cta{flex:1.5}
+</style>
+<section id="paus" class="ov" hidden><div class="sheet"><h1>พักรถ</h1><p id="ps"></p><div id="mapb"></div><div id="tim2" class="ch"></div><div style="height:10px"></div>
+<label class="op" for="o1">ช่วยประคองเลน<input type="checkbox" id="o1"></label><label class="op" for="o2">เสียง<input type="checkbox" id="o2"></label><label class="op" for="o3">กราฟิกประหยัด<input type="checkbox" id="o3"></label><p id="lown" class="cr" hidden>มีผลเมื่อเปิดเกมใหม่</p>
+<div class="two"><a class="sec" href="index.html">กลับกรุงเก่า</a><button id="hom" class="sec">เปลี่ยนรถ</button><button id="res" class="cta">ขับต่อ</button></div></div></section>
+<section id="over" class="ov" hidden><div class="sheet"><h1>แต้มใบขับขี่หมด</h1><p>ใบขับขี่ถูกพักแล้ว รอบหน้าดูไฟแดง ป้ายความเร็ว และเว้นระยะคันหน้าให้มากขึ้น</p><button id="again" class="cta">เริ่มใหม่ 12 แต้ม</button></div></section>
+<script type="module" src="khapchon.js"></script>
+</body></html>
