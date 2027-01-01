@@ -4,7 +4,7 @@ const el=(t,o={},...k)=>{const e=document.createElement(t);for(const a in o)a in
 const ic=p=>`<svg viewBox="0 0 24 24">${p.split('|').map(d=>`<path d="${d}"/>`).join('')}</svg>`;
 const TOOLS=[['move','ย้าย','v','M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3'],['marq','เลือกพื้นที่','m','M4 7V4h3M10 4h4M17 4h3v3M20 10v4M20 17v3h-3M14 20h-4M7 20H4v-3M4 14v-4'],['wand','เลือกตามสี','w','M4 20 14 10M17 3v4M15 5h4M20 11v3M18.500 12.500h3M9 4v2M8 5h2'],['crop','ครอป','c','M7 2v15h15M2 7h15v15'],['pick','ดูดสี','i','m13 7 4 4M4 20l1-4 9-9 3 3-9 9zM15 6l2-2a2 2 0 0 1 3 3l-2 2'],['heal','ลบจุด ลบสิว','j','m5 13 8-8a4 4 0 0 1 6 6l-8 8a4 4 0 0 1-6-6zM9 9l6 6M12 10.500v.1M13.500 12v.1M10.500 12v.1M12 13.500v.1'],['clone','โคลน','s','M5 20h14M6 16h12v-2c0-2-4-1-4-4 0-1 1-2 1-4a3 3 0 0 0-6 0c0 2 1 3 1 4 0 3-4 2-4 4z'],['brush','แปรง','b','M20 4 10 14M9 13c-3 0-3 3-4 5-.5 1-1 1-2 1 2 2 8 2 8-3z'],['erase','ยางลบ','e','m8 20-5-5 10-11 7 7-8 9zM8 9l7 7M8 20h12'],['fill','ไล่สี เทสี','g','M4 5h16v14H4zM8 5v14M11 5v14M15 5v14'],['tone','สว่าง มืด เบลอ','o','M12 4a5 5 0 1 0 .1 0M12 14v7'],['text','ตัวอักษร','t','M5 7V4h14v3M12 4v16M9 20h6'],['shape','รูปทรง','u','M4 4h10v10H4zM17 10a5.500 5.500 0 1 1-7 7'],['hand','เลื่อนดู','h','M7 12V6a1.500 1.500 0 0 1 3 0v4-6a1.500 1.500 0 0 1 3 0v6-5a1.500 1.500 0 0 1 3 0v6-3a1.500 1.500 0 0 1 3 0v6c0 4-2 7-6 7-3 0-5-1-6-4l-3-5c0-2 2-2 3 0z'],['zoom','ซูม','z','M10.500 4a6.500 6.500 0 1 0 .1 0M15.500 15.500 21 21M8 10.500h5M10.500 8v5']];
 const P={size:60,hard:50,op:100,tol:32,contig:true,mode:'new',marq:'rect',feather:0,shape:'rect',grad:'bg',tone:'dodge',str:35,heal:24,ratio:'free',lw:12};
-let tool='heal',tab='layers',V={s:1,x:0,y:0,fit:1},busy=false,op=null,crop=null,guide=null,ants=null,src=null,fileName='photo',spaceKey=false,sample=true;
+let tool='heal',tab='tune',V={s:1,x:0,y:0,fit:1},busy=false,op=null,crop=null,guide=null,ants=null,src=null,fileName='photo',spaceKey=false,sample=true;
 function say(t,ms=3500){const n=$('note');n.replaceChildren(...(t?[el('span',{textContent:t})]:[]));clearTimeout(say.t);if(t&&ms)say.t=setTimeout(()=>say(''),ms)}
 
 // ---- view
@@ -31,7 +31,8 @@ function done(name,key){push(name,key);refresh()}
 function refresh(){full();edges();over();panels()}
 const go=i=>{if(busy)return;if(op)op.cancel();if(jump(i)){const r=cv.width!==D.W||cv.height!==D.H;refresh();if(r)fit();dirty()}};
 const stopOp=()=>{if(op)op.cancel();if(crop){crop=null;over()}};
-function pixel(make=true){const l=cur();if(l?.type==='px')return l;if(!make){say('เลือกเลเยอร์ภาพก่อน');return null}return addLayer(mkLayer('เลเยอร์ '+D.layers.length,mk(D.W,D.H)))}
+function pixel(make=true){const l=cur();if(l?.type==='px'&&!(make&&l.r))return l; // never paint over a retouch layer
+ if(!make){say('เลือกเลเยอร์ภาพก่อน');return null}return addLayer(mkLayer('เลเยอร์ '+D.layers.length,mk(D.W,D.H)))}
 const onMask=()=>D.tgt==='m'&&cur()?.m;
 function show(p){tab=p;$('dock').classList.remove('min');panels()}
 
@@ -48,13 +49,13 @@ function task(title,rows,val,{change=()=>{},ok,cancel=()=>{},extra,okText='ต�
 
 // ---- panels
 function seg(list,v,cb){const d=el('div',{className:'seg'});for(const[k,n]of list){const b=btn(n,()=>cb(k));b.setAttribute('aria-pressed',k===v);d.append(b)}return d}
-const TAB=[['layers','เลเยอร์'],['prop','คุณสมบัติ'],['hist','ประวัติ'],['info','ฮิสโตแกรม']],wide=matchMedia('(min-width:800px) and (min-height:561px)');
+const TAB=[['tune','ปรับ'],['layers','เลเยอร์'],['prop','คุณสมบัติ'],['hist','ประวัติ'],['info','กราฟ']],wide=matchMedia('(min-width:800px) and (min-height:561px)');
 function panels(){if(wide.matches&&tab==='layers')tab='prop';$('tabs').replaceChildren(...TAB.map(([p,n])=>{const b=btn(n,()=>{if(tab===p&&!wide.matches)$('dock').classList.toggle('min');else show(p)});b.dataset.p=p;b.setAttribute('aria-pressed',p===tab);return b}));for(const[p]of TAB)$('p-'+p).classList.toggle('on',p===tab);
  $('undo').disabled=busy||hi<1;$('redo').disabled=busy||hi>=hst.length-1;$('dim').textContent=`${D.W} × ${D.H} px · ${D.layers.length} เลเยอร์`;
- layersUI();if(tab==='prop')propUI();if(tab==='hist')histUI();if(tab==='info')infoUI();options()}
+ layersUI();if(tab==='tune')tuneUI();if(tab==='prop')propUI();if(tab==='hist')histUI();if(tab==='info')infoUI();options()}
 const EYE=ic('M2 12s4-6 10-6 10 6 10 6-4 6-10 6S2 12 2 12zM12 9a3 3 0 1 0 .1 0');
 function thumb(c,x,y){const t=el('canvas');const k=68/Math.max(D.W,D.H);t.width=Math.ceil(D.W*k);t.height=Math.ceil(D.H*k);t.getContext('2d').drawImage(c,x*k,y*k,c.width*k,c.height*k);return t}
-function layersUI(){const l=cur();$('blend').value=l?.bl||'source-over';$('blend').disabled=!l||l.type==='adj';$('lop').value=$('lopo').textContent=Math.round((l?.op??1)*100);const top=$('ll').scrollTop;
+function layersUI(){const l=cur();$('blend').value=l?.bl||'source-over';$('blend').disabled=!l||l.type==='adj'||l===D.layers[0];$('lop').value=$('lopo').textContent=Math.round((l?.op??1)*100);const top=$('ll').scrollTop;
  $('ll').replaceChildren(...[...D.layers].reverse().map(l=>{const r=el('div',{className:'ly'+(l.id===D.act?' on':'')}),e=el('button',{className:'eye'+(l.vis?'':' off'),innerHTML:EYE,onclick:()=>{stopOp();l.vis=!l.vis;done(l.vis?'แสดงเลเยอร์':'ซ่อนเลเยอร์')}});e.setAttribute('aria-label',(l.vis?'ซ่อน ':'แสดง ')+l.name);
   const sel=t=>()=>{stopOp();D.act=l.id;D.tgt=t;panels()};const a=el('button',{className:(l.c?'t':'ad')+(l.id===D.act&&D.tgt==='c'&&l.m?' on':''),onclick:sel('c')});a.setAttribute('aria-label','เลือก '+l.name);l.c?a.append(thumb(l.c,l.x,l.y)):a.innerHTML=ic('M12 4a8 8 0 1 0 .1 0M12 4v16M15 5.500v13M18 8v8');r.append(e,a);
   if(l.m){const m=el('button',{className:'t'+(l.id===D.act&&D.tgt==='m'?' on':''),onclick:sel('m')},thumb(l.m,0,0));m.setAttribute('aria-label','เลือกมาสก์ของ '+l.name);m.firstChild.style.background='#000';m.firstChild.style.filter='brightness(0) invert(1)';
@@ -131,7 +132,7 @@ const H={
  zoom:{up(p,e){zoomAt(...pos(e),e.altKey?1/1.5:1.5)}},hand:{}};
 const inside=p=>p[0]>=0&&p[1]>=0&&p[0]<D.W&&p[1]<D.H;
 const rgbAt=p=>inside(p)?[...comp(Math.floor(p[0]),Math.floor(p[1]),1,1).x.getImageData(0,0,1,1).data].slice(0,3):null;
-function paste(c,clear){const m=onMask();if(m){const l=cur(),n=dup(l.m);if(clear&&!D.sel)n.x.clearRect(0,0,D.W,D.H);n.x.drawImage(c,0,0);l.m=n}else{const l=pixel();cover(l);l.c=dup(l.c);l.c.x.drawImage(c,-l.x,-l.y)}}
+function paste(c,clear){const m=onMask();if(m){const l=cur(),n=dup(l.m);if(clear&&!D.sel)n.x.clearRect(0,0,D.W,D.H);n.x.drawImage(c,0,0);l.m=n}else{let l=pixel();if(l===D.layers[0])l=addLayer(mkLayer('สี',mk(D.W,D.H)));cover(l);l.c=dup(l.c);l.c.x.drawImage(c,-l.x,-l.y)}}
 function abort(){if(!g)return;strokeCancel();H[g.t]?.cancel?.();guide=null;g=null;over()}
 stage.addEventListener('pointerdown',e=>{if(busy||!D.W)return;e.preventDefault();document.activeElement?.blur?.();closeMenu();stage.setPointerCapture(e.pointerId);const p=pos(e);PT.set(e.pointerId,p);
  if(PT.size===2){if(g&&!g.pan)abort();const[a,b]=[...PT.values()];g={pinch:1,d:Math.hypot(a[0]-b[0],a[1]-b[1]),c:[(a[0]+b[0])/2,(a[1]+b[1])/2]};ring();return}if(PT.size>2)return;
@@ -204,11 +205,11 @@ const exporter=()=>task('ส่งออกภาพ',[['f','ชนิดไฟ�
 const newDoc=()=>task('ไฟล์ใหม่',[['z','ขนาด','select',[['1080x1080','จัตุรัส 1080 × 1080'],['1080x1350','โพสต์แนวตั้ง 1080 × 1350'],['1080x1920','สตอรี่ 1080 × 1920'],['1920x1080','จอกว้าง 1920 × 1080'],['1240x1754','A4 150 dpi']]],['c','พื้นหลัง','color']],{z:'1080x1080',c:'#ffffff'},{okText:'สร้าง',ok:v=>{const[w,h]=v.z.split('x').map(Number),c=mk(w,h);c.x.fillStyle=v.c;c.x.fillRect(0,0,w,h);fileName='ภาพใหม่';return saveNow().then(()=>{curId=null;hst=[];hi=-1;sample=false;start(c,'ไฟล์ใหม่');return adopt('ภาพใหม่')}).then(()=>{})}});
 const resizer=()=>{const m=Math.max(D.W,LIMIT<5e8?2400:4000);task('ขนาดภาพ',[['w','กว้าง px',16,m]],{w:D.W},{ok:v=>work('กำลังย่อขยาย',()=>{resizeTo(v.w);done('ขนาดภาพ');fit();say('')})})};
 const tester=async()=>{stopOp();let r;await work('กำลังตรวจระบบ',async()=>{r=await selfTest();say('')});refresh();if(!r)return;window.testResult=r;const bad=r.filter(x=>!x[1]).length;show('prop');$('p-prop').replaceChildren(el('h2',{textContent:bad?`ไม่ผ่าน ${bad} จาก ${r.length} รายการ`:`ผ่านทั้ง ${r.length} รายการ`}),...r.map(([n,k])=>el('div',{className:'tr'+(k?'':' bad')},el('b',{textContent:k?'✓':'✕'}),n)))};
-const ADJM=()=>Object.keys(ADJ).map(k=>[ADJ[k].n,{levels:'Ctrl L',curves:'Ctrl M',hue:'Ctrl U'}[k]||'',()=>addAdj(k)]),C=(n,k='')=>[n,k,CMD[n]];
+const ADJM=()=>Object.keys(ADJ).filter(k=>k!=='tune').map(k=>[ADJ[k].n,{levels:'Ctrl L',curves:'Ctrl M',hue:'Ctrl U'}[k]||'',()=>addAdj(k)]),C=(n,k='')=>[n,k,CMD[n]];
 const MENUS={'คลัง':()=>[['เปิดคลังรูป','',showLib],['เพิ่มหลายรูป…','',()=>$('many').click()],0,['คัดลอกค่าแต่ง','',copyEdits],['วางค่าแต่ง','',()=>pasteHere(clip)],['บันทึกเป็นพรีเซ็ต…','',presetSave],['ใช้พรีเซ็ต…','',()=>presetPick('ใช้พรีเซ็ต',p=>pasteHere(p.R,p.n))]],
  'ไฟล์':()=>[['ใหม่…','',newDoc],['เปิดรูปหรือโปรเจกต์…','Ctrl O',()=>$('file').click()],['วางรูปเป็นเลเยอร์…','',()=>{pickFor=null;$('place').click()}],0,['ส่งออก JPG / PNG…','Ctrl S',exporter],['บันทึกโปรเจกต์','',()=>work('กำลังเตรียมโปรเจกต์',()=>saveFile(safe()+'.niab.json',new Blob([packed()],{type:'application/json'})))]],
  'แก้ไข':()=>[['ย้อน','Ctrl Z',()=>go(hi-1)],['ทำซ้ำ','Ctrl Shift Z',()=>go(hi+1)],0,C('แปลงรูป','Ctrl T'),['เติมสีหน้า','Alt Del',()=>fillSel($('fg').value)],['เติมสีหลัง','Ctrl Del',()=>fillSel($('bgc').value)],['ลบส่วนที่เลือก','Del',delSel]],
- 'ภาพ':()=>[...ADJM(),0,['ขนาดภาพ…','',resizer],['ครอป','C',()=>pickTool('crop')],['หมุนขวา 90°','',()=>{rotate90(1);done('หมุนขวา');fit()}],['หมุนซ้าย 90°','',()=>{rotate90(-1);done('หมุนซ้าย');fit()}],['กลับซ้ายขวา','',()=>{flip(false);done('กลับซ้ายขวา')}],['กลับบนล่าง','',()=>{flip(true);done('กลับบนล่าง')}]],
+ 'ภาพ':()=>[['ปรับแสง สี ความคม','',()=>show('tune')],0,...ADJM(),0,['ขนาดภาพ…','',resizer],['ครอป','C',()=>pickTool('crop')],['หมุนขวา 90°','',()=>{rotate90(1);done('หมุนขวา');fit()}],['หมุนซ้าย 90°','',()=>{rotate90(-1);done('หมุนซ้าย');fit()}],['กลับซ้ายขวา','',()=>{flip(false);done('กลับซ้ายขวา')}],['กลับบนล่าง','',()=>{flip(true);done('กลับบนล่าง')}]],
  'เลเยอร์':()=>[C('เลเยอร์ใหม่'),C('ทำสำเนา','Ctrl J'),C('ลบเลเยอร์'),0,C('ใส่มาสก์'),C('กลับมาสก์'),C('ลบมาสก์'),0,C('รวมลงล่าง','Ctrl E'),C('รวมทั้งหมด')],
  'เลือก':()=>[C('เลือกทั้งหมด','Ctrl A'),C('ยกเลิกการเลือก','Ctrl D'),C('กลับการเลือก','Ctrl Shift I'),0,C('เลือกผิว'),['ทำขอบนุ่ม','',()=>modSel('ทำขอบนุ่ม',v=>v)],['ขยายขอบ','',()=>modSel('ขยายขอบ',v=>v>8?255:0)],['หดขอบ','',()=>modSel('หดขอบ',v=>v>247?255:0)]],
  'ฟิลเตอร์':()=>Object.keys(FIL).map(k=>[FIL[k].n+'…','',()=>filter(k)]),

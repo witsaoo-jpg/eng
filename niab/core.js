@@ -36,9 +36,13 @@ function adjust(d,l,m){const T=tables(l),p=l.p,n=d.length,o=l.op;let px=null;
   px=(r,g,b)=>{let R=M[0]*r+M[1]*g+M[2]*b,G=M[3]*r+M[4]*g+M[5]*b,B=M[6]*r+M[7]*g+M[8]*b;const y=.299*R+.587*G+.114*B,sp=(Math.max(r,g,b)-Math.min(r,g,b))/255,k=Math.max(0,sa+p.v/100*(1-sp));R=y+(R-y)*k;G=y+(G-y)*k;B=y+(B-y)*k;return L>0?[R+(255-R)*L,G+(255-G)*L,B+(255-B)*L]:[R*(1+L),G*(1+L),B*(1+L)]}}
  for(let i=0;i<n;i+=4){const a=m?o*m[i+3]/255:o;if(!a)continue;const r=d[i],g=d[i+1],b=d[i+2];if(px){const q=px(r,g,b);d[i]=r+(q[0]-r)*a;d[i+1]=g+(q[1]-g)*a;d[i+2]=b+(q[2]-b)*a}else{d[i]=r+(T[0][r]-r)*a;d[i+1]=g+(T[1][g]-g)*a;d[i+2]=b+(T[2][b]-b)*a}}}
 // composite a region of the document at scale k
-function comp(x=0,y=0,w=D.W,h=D.H,k=1,ls=D.layers){const a=mk(Math.ceil(w*k),Math.ceil(h*k)),tr=c=>c.x.setTransform(k,0,0,k,-x*k,-y*k);
+function comp(x=0,y=0,w=D.W,h=D.H,k=1,ls=D.layers){
+ // blurs need their surroundings: render a larger piece, then cut it
+ if((w<D.W||h<D.H)&&ls.some(l=>l.kind==='tune'&&l.vis&&tuneLocal(l.p))){const P=tunePad(),X=Math.max(0,Math.floor(x-P)),Y=Math.max(0,Math.floor(y-P)),W=Math.min(D.W,Math.ceil(x+w+P))-X,H=Math.min(D.H,Math.ceil(y+h+P))-Y;if(W>w||H>h){const b=compose(X,Y,W,H,k,ls),o=mk(Math.ceil(w*k),Math.ceil(h*k));o.x.drawImage(b,-(x-X)*k,-(y-Y)*k);return o}}
+ return compose(x,y,w,h,k,ls)}
+function compose(x,y,w,h,k,ls){const a=mk(Math.ceil(w*k),Math.ceil(h*k)),tr=c=>c.x.setTransform(k,0,0,k,-x*k,-y*k);
  for(const l of ls){if(!l.vis||!l.op)continue;
-  if(l.type==='adj'){let m=null;if(l.m){const t=mk(a.width,a.height);tr(t);t.x.drawImage(l.m,0,0);m=t.x.getImageData(0,0,t.width,t.height).data}const im=a.x.getImageData(0,0,a.width,a.height);adjust(im.data,l,m);a.x.putImageData(im,0,0);continue}
+  if(l.type==='adj'){let m=null;if(l.m){const t=mk(a.width,a.height);tr(t);t.x.drawImage(l.m,0,0);m=t.x.getImageData(0,0,t.width,t.height).data}if(l.kind==='tune'){tuneRun(a,l,x,y,k,m);continue}const im=a.x.getImageData(0,0,a.width,a.height);adjust(im.data,l,m);a.x.putImageData(im,0,0);continue}
   let s=null;if(l.m){s=mk(a.width,a.height);tr(s);s.x.drawImage(l.c,l.x,l.y);s.x.globalCompositeOperation='destination-in';s.x.drawImage(l.m,0,0)}
   a.x.globalAlpha=l.op;a.x.globalCompositeOperation=l.bl;if(s)a.x.drawImage(s,0,0);else{tr(a);a.x.drawImage(l.c,l.x,l.y);a.x.setTransform(1,0,0,1,0,0)}a.x.globalAlpha=1;a.x.globalCompositeOperation='source-over'}
  return a}
