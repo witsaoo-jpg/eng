@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>หน้าเนียบ แต่งผิว</title>
+<meta name="claude:search" content="A Thai-language professional photo editor for phone and desktop, in the style of a layered desktop image editor such as Photoshop. Layers, masks, blend modes, Levels, Curves, selections, brush, clone stamp, healing, crop, text, filters and a history panel, plus portrait retouching that smooths skin and finds blemishes. Dark grey studio look with a menu bar, tool column and panels. Saves JPG, PNG and a project file.">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/192.png"><link rel="apple-touch-icon" href="icons/192.png"><meta name="theme-color" content="#323234">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&family=Sarabun:wght@400;700&family=Mitr:wght@400;700&family=Chonburi&family=Charm:wght@400;700&display=swap">
+<style>
+:root{--bg:#323234;--deep:#1c1c1e;--up:#434347;--line:#212123;--ink:#ececee;--dim:#b4b4ba;--on:#f0607f}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{color-scheme:dark;margin:0;background:var(--bg);color:var(--ink);font:14px/1.35 Anuphan,"Noto Sans Thai",sans-serif;overflow:hidden;display:grid;grid-template:44px 46px minmax(0,1fr) 24px auto/48px minmax(0,1fr)}
+button,select,input,textarea,label.b{font:inherit;color:inherit}
+button,label.b,select{background:var(--up);border:0;border-radius:5px;min-height:34px;padding:0 10px;cursor:pointer;white-space:nowrap}
+label.b{display:inline-flex;align-items:center}
+button:disabled{opacity:.38}button[aria-pressed=true],.main{background:var(--on);color:#25070f;font-weight:600}
+:focus-visible{outline:2px solid #fff;outline-offset:-2px}[hidden]{display:none!important}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:799px){#bar h1{display:none}}
+@media(pointer:coarse){button,label.b,select{min-height:42px}}
+</style></head><body>
+<style>
+#bar{grid-column:1/-1;display:flex;align-items:center;border-bottom:1px solid var(--line)}
+#bar h1{flex:none;font-size:15px;font-weight:700;margin:0;padding:0 10px 0 12px;white-space:nowrap}
+#menus{display:flex;flex:1 1 0;overflow-x:auto;scrollbar-width:none}#menus button{flex:none;background:none;border-radius:0;height:43px;padding:0 9px}#menus button[aria-expanded=true]{background:var(--up)}
+#bar>button{margin:0 2px;background:none;padding:0 8px;flex:none;height:42px;display:flex;align-items:center}
+#pop{position:fixed;z-index:9;background:#3b3b3f;border:1px solid #58585e;border-radius:6px;padding:4px;max-height:70vh;overflow-y:auto;min-width:230px;max-width:calc(100vw - 12px);box-shadow:0 8px 24px #0009}
+#pop button{display:flex;justify-content:space-between;gap:20px;width:100%;background:none;align-items:center;text-align:left}#pop button:hover{background:#57575e}#pop kbd{font:13px Anuphan,sans-serif;color:var(--dim)}#pop hr{border:0;border-top:1px solid #58585e;margin:4px}
+#opt{grid-column:1/-1;display:flex;gap:8px;align-items:center;padding:0 10px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none;white-space:nowrap}#opt>*{flex:none}#opt b{font-weight:600}
+#opt label{display:flex;gap:6px;align-items:center}#opt input[type=range]{width:96px}#opt output{width:30px;font-variant-numeric:tabular-nums}
+.seg{display:flex}.seg button{border-radius:0;border-right:1px solid var(--line)}.seg button:first-child{border-radius:5px 0 0 5px}.seg button:last-child{border-radius:0 5px 5px 0;border:0}
+input[type=range]{accent-color:var(--on);height:34px;margin:0;width:100%}input[type=color]{padding:2px;border:1px solid #77777d;background:none;border-radius:4px;width:40px;height:32px}input[type=checkbox]{accent-color:var(--on);width:19px;height:19px}
+input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
+</style>
+<header id="bar"><h1>หน้าเนียบ</h1><nav id="menus" aria-label="เมนู"></nav>
+<button id="undo" aria-label="ย้อน"><svg viewBox="0 0 24 24"><path d="M8 5 3 10l5 5M3 10h11a5 5 0 0 1 0 10h-3"/></svg></button>
+<button id="redo" aria-label="ทำซ้ำ"><svg viewBox="0 0 24 24"><path d="m16 5 5 5-5 5m5-5H10a5 5 0 0 0 0 10h3"/></svg></button></header>
+<div id="pop" role="menu" hidden></div>
+<div id="opt" aria-label="ตัวเลือกเครื่องมือ"></div>
+<style>
+#tools{display:flex;flex-direction:column;align-items:center;border-right:1px solid var(--line);overflow:hidden}
+#tl{flex:1;overflow-y:auto;scrollbar-width:none;width:100%}#tl button{width:46px;height:42px;min-height:42px;padding:0;background:none;border-radius:4px;display:grid;place-items:center;margin:0 auto}#tl button:hover{background:var(--up)}#tl button[aria-pressed=true]{background:#5b5b62;color:#fff;box-shadow:inset 3px 0 var(--on)}
+#sw{position:relative;width:46px;height:58px;flex:none;border-top:1px solid var(--line)}#sw input{position:absolute;width:28px;height:28px;border:2px solid #eee;border-radius:3px;padding:0;cursor:pointer}#sw input::-webkit-color-swatch-wrapper{padding:0}#sw input::-webkit-color-swatch{border:0}#fg{left:4px;top:6px;z-index:1}#bgc{left:15px;top:24px}#swap{position:absolute;right:0;top:0;min-height:24px;height:24px;width:20px;padding:0;background:none}
+#stage{position:relative;overflow:hidden;background:var(--deep);touch-action:none;user-select:none;-webkit-user-select:none;cursor:crosshair}
+#stage canvas{position:absolute;left:0;top:0;transform-origin:0 0}#cv{background:repeating-conic-gradient(#8d8d8d 0 25%,#bdbdbd 0 50%) 0 0/32px 32px}#ov{pointer-events:none}
+#ring{position:absolute;border:1px solid #fff;box-shadow:0 0 0 1px #000a;border-radius:50%;pointer-events:none}
+#note{position:absolute;left:8px;right:8px;bottom:8px;pointer-events:none;text-align:center}#note span{display:inline-block;background:#000c;color:#fff;border-radius:5px;padding:5px 10px}
+#stat{grid-column:1/-1;display:flex;gap:14px;align-items:center;padding:0 10px;font-size:13px;color:var(--dim);border-top:1px solid var(--line);white-space:nowrap;overflow:hidden;font-variant-numeric:tabular-nums}
+</style>
+<div id="tools"><div id="tl" role="toolbar" aria-label="เครื่องมือ" aria-orientation="vertical"></div><div id="sw"><input type="color" id="fg" aria-label="สีหน้า" value="#e0526e"><input type="color" id="bgc" aria-label="สีหลัง" value="#ffffff"><button id="swap" aria-label="สลับสี">⇄</button></div></div>
+<main id="stage"><canvas id="cv"></canvas><canvas id="pv" hidden></canvas><canvas id="ov"></canvas><div id="ring" hidden></div><div id="note" role="status"></div></main>
+<div id="stat"><span id="zoom">100%</span><span id="dim"></span><span id="rgb"></span></div>
+<style>
+#dock{grid-column:1/-1;display:flex;flex-direction:column;height:36vh;border-top:1px solid var(--line)}#dock.min{height:auto}#dock.min .pn{display:none!important}
+#tabs{display:flex;background:#28282a;flex:none}#tabs button{flex:1;background:none;border-radius:0;color:var(--dim);padding:0 4px}#tabs button[aria-pressed=true]{background:var(--bg);color:var(--ink);font-weight:600;box-shadow:inset 0 2px var(--on)}
+.pn{display:none;padding:8px;overflow-y:auto;flex:1}.pn.on{display:block}
+#p-layers.on{display:flex;flex-direction:column;gap:6px;overflow:hidden}.lh{display:grid;grid-template-columns:116px minmax(0,1fr) 42px;gap:8px;align-items:center}.lh output{text-align:right}
+#ll{flex:1;overflow-y:auto;background:#2a2a2c;border-radius:4px}.ly{display:flex;align-items:center;gap:6px;height:46px;border-bottom:1px solid var(--line);padding-right:8px}.ly.on{background:#55555c}.ly button{background:none;padding:0;min-height:44px}.ly .eye{width:38px;flex:none;display:grid;place-items:center}.ly .eye.off{opacity:.25}.ly .nm{flex:1;text-align:left;overflow:hidden;text-overflow:ellipsis}.ly canvas{width:34px;height:34px;object-fit:contain;background:#777;display:block;border:2px solid transparent;border-radius:3px;box-sizing:content-box}.ly .t{flex:none}.ly .t.on canvas{border-color:#fff}.ly .ad{width:38px;text-align:center;flex:none;font-size:20px}
+.lb{display:flex;gap:4px}.lb button{flex:1;padding:0;display:grid;place-items:center;min-height:38px}
+.f{display:grid;grid-template-columns:92px minmax(0,1fr) 44px;gap:8px;align-items:center;min-height:36px}.f output{text-align:right;font-variant-numeric:tabular-nums}.f select,.f textarea{width:100%;grid-column:2/4}.f textarea{background:#242426;border:1px solid #66666c;border-radius:5px;padding:6px 8px;font-size:16px;height:58px;resize:vertical}
+h2{font-size:15px;margin:0 0 6px;font-weight:600}.acts{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.acts button{flex:1 1 auto}#p-prop>.acts:last-child{position:sticky;bottom:-8px;background:var(--bg);padding:6px 0;margin-bottom:-8px}.pn p{margin:4px 0;color:var(--dim)}
+#p-hist button{display:block;width:100%;text-align:left;background:none;border-bottom:1px solid var(--line);border-radius:0}#p-hist button.fu{opacity:.45}#p-hist button[aria-current]{background:#55555c}
+.g{display:block;background:#242426;border-radius:4px;touch-action:none;width:100%}.tr{display:flex;gap:8px;padding:4px 0}.tr b{width:22px;color:#7fdc9c}.tr.bad b{color:#ff8f8f}
+@media(min-width:800px){body{grid-template:44px 46px minmax(0,1fr) 24px/48px minmax(0,1fr) 310px}#dock{grid-column:3;grid-row:3;height:auto!important;border:0;border-left:1px solid var(--line)}#tabs [data-p=layers]{display:none}#p-layers{display:flex!important;flex-direction:column;gap:6px;overflow:hidden;border-top:3px solid var(--line)}.pn{flex:1 1 50%}#opt input[type=range]{width:120px}}
+</style>
+<aside id="dock"><div id="tabs"></div><div class="pn" id="p-prop"></div><div class="pn" id="p-hist"></div><div class="pn" id="p-info"></div>
+<div class="pn" id="p-layers"><div class="lh"><select id="blend" aria-label="Blend mode"></select><input type="range" id="lop" min="0" max="100" aria-label="ความทึบของเลเยอร์"><output id="lopo"></output></div><div id="ll"></div><div class="lb" id="lb"></div></div></aside>
+<input type="file" id="file" accept="image/*,.json"><input type="file" id="place" accept="image/*">
+<script src="core.js"></script><script src="ui.js"></script>
+<script>if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js")</script>
+</body></html>
