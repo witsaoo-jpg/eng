@@ -22,8 +22,10 @@ const TONE=[
  ['bws','ขาวดำนุ่ม','b',[w_(50,40,10),t_({co:4,sd:14,gr:10}),c_([[0,18],[255,246]])]],
  ['bwh','ขาวดำเข้ม','b',[w_(46,44,10),t_({co:42,cl:26,gr:16})]],
  ['sepia','ซีเปีย','b',[w_(44,44,12),c_([[0,14],[255,246]],[[0,10],[128,142],[255,255]],[[0,4],[128,126],[255,244]],[[0,0],[128,100],[255,214]])]]];
-const toneOf=l=>TONE.find(t=>t[0]===l.p.id),toneLocal=l=>toneOf(l)?.[3].some(s=>s.kind==='tune'&&tuneLocal(s.p));
-function toneSteps(c,T,x,y,k){for(const s of T[3]){if(s.kind==='tune')tuneRun(c,s,x,y,k,null);else{const im=c.x.getImageData(0,0,c.width,c.height);adjust(im.data,s,null);c.x.putImageData(im,0,0)}}}
+const toneOf=l=>TONE.find(t=>t[0]===l.p.id),toneLocal=l=>toneOf(l)?.[3].some(s=>s.kind==='tune'&&tuneLocal(s.p)),tonePad=l=>(toneOf(l)?.[3]||[]).reduce((s,q)=>s+(q.kind==='tune'?tunePad(q.p):0),0);
+// colour steps in a row become one cube; steps that depend on place run between them
+function tonePlan(T){if(T.plan)return T.plan;const P=[];let run=[];const flush=()=>{if(run.length){const r=run;P.push({L:cubeOf(c=>{for(const s of r){if(s.kind==='tune')tuneRaw(c,s,0,0,1,null);else{const im=c.x.getImageData(0,0,c.width,c.height);adjustRaw(im.data,s,null);c.x.putImageData(im,0,0)}}})});run=[]}};for(const s of T[3]){if(s.kind!=='tune'){run.push(s);continue}const c={},q={};let h=false;for(const[n]of TUNE){const z=PLACE.includes(n);c[n]=z?0:s.p[n];q[n]=z?s.p[n]:0;if(z&&s.p[n])h=true}run.push({kind:'tune',op:1,p:c});if(h){flush();P.push({q:{op:1,p:q}})}}flush();return T.plan=P}
+function toneSteps(c,T,x,y,k){for(const s of tonePlan(T)){if(s.q){tuneRaw(c,s.q,x,y,k,null);continue}const im=c.x.getImageData(0,0,c.width,c.height);cubeApply(im.data,s.L,null,1);c.x.putImageData(im,0,0)}}
 function toneRun(a,l,x,y,k,m){const T=toneOf(l);if(!T)return;const c=dup(a);toneSteps(c,T,x,y,k);const A=a.x.getImageData(0,0,a.width,a.height),d=A.data,e=c.x.getImageData(0,0,a.width,a.height).data;for(let i=0;i<d.length;i+=4){const q=m?l.op*m[i+3]/255:l.op;for(let z=0;z<3;z++)d[i+z]+=(e[i+z]-d[i+z])*q}a.x.putImageData(A,0,0)}
 
 // ---- the page

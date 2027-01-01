@@ -13,8 +13,15 @@ function fit(){const a=stage.clientWidth,b=stage.clientHeight;if(!D.W||!a||!b)re
 function zoomAt(x,y,k){const s=cl(V.s*k,.03,24);k=s/V.s;V={s,x:x-(x-V.x)*k,y:y-(y-V.y)*k,fit:0};place()}
 const mid=k=>zoomAt(stage.clientWidth/2,stage.clientHeight/2,k);
 const ro=new ResizeObserver(()=>{ov.width=stage.clientWidth;ov.height=stage.clientHeight;V.fit?fit():place()});ro.observe(stage);
-function full(){if(cv.width!==D.W||cv.height!==D.H){cv.width=D.W;cv.height=D.H;const k=Math.min(1,640/Math.max(D.W,D.H));pv.width=Math.ceil(D.W*k);pv.height=Math.ceil(D.H*k)}clearTimeout(quick.t);pv.hidden=true;cv.style.visibility='';vx.clearRect(0,0,D.W,D.H);vx.drawImage(comp(),0,0)}
-let raf=0;function quick(){if(raf)return;raf=requestAnimationFrame(()=>{raf=0;px2.clearRect(0,0,pv.width,pv.height);px2.drawImage(comp(0,0,D.W,D.H,pv.width/D.W),0,0);pv.hidden=false;pv.style.background='#999';cv.style.visibility='hidden';clearTimeout(quick.t);quick.t=setTimeout(full,300)})}
+// Three ways to draw: full at once; quick as a small preview while something moves; soft as preview first, then the
+// full picture strip by strip so that the screen never freezes.
+let ftok=0,cost=0,pvMax=640,raf=0;
+function sizes(){if(cv.width!==D.W||cv.height!==D.H){cv.width=D.W;cv.height=D.H;pv.width=0}const k=Math.min(1,pvMax/Math.max(D.W,D.H)),w=Math.ceil(D.W*k),h=Math.ceil(D.H*k);if(pv.width!==w||pv.height!==h){pv.width=w;pv.height=h;pv.style.transform=`translate(${V.x}px,${V.y}px) scale(${V.s*D.W/w})`}}
+function full(){ftok++;clearTimeout(quick.t);sizes();const t=performance.now();vx.clearRect(0,0,D.W,D.H);vx.drawImage(comp(),0,0);cost=performance.now()-t;pv.hidden=true;cv.style.visibility=''}
+function preview(){sizes();const t=performance.now(),c=compFast(pv.width/D.W);px2.clearRect(0,0,pv.width,pv.height);px2.drawImage(c,0,0);pv.hidden=false;pv.style.background='#999';cv.style.visibility='hidden';const e=performance.now()-t;preview.e=preview.e?preview.e*.7+e*.3:e;if(preview.e>110&&pvMax>420){pvMax=420;preview.e=0}}
+function quick(){ftok++;if(raf)return;raf=requestAnimationFrame(()=>{raf=0;preview();clearTimeout(quick.t);quick.t=setTimeout(strips,cost>150?550:300)})}
+function soft(){if(cost<90)return full();ftok++;clearTimeout(quick.t);preview();quick.t=setTimeout(strips,60)}
+async function strips(){const my=++ftok,d=D;if(busy||PT.size){quick.t=setTimeout(strips,300);return}if(cost<90)return full();sizes();const pad=padOf(d.layers),n=cl(Math.ceil(cost/40),4,Math.max(4,Math.min(24,pad?Math.floor(d.H/(pad*2)):24))),h=Math.ceil(d.H/n);let sum=0;for(let y=0;y<d.H;y+=h){await new Promise(r=>setTimeout(r,8));if(my!==ftok)return;if(D!==d||busy){quick.t=setTimeout(strips,500);return}const t=performance.now(),q=Math.min(h,d.H-y);const c=comp(0,y,d.W,q);vx.clearRect(0,y,d.W,q);vx.drawImage(c,0,y);sum+=performance.now()-t}cost=cost*.3+sum*.7;if(my===ftok){pv.hidden=true;cv.style.visibility=''}}
 function region(x,y,w,h){const x0=Math.max(0,Math.floor(x)),y0=Math.max(0,Math.floor(y)),x1=Math.min(D.W,Math.ceil(x+w)),y1=Math.min(D.H,Math.ceil(y+h));if(x1<=x0||y1<=y0)return;vx.clearRect(x0,y0,x1-x0,y1-y0);vx.drawImage(comp(x0,y0,x1-x0,y1-y0),x0,y0)}
 // outline of the selection, found at screen resolution
 function edges(){ants=null;if(!D.sel)return;const w=ov.width,h=ov.height,a=D.sel.a,f=(x,y)=>{const X=Math.floor((x-V.x)/V.s),Y=Math.floor((y-V.y)/V.s);return X>=0&&Y>=0&&X<D.W&&Y<D.H&&a[Y*D.W+X]>127},o=[];let up=new Uint8Array(w+1);for(let y=0;y<=h;y++){let l=false;const row=new Uint8Array(w+1);for(let x=0;x<=w;x++){const v=f(x,y);row[x]=v;if((x&&v!==l)||(y&&v!=up[x]))o.push(x,y);l=v}up=row}ants=o}
@@ -30,7 +37,7 @@ if(!matchMedia('(prefers-reduced-motion:reduce)').matches)setInterval(()=>{if(an
 let origin=null;function before(){if(!origin)return;const c=origin,k=Math.min(D.W/c.width,D.H/c.height);full();vx.clearRect(0,0,D.W,D.H);vx.drawImage(c,(D.W-c.width*k)/2,(D.H-c.height*k)/2,c.width*k,c.height*k);say('ภาพก่อนแต่ง',1200)}
 // ---- state changes
 function done(name,key){push(name,key);refresh()}
-function refresh(){full();edges();over();panels()}
+function refresh(){soft();edges();over();panels()}
 const go=i=>{if(busy)return;if(op)op.cancel();if(jump(i)){const r=cv.width!==D.W||cv.height!==D.H;refresh();if(r)fit();dirty()}};
 const stopOp=()=>{if(op)op.cancel();if(crop){crop=null;over()}};
 function pixel(make=true){const l=cur();if(l?.type==='px'&&!(make&&l.r))return l; // never paint over a retouch layer
@@ -56,7 +63,7 @@ function panels(){if(wide.matches&&tab==='layers')tab='prop';$('tabs').replaceCh
  $('undo').disabled=busy||hi<1;$('redo').disabled=busy||hi>=hst.length-1;$('dim').textContent=`${D.W} × ${D.H} px · ${D.layers.length} เลเยอร์`;
  layersUI();if(tab==='tune')tuneUI();if(tab==='tone')toneUI();if(tab==='local')localUI();over();if(tab==='prop')propUI();if(tab==='hist')histUI();if(tab==='info')infoUI();options()}
 const EYE=ic('M2 12s4-6 10-6 10 6 10 6-4 6-10 6S2 12 2 12zM12 9a3 3 0 1 0 .1 0');
-function thumb(c,x,y){const t=el('canvas');const k=68/Math.max(D.W,D.H);t.width=Math.ceil(D.W*k);t.height=Math.ceil(D.H*k);t.getContext('2d').drawImage(c,x*k,y*k,c.width*k,c.height*k);return t}
+const thumbs=new WeakMap;function thumb(c,x,y){const t=el('canvas'),k=68/Math.max(D.W,D.H),key=[x,y,D.W,D.H].join();t.width=Math.ceil(D.W*k);t.height=Math.ceil(D.H*k);let q=thumbs.get(c);if(q?.key!==key){const s=mk(t.width,t.height);s.x.drawImage(c,x*k,y*k,c.width*k,c.height*k);q={key,s};thumbs.set(c,q)}t.getContext('2d').drawImage(q.s,0,0);return t}
 function layersUI(){const l=cur();$('blend').value=l?.bl||'source-over';$('blend').disabled=!l||l.type==='adj'||l===D.layers[0];$('lop').value=$('lopo').textContent=Math.round((l?.op??1)*100);const top=$('ll').scrollTop;
  $('ll').replaceChildren(...[...D.layers].reverse().map(l=>{const r=el('div',{className:'ly'+(l.id===D.act?' on':'')}),e=el('button',{className:'eye'+(l.vis?'':' off'),innerHTML:EYE,onclick:()=>{stopOp();l.vis=!l.vis;done(l.vis?'แสดงเลเยอร์':'ซ่อนเลเยอร์')}});e.setAttribute('aria-label',(l.vis?'ซ่อน ':'แสดง ')+l.name);
   const sel=t=>()=>{stopOp();D.act=l.id;D.tgt=t;panels()};const a=el('button',{className:(l.c?'t':'ad')+(l.id===D.act&&D.tgt==='c'&&l.m?' on':''),onclick:sel('c')});a.setAttribute('aria-label','เลือก '+l.name);l.c?a.append(thumb(l.c,l.x,l.y)):a.innerHTML=ic('M12 4a8 8 0 1 0 .1 0M12 4v16M15 5.500v13M18 8v8');r.append(e,a);
@@ -180,7 +187,7 @@ const CMD={'เลเยอร์ใหม่'(){stopOp();addLayer(mkLayer('เ�
  'แปลงรูป':transform,'ผิวเนียน':skin,'ลบสิวอัตโนมัติ':autoSpots,
  'เลือกผิว'(){stopOp();return work('กำลังเลือกผิว',async()=>{setSel((await aiSkin('body')).m,P.mode);done('เลือกผิว');say(D.sel?'':'ไม่พบสีผิว')})},
  'เลือกทั้งหมด'(){setSel(new Uint8ClampedArray(D.W*D.H).fill(255));done('เลือกทั้งหมด')},'ยกเลิกการเลือก'(){if(D.sel){D.sel=null;done('ยกเลิกการเลือก')}},'กลับการเลือก'(){D.sel=mkSel(D.sel?D.sel.a.map(v=>255-v):new Uint8ClampedArray(D.W*D.H).fill(255));done('กลับการเลือก')},
- 'ก่อนแต่ง'(){before();setTimeout(full,1500)}};
+ 'ก่อนแต่ง'(){before();setTimeout(soft,1500)}};
 // ---- AI and scene commands
 const noAI='ไม่พบคนในภาพ หรือเครื่องนี้ใช้ AI ไม่ได้';
 const withPerson=(t,f)=>{stopOp();return work(t,async()=>{const p=await person();if(!p)return say(noAI,5000);say('');return f(p)})};
@@ -209,7 +216,7 @@ const newDoc=()=>task('ไฟล์ใหม่',[['z','ขนาด','select',[
 const resizer=()=>{const m=Math.max(D.W,LIMIT<5e8?2400:4000);task('ขนาดภาพ',[['w','กว้าง px',16,m]],{w:D.W},{ok:v=>work('กำลังย่อขยาย',()=>{resizeTo(v.w);done('ขนาดภาพ');fit();say('')})})};
 const tester=async()=>{stopOp();let r;await work('กำลังตรวจระบบ',async()=>{r=await selfTest();say('')});refresh();if(!r)return;window.testResult=r;const bad=r.filter(x=>!x[1]).length;show('prop');$('p-prop').replaceChildren(el('h2',{textContent:bad?`ไม่ผ่าน ${bad} จาก ${r.length} รายการ`:`ผ่านทั้ง ${r.length} รายการ`}),...r.map(([n,k])=>el('div',{className:'tr'+(k?'':' bad')},el('b',{textContent:k?'✓':'✕'}),n)))};
 const ADJM=()=>Object.keys(ADJ).filter(k=>!['tune','tone','local'].includes(k)).map(k=>[ADJ[k].n,{levels:'Ctrl L',curves:'Ctrl M',hue:'Ctrl U'}[k]||'',()=>addAdj(k)]),C=(n,k='')=>[n,k,CMD[n]];
-const VER='13';
+const VER='14';
 const MENUS={'คลัง':()=>[['เปิดคลังรูป','',showLib],['เพิ่มหลายรูป…','',()=>$('many').click()],0,['คัดลอกค่าแต่ง','',copyEdits],['วางค่าแต่ง','',()=>pasteHere(clip)],['บันทึกเป็นพรีเซ็ต…','',presetSave],['ใช้พรีเซ็ต…','',()=>presetPick('ใช้พรีเซ็ต',p=>pasteHere(p.R,p.n))]],
  'ไฟล์':()=>[['ใหม่…','',newDoc],['เปิดรูปหรือโปรเจกต์…','Ctrl O',()=>$('file').click()],['วางรูปเป็นเลเยอร์…','',()=>{pickFor=null;$('place').click()}],0,['ส่งออก JPG / PNG…','Ctrl S',exporter],['บันทึกโปรเจกต์','',()=>work('กำลังเตรียมโปรเจกต์',()=>saveFile(safe()+'.niab.json',new Blob([packed()],{type:'application/json'})))]],
  'แก้ไข':()=>[['ย้อน','Ctrl Z',()=>go(hi-1)],['ทำซ้ำ','Ctrl Shift Z',()=>go(hi+1)],0,C('แปลงรูป','Ctrl T'),['เติมสีหน้า','Alt Del',()=>fillSel($('fg').value)],['เติมสีหลัง','Ctrl Del',()=>fillSel($('bgc').value)],['ลบส่วนที่เลือก','Del',delSel]],
@@ -226,7 +233,7 @@ function closeMenu(){$('pop').hidden=true;for(const b of $('menus').children)b.s
 function menu(list,b){const p=$('pop');p.replaceChildren(...list.map(i=>{if(!i)return el('hr');const q=el('button',{onclick:()=>{closeMenu();if(busy)return;if(op)op.cancel();i[2]()}},i[0]);q.setAttribute('role','menuitem');if(i[1])q.append(el('kbd',{textContent:i[1]}));return q}));p.hidden=false;const r=b.getBoundingClientRect();p.style.left=cl(r.left,6,innerWidth-p.offsetWidth-6)+'px';p.style.top=(r.bottom+p.offsetHeight<innerHeight?r.bottom:Math.max(6,r.top-p.offsetHeight))+'px'}
 $('menus').append(...Object.keys(MENUS).map(n=>{const b=btn(n,()=>{const o=b.getAttribute('aria-expanded')==='true';closeMenu();if(!o){menu(MENUS[n](),b);b.setAttribute('aria-expanded','true')}});b.setAttribute('aria-haspopup','menu');b.setAttribute('aria-expanded','false');b.onpointerenter=e=>{if(e.pointerType==='mouse'&&!$('pop').hidden&&b.getAttribute('aria-expanded')!=='true')b.click()};return b}));
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('#pop,#menus,#lb'))closeMenu()});
-{const b=$('cmp');b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);before()};b.onpointerup=b.onpointercancel=()=>{say('');full()};b.onkeydown=e=>{if(!e.repeat&&(e.key===' '||e.key==='Enter')){e.preventDefault();before()}};b.onkeyup=()=>full();b.oncontextmenu=e=>e.preventDefault()}
+{const b=$('cmp');b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);before()};b.onpointerup=b.onpointercancel=()=>{say('');soft()};b.onkeydown=e=>{if(!e.repeat&&(e.key===' '||e.key==='Enter')){e.preventDefault();before()}};b.onkeyup=()=>soft();b.oncontextmenu=e=>e.preventDefault()}
 $('undo').onclick=()=>go(hi-1);$('redo').onclick=()=>go(hi+1);$('swap').onclick=()=>{const a=$('fg').value;$('fg').value=$('bgc').value;$('bgc').value=a};wide.onchange=()=>panels();
 addEventListener('keydown',e=>{if($('ask').open)return;if(!$('lib').hidden){if(e.key==='Escape')hideLib();return}if(e.key==='Escape'){if(!$('pop').hidden)closeMenu();else if(op)op.cancel();else{crop=null;over()}return}if(/^(TEXTAREA|SELECT)$/.test(e.target.tagName)||e.target.type==='color')return;const k=e.key.toLowerCase(),c=e.ctrlKey||e.metaKey;if(e.key===' '&&e.target.tagName!=='BUTTON'){spaceKey=true;e.preventDefault();return}if(busy)return;let f=null;
  if(c)f={z:()=>go(hi+(e.shiftKey?1:-1)),y:()=>go(hi+1),o:()=>$('file').click(),s:exporter,t:transform,j:CMD['ทำสำเนา'],e:CMD['รวมลงล่าง'],a:CMD['เลือกทั้งหมด'],d:CMD['ยกเลิกการเลือก'],i:e.shiftKey?CMD['กลับการเลือก']:()=>addAdj('inv'),l:()=>addAdj('levels'),m:()=>addAdj('curves'),u:()=>addAdj('hue'),0:fit,1:()=>mid(1/V.s),'=':()=>mid(1.4),'+':()=>mid(1.4),'-':()=>mid(1/1.4),delete:()=>fillSel($('bgc').value),backspace:()=>fillSel($('bgc').value)}[k];

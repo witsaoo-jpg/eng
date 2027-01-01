@@ -29,23 +29,36 @@ function tables(l){let t=lutOf.get(l.p);if(t)return t;const p=l.p,T=f=>[0,1,2].m
  else if(l.kind==='bc'){const k=p.c>=0?1+p.c/60:1+p.c/130;t=T(v=>{v+=p.b/100*v*(255-v)/110;return(v-128)*k+128})}
  else if(l.kind==='bal')t=T((v,c)=>{const q=v*(255-v)/255/63;v+=q*(p.w*[.4,.06,-.45][c]+p.t*[.22,-.3,.22][c]);return v+p.sh*.6*(1-v/255)**3+p.hi*.6*(cl(v,0,255)/255)**3});
  else if(l.kind==='inv')t=T(v=>255-v);else t=[];lutOf.set(p,t);return t}
-function adjust(d,l,m){const T=tables(l),p=l.p,n=d.length,o=l.op;let px=null;
+// colour-only steps are baked into a 33-point colour cube once, then read for every pixel
+const CN=33;function cubeOf(run){const c=mk(CN*CN,CN),im=c.x.createImageData(CN*CN,CN),d=im.data,s=255/(CN-1);for(let g=0,j=0;g<CN;g++)for(let b=0;b<CN;b++)for(let r=0;r<CN;r++,j+=4){d[j]=r*s;d[j+1]=g*s;d[j+2]=b*s;d[j+3]=255}c.x.putImageData(im,0,0);run(c);const o=c.x.getImageData(0,0,CN*CN,CN).data,L=new Float32Array(CN*CN*CN*3);for(let i=0,j=0;j<o.length;j+=4){L[i++]=o[j];L[i++]=o[j+1];L[i++]=o[j+2]}return L}
+const C0=new Uint8Array(256),CF=new Float32Array(256);for(let v=0;v<256;v++){const t=v*(CN-1)/255;C0[v]=Math.min(CN-2,Math.floor(t));CF[v]=t-C0[v]}
+function cubeApply(d,L,m,op){const R=3,B=CN*3,G=CN*CN*3;let pr=-1,pg=-1,pb=-1,x=0,y=0,z=0;for(let j=0;j<d.length;j+=4){if(!d[j+3])continue;const q=m?op*m[j+3]/255:op;if(!q)continue;const r=d[j],g=d[j+1],b=d[j+2];if(r!==pr||g!==pg||b!==pb){pr=r;pg=g;pb=b;const u=CF[r],v=CF[g],w=CF[b],i=C0[r]*R+C0[g]*G+C0[b]*B,a0=(1-v)*(1-w),a1=(1-v)*w,a2=v*(1-w),a3=v*w,i1=i+B,i2=i+G,i3=i2+B,n=1-u;
+  x=(L[i]*n+L[i+3]*u)*a0+(L[i1]*n+L[i1+3]*u)*a1+(L[i2]*n+L[i2+3]*u)*a2+(L[i3]*n+L[i3+3]*u)*a3;y=(L[i+1]*n+L[i+4]*u)*a0+(L[i1+1]*n+L[i1+4]*u)*a1+(L[i2+1]*n+L[i2+4]*u)*a2+(L[i3+1]*n+L[i3+4]*u)*a3;z=(L[i+2]*n+L[i+5]*u)*a0+(L[i1+2]*n+L[i1+5]*u)*a1+(L[i2+2]*n+L[i2+5]*u)*a2+(L[i3+2]*n+L[i3+5]*u)*a3}
+  d[j]=r+(x-r)*q;d[j+1]=g+(y-g)*q;d[j+2]=b+(z-b)*q}}
+const cubes=new WeakMap;
+function adjust(d,l,m){if((l.kind==='hue'||l.kind==='mix')&&d.length>2e5){let L=cubes.get(l.p);if(!L)cubes.set(l.p,L=cubeOf(c=>{const im=c.x.getImageData(0,0,c.width,c.height);adjustRaw(im.data,{kind:l.kind,p:l.p,op:1},null);c.x.putImageData(im,0,0)}));return cubeApply(d,L,m,l.op)}adjustRaw(d,l,m)}
+function adjustRaw(d,l,m){const T=tables(l),p=l.p,n=d.length,o=l.op;let px=null;
  if(l.kind==='bw'){const s=Math.max(1,p.r+p.g+p.b);px=(r,g,b)=>{const v=(r*p.r+g*p.g+b*p.b)/s;return[v,v,v]}}
  if(l.kind==='mix')px=mixer(p);
  if(l.kind==='hue'){const a=p.h*Math.PI/180,c=Math.cos(a),s=Math.sin(a),sa=1+p.s/100,L=p.l/100;const M=[.299+.701*c+.168*s,.587-.587*c+.33*s,.114-.114*c-.497*s,.299-.299*c-.328*s,.587+.413*c+.035*s,.114-.114*c+.292*s,.299-.3*c+1.25*s,.587-.588*c-1.05*s,.114+.886*c-.203*s];
   px=(r,g,b)=>{let R=M[0]*r+M[1]*g+M[2]*b,G=M[3]*r+M[4]*g+M[5]*b,B=M[6]*r+M[7]*g+M[8]*b;const y=.299*R+.587*G+.114*B,sp=(Math.max(r,g,b)-Math.min(r,g,b))/255,k=Math.max(0,sa+p.v/100*(1-sp));R=y+(R-y)*k;G=y+(G-y)*k;B=y+(B-y)*k;return L>0?[R+(255-R)*L,G+(255-G)*L,B+(255-B)*L]:[R*(1+L),G*(1+L),B*(1+L)]}}
  for(let i=0;i<n;i+=4){const a=m?o*m[i+3]/255:o;if(!a)continue;const r=d[i],g=d[i+1],b=d[i+2];if(px){const q=px(r,g,b);d[i]=r+(q[0]-r)*a;d[i+1]=g+(q[1]-g)*a;d[i+2]=b+(q[2]-b)*a}else{d[i]=r+(T[0][r]-r)*a;d[i+1]=g+(T[1][g]-g)*a;d[i+2]=b+(T[2][b]-b)*a}}}
 // composite a region of the document at scale k
+const padOf=ls=>ls.reduce((s,l)=>s+(!l.vis?0:l.kind==='tune'?tunePad(l.p):l.kind==='local'?tunePad(l.p.t):l.kind==='tone'?tonePad(l):0),0);
 function comp(x=0,y=0,w=D.W,h=D.H,k=1,ls=D.layers){
  // blurs need their surroundings: render a larger piece, then cut it
- if((w<D.W||h<D.H)&&ls.some(l=>l.vis&&(l.kind==='tune'&&tuneLocal(l.p)||l.kind==='tone'&&toneLocal(l)||l.kind==='local'&&tuneLocal(l.p.t)))){const P=tunePad(),X=Math.max(0,Math.floor(x-P)),Y=Math.max(0,Math.floor(y-P)),W=Math.min(D.W,Math.ceil(x+w+P))-X,H=Math.min(D.H,Math.ceil(y+h+P))-Y;if(W>w||H>h){const b=compose(X,Y,W,H,k,ls),o=mk(Math.ceil(w*k),Math.ceil(h*k));o.x.drawImage(b,-(x-X)*k,-(y-Y)*k);return o}}
+ const P=w<D.W||h<D.H?padOf(ls):0;if(P){const X=Math.max(0,Math.floor(x-P)),Y=Math.max(0,Math.floor(y-P)),W=Math.min(D.W,Math.ceil(x+w+P))-X,H=Math.min(D.H,Math.ceil(y+h+P))-Y;if(W>w||H>h){const b=compose(X,Y,W,H,k,ls),o=mk(Math.ceil(w*k),Math.ceil(h*k));o.x.drawImage(b,-(x-X)*k,-(y-Y)*k);return o}}
  return compose(x,y,w,h,k,ls)}
-function compose(x,y,w,h,k,ls){const a=mk(Math.ceil(w*k),Math.ceil(h*k)),tr=c=>c.x.setTransform(k,0,0,k,-x*k,-y*k);
- for(const l of ls){if(!l.vis||!l.op)continue;
+function compose(x,y,w,h,k,ls,from){const a=from?dup(from.c):mk(Math.ceil(w*k),Math.ceil(h*k)),tr=c=>c.x.setTransform(k,0,0,k,-x*k,-y*k);
+ if(from)ls=ls.slice(from.n);for(const l of ls){if(!l.vis||!l.op)continue;
   if(l.type==='adj'){let m=null;if(l.m){const t=mk(a.width,a.height);tr(t);t.x.drawImage(l.m,0,0);m=t.x.getImageData(0,0,t.width,t.height).data}if(l.kind==='tune'){tuneRun(a,l,x,y,k,m);continue}if(l.kind==='tone'){toneRun(a,l,x,y,k,m);continue}if(l.kind==='local'){localRun(a,l,x,y,k,m);continue}const im=a.x.getImageData(0,0,a.width,a.height);adjust(im.data,l,m);a.x.putImageData(im,0,0);continue}
   let s=null;if(l.m){s=mk(a.width,a.height);tr(s);s.x.drawImage(l.c,l.x,l.y);s.x.globalCompositeOperation='destination-in';s.x.drawImage(l.m,0,0)}
   a.x.globalAlpha=l.op;a.x.globalCompositeOperation=l.bl;if(s)a.x.drawImage(s,0,0);else{tr(a);a.x.drawImage(l.c,l.x,l.y);a.x.setTransform(1,0,0,1,0,0)}a.x.globalAlpha=1;a.x.globalCompositeOperation='source-over'}
  return a}
+// whole picture at a small scale, remembering what lies under the layer that is being changed
+const PC={key:'',sig:[],n:0,c:null,out:null},sigL=l=>[l.vis,l.op,l.bl,l.c,l.m,l.x,l.y,l.p,l.kind];
+function compFast(k){const key=D.W+'x'+D.H+'@'+k,ls=D.layers,sig=ls.map(sigL);let d=0;if(PC.key===key)while(d<sig.length&&d<PC.sig.length&&sig[d].every((v,i)=>v===PC.sig[d][i]))d++;else PC.c=PC.out=null;if(PC.out&&d===sig.length&&d===PC.sig.length)return PC.out;
+ if(d===sig.length)d--;const st=PC.c&&PC.n<=d?{c:PC.c,n:PC.n}:null;if(!st||st.n!==d){PC.c=compose(0,0,D.W,D.H,k,ls.slice(0,d),st);PC.n=d}PC.key=key;PC.sig=sig;return PC.out=compose(0,0,D.W,D.H,k,ls,{c:PC.c,n:d})}
 const below=(x,y,w,h,k)=>comp(x,y,w,h,k,D.layers.slice(0,idx()+1));
 // grow a pixel layer's canvas so that it covers the whole document
 function cover(l){const x=Math.min(0,l.x),y=Math.min(0,l.y),r=Math.max(D.W,l.x+l.c.width),b=Math.max(D.H,l.y+l.c.height);if(x===l.x&&y===l.y&&r===l.x+l.c.width&&b===l.y+l.c.height)return;const n=mk(r-x,b-y);n.x.drawImage(l.c,l.x-x,l.y-y);l.c=n;l.x=x;l.y=y}

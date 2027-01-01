@@ -5,7 +5,12 @@ const LK=['ex','br','co','hi','sd','sa','vi','te','ti','sh','cl','gl'];
 // coverage of a spot at a document point
 function spotAt(p){if(p.s==='g'){const X=p.x*D.W,Y=p.y*D.H,dx=p.x1*D.W-X,dy=p.y1*D.H-Y,L=Math.max(1,dx*dx+dy*dy);return(x,y)=>{const w=1-ss(0,1,((x-X)*dx+(y-Y)*dy)/L);return p.inv?1-w:w}}
  const M=Math.min(D.W,D.H),X=p.x*D.W,Y=p.y*D.H,c=Math.cos(p.a),s=Math.sin(p.a),rx=Math.max(1,p.rx*M),ry=Math.max(1,p.ry*M),e=Math.min(.985,1-p.f/100);return(x,y)=>{const u=(x-X)*c+(y-Y)*s,v=(y-Y)*c-(x-X)*s,w=1-ss(e,1,Math.hypot(u/rx,v/ry));return p.inv?1-w:w}}
-function localRun(a,l,x,y,k,m){if(!LK.some(q=>l.p.t[q]))return;const f=spotAt(l.p),w=a.width,h=a.height,q=new Uint8ClampedArray(w*h*4);let any=false;for(let Y=0,j=3;Y<h;Y++)for(let X=0;X<w;X++,j+=4){const v=f(x+(X+.5)/k,y+(Y+.5)/k)*(m?m[j]:255);q[j]=v;if(v>=.5)any=true}if(any)tuneRun(a,{p:l.p.t,op:l.op},x,y,k,q)}
+function localRun(a,l,x,y,k,m){const p=l.p;if(!LK.some(q=>p.t[q]))return;
+ // work only where the spot reaches
+ let X0=0,Y0=0,X1=a.width,Y1=a.height;if(p.s==='c'&&!p.inv){const M=Math.min(D.W,D.H),c=Math.cos(p.a),s=Math.sin(p.a),ex=Math.hypot(p.rx*M*c,p.ry*M*s),ey=Math.hypot(p.rx*M*s,p.ry*M*c),f=(v,o)=>Math.round((v-o)*k);X0=Math.max(0,f(p.x*D.W-ex,x)-1);X1=Math.min(X1,f(p.x*D.W+ex,x)+2);Y0=Math.max(0,f(p.y*D.H-ey,y)-1);Y1=Math.min(Y1,f(p.y*D.H+ey,y)+2);if(X1<=X0||Y1<=Y0)return}
+ const g=Math.ceil(tunePad(p.t)*k),bx=Math.max(0,X0-g),by=Math.max(0,Y0-g),w=Math.min(a.width,X1+g)-bx,h=Math.min(a.height,Y1+g)-by,sub=w<a.width||h<a.height?mk(w,h):a;if(sub!==a)sub.x.drawImage(a,-bx,-by);
+ const f=spotAt(p),q=new Uint8ClampedArray(w*h*4),W=a.width;let any=false;for(let Y=Y0-by;Y<Y1-by;Y++)for(let X=X0-bx,j=(Y*w+X)*4+3;X<X1-bx;X++,j+=4){const v=f(x+(X+bx+.5)/k,y+(Y+by+.5)/k)*(m?m[((Y+by)*W+X+bx)*4+3]:255);q[j]=v;if(v>=.5)any=true}if(!any)return;
+ tuneRun(sub,{p:p.t,op:l.op},x+bx/k,y+by/k,k,q);if(sub!==a){a.x.clearRect(bx,by,w,h);a.x.drawImage(sub,bx,by)}}
 // keep spots on the same part of the picture when it is cropped, turned or stretched
 function moveSpots(W,H,f){const M=Math.min(W,H),N=Math.min(D.W,D.H);for(const l of D.layers)if(l.kind==='local'){const p={...l.p},c=f(p.x*W,p.y*H);if(p.s==='g'){const e=f(p.x1*W,p.y1*H);p.x1=e[0]/D.W;p.y1=e[1]/D.H}else{const C=Math.cos(p.a),S=Math.sin(p.a),u=f(p.x*W+C*p.rx*M,p.y*H+S*p.rx*M),v=f(p.x*W-S*p.ry*M,p.y*H+C*p.ry*M);p.rx=Math.hypot(u[0]-c[0],u[1]-c[1])/N;p.ry=Math.hypot(v[0]-c[0],v[1]-c[1])/N;p.a=Math.atan2(u[1]-c[1],u[0]-c[0])}p.x=c[0]/D.W;p.y=c[1]/D.H;l.p=p}}
 {const c=cropTo;cropTo=r=>{const W=D.W,H=D.H,x=Math.round(r.x),y=Math.round(r.y);c(r);moveSpots(W,H,(a,b)=>[a-x,b-y])}}

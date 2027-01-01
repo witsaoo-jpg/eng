@@ -18,7 +18,7 @@ async function thumbOf(s){const keep=D;D=s;try{const k=Math.min(1,360/Math.max(s
 async function store(id,s,orig){const meta=LIB.find(m=>m.id===id),d=await dbGet('data',id);if(!meta||!d)return;const t=toBlob(await thumbOf(s),'image/jpeg',.82),ed=isEdited(s,orig),doc=ed?await packDoc(s,orig):null;await dbPut('data',id,{...d,doc});Object.assign(meta,{thumb:await t,ed,u:Date.now()});await dbPut('meta',id,{...meta})}
 let saving=Promise.resolve(),dirtyId=null,saveT=0;
 function saveNow(){clearTimeout(saveT);const id=dirtyId;if(!id||id!==curId)return saving;dirtyId=null;const s=op?hst[hi].s:snap(),o=curOrig;return saving=saving.then(()=>store(id,s,o)).then(()=>{$('save').textContent='เก็บแล้ว'}).catch(e=>{console.warn(e);dirtyId=dirtyId||id;$('save').textContent='ยังไม่ได้เก็บ';say('พื้นที่ในเครื่องไม่พอเก็บค่าแต่ง ลบรูปในคลังหรือบันทึกโปรเจกต์ไว้ก่อน',8000)})}
-function dirty(){if(!curId)return;dirtyId=curId;$('save').textContent='กำลังเก็บ';clearTimeout(saveT);saveT=setTimeout(function f(){if(busy||op||g){saveT=setTimeout(f,800);return}saveNow()},1000)}
+function dirty(){if(!curId)return;dirtyId=curId;$('save').textContent='กำลังเก็บ';clearTimeout(saveT);saveT=setTimeout(function f(){if(busy||op||g||PT.size||!pv.hidden){saveT=setTimeout(f,900);return}saveNow()},2200)}
 // A recipe layer stays adjustable until its pixels are changed by hand; turning or resizing the picture does not count.
 const GEO=/^(ครอป|หมุน|กลับซ้าย|กลับบน|ขนาดภาพ|ปรับภาพเอียง|ยืดขา)/;
 function track(name){for(const l of D.layers)if(l.r){if(l.r.k==='shape'&&GEO.test(name)){delete l.r;delete l.f;continue}if(l.rc===undefined||GEO.test(name))l.rc=l.c;else if(l.c!==l.rc){delete l.r;continue}if(l.rm===undefined||GEO.test(name))l.rm=l.m;else if(l.m!==l.rm)l.own=true}}
