@@ -207,7 +207,7 @@ const newDoc=()=>task('ไฟล์ใหม่',[['z','ขนาด','select',[
 const resizer=()=>{const m=Math.max(D.W,LIMIT<5e8?2400:4000);task('ขนาดภาพ',[['w','กว้าง px',16,m]],{w:D.W},{ok:v=>work('กำลังย่อขยาย',()=>{resizeTo(v.w);done('ขนาดภาพ');fit();say('')})})};
 const tester=async()=>{stopOp();let r;await work('กำลังตรวจระบบ',async()=>{r=await selfTest();say('')});refresh();if(!r)return;window.testResult=r;const bad=r.filter(x=>!x[1]).length;show('prop');$('p-prop').replaceChildren(el('h2',{textContent:bad?`ไม่ผ่าน ${bad} จาก ${r.length} รายการ`:`ผ่านทั้ง ${r.length} รายการ`}),...r.map(([n,k])=>el('div',{className:'tr'+(k?'':' bad')},el('b',{textContent:k?'✓':'✕'}),n)))};
 const ADJM=()=>Object.keys(ADJ).filter(k=>k!=='tune'&&k!=='tone').map(k=>[ADJ[k].n,{levels:'Ctrl L',curves:'Ctrl M',hue:'Ctrl U'}[k]||'',()=>addAdj(k)]),C=(n,k='')=>[n,k,CMD[n]];
-const VER='10';
+const VER='11';
 const MENUS={'คลัง':()=>[['เปิดคลังรูป','',showLib],['เพิ่มหลายรูป…','',()=>$('many').click()],0,['คัดลอกค่าแต่ง','',copyEdits],['วางค่าแต่ง','',()=>pasteHere(clip)],['บันทึกเป็นพรีเซ็ต…','',presetSave],['ใช้พรีเซ็ต…','',()=>presetPick('ใช้พรีเซ็ต',p=>pasteHere(p.R,p.n))]],
  'ไฟล์':()=>[['ใหม่…','',newDoc],['เปิดรูปหรือโปรเจกต์…','Ctrl O',()=>$('file').click()],['วางรูปเป็นเลเยอร์…','',()=>{pickFor=null;$('place').click()}],0,['ส่งออก JPG / PNG…','Ctrl S',exporter],['บันทึกโปรเจกต์','',()=>work('กำลังเตรียมโปรเจกต์',()=>saveFile(safe()+'.niab.json',new Blob([packed()],{type:'application/json'})))]],
  'แก้ไข':()=>[['ย้อน','Ctrl Z',()=>go(hi-1)],['ทำซ้ำ','Ctrl Shift Z',()=>go(hi+1)],0,C('แปลงรูป','Ctrl T'),['เติมสีหน้า','Alt Del',()=>fillSel($('fg').value)],['เติมสีหลัง','Ctrl Del',()=>fillSel($('bgc').value)],['ลบส่วนที่เลือก','Del',delSel]],
