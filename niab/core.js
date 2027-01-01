@@ -31,6 +31,7 @@ function tables(l){let t=lutOf.get(l.p);if(t)return t;const p=l.p,T=f=>[0,1,2].m
  else if(l.kind==='inv')t=T(v=>255-v);else t=[];lutOf.set(p,t);return t}
 function adjust(d,l,m){const T=tables(l),p=l.p,n=d.length,o=l.op;let px=null;
  if(l.kind==='bw'){const s=Math.max(1,p.r+p.g+p.b);px=(r,g,b)=>{const v=(r*p.r+g*p.g+b*p.b)/s;return[v,v,v]}}
+ if(l.kind==='mix')px=mixer(p);
  if(l.kind==='hue'){const a=p.h*Math.PI/180,c=Math.cos(a),s=Math.sin(a),sa=1+p.s/100,L=p.l/100;const M=[.299+.701*c+.168*s,.587-.587*c+.33*s,.114-.114*c-.497*s,.299-.299*c-.328*s,.587+.413*c+.035*s,.114-.114*c+.292*s,.299-.3*c+1.25*s,.587-.588*c-1.05*s,.114+.886*c-.203*s];
   px=(r,g,b)=>{let R=M[0]*r+M[1]*g+M[2]*b,G=M[3]*r+M[4]*g+M[5]*b,B=M[6]*r+M[7]*g+M[8]*b;const y=.299*R+.587*G+.114*B,sp=(Math.max(r,g,b)-Math.min(r,g,b))/255,k=Math.max(0,sa+p.v/100*(1-sp));R=y+(R-y)*k;G=y+(G-y)*k;B=y+(B-y)*k;return L>0?[R+(255-R)*L,G+(255-G)*L,B+(255-B)*L]:[R*(1+L),G*(1+L),B*(1+L)]}}
  for(let i=0;i<n;i+=4){const a=m?o*m[i+3]/255:o;if(!a)continue;const r=d[i],g=d[i+1],b=d[i+2];if(px){const q=px(r,g,b);d[i]=r+(q[0]-r)*a;d[i+1]=g+(q[1]-g)*a;d[i+2]=b+(q[2]-b)*a}else{d[i]=r+(T[0][r]-r)*a;d[i+1]=g+(T[1][g]-g)*a;d[i+2]=b+(T[2][b]-b)*a}}}
@@ -101,7 +102,7 @@ function healPatch(pts,r){r=Math.max(3,r);const pad=Math.ceil(r*6.6)+2,xs=pts.ma
  out.x.putImageData(im,0,0);return{c:out,x:px+x0,y:py+y0}}
 function healPath(l,pts,r){const p=healPatch(pts,r);if(p)l.c.x.drawImage(p.c,p.x-l.x,p.y-l.y);return p}
 const healOn=(l,X,Y,r)=>healPath(l,[[X,Y]],r);
-function findSpots(){const W=D.W,H=D.H,base=below(0,0,W,H).x.getImageData(0,0,W,H).data,mask=skinMask(base),k=Math.max(1,Math.round(Math.max(W,H)/900)),w=Math.floor(W/k),h=Math.floor(H/k),f=new Float32Array(w*h),sk=new Uint8Array(w*h);let n=0;
+function findSpots(given){const W=D.W,H=D.H,base=below(0,0,W,H).x.getImageData(0,0,W,H).data,mask=given||skinMask(base),k=Math.max(1,Math.round(Math.max(W,H)/900)),w=Math.floor(W/k),h=Math.floor(H/k),f=new Float32Array(w*h),sk=new Uint8Array(w*h);let n=0;
  for(let y=0;y<h;y++)for(let x=0;x<w;x++){let s=0;for(let a=0;a<k;a++)for(let b=0;b<k;b++){const j=((y*k+a)*W+x*k+b)*4;s+=base[j]-base[j+1]}f[y*w+x]=s/k/k;const i=y*k*W+x*k,m=mask[i]>120&&(!D.sel||D.sel.a[i]>127);sk[y*w+x]=m;n+=m}
  if(n<50)return[];const g=box(f,w,h,1),b=box(f,w,h,Math.max(6,Math.round(Math.sqrt(n)*.045)));let v=0;for(let i=0;i<f.length;i++){f[i]=g[i]-b[i];if(sk[i])v+=f[i]*f[i]}
  const th=Math.max(8,1.9*Math.sqrt(v/n)),mx=Math.max(8,Math.sqrt(n)*.075),seen=new Uint8Array(w*h),out=[];
@@ -166,4 +167,5 @@ async function selfTest(){const keep=[D,hst,hi],R=[],T=async(n,f)=>{try{R.push([
  await T('ย้อนและทำซ้ำ',()=>{fresh('#000000');hst=[];hi=-1;push('a');const l=cur();l.c=dup(l.c);l.c.x.fillStyle='#fff';l.c.x.fillRect(0,0,40,40);push('b');jump(0);const a=px()[0]===0;jump(1);return a&&px()[0]===255});
  await T('บันทึกและเปิดโปรเจกต์',async()=>{fresh('#102030');adj('bc',{b:20,c:0});const a=px();await unpack(packed());return D.layers.length===2&&near(px(),a)});
  await T('สร้างไฟล์ JPG และ PNG',async()=>{fresh();const f=t=>new Promise(r=>comp().toBlob(r,t,.9));return(await f('image/jpeg')).type==='image/jpeg'&&(await f('image/png')).type==='image/png'});
+ if(typeof moreTests==='function')await moreTests(T,{fresh,px,near,fill});
  [D,hst,hi]=keep;return R}
