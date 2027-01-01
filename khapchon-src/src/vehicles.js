@@ -69,11 +69,11 @@ export const wheelGeo=k=>wcache[k.wr+'|'+k.ww]??=wheel(k.wr,k.ww,k.moto?'#d0a93a
 export const npcRest=k=>mergeGeometries([k.rest,...k.wheels.map(([x,y,z])=>{const g=wheel(k.wr,k.ww,'',10);g.translate(x,y,z);return g})]);
 export const PLAY=[
  {id:'songthaew',name:'สองแถว',note:'จอดรับคนโบกริมทาง นั่งพร้อมกันได้ 6 คน',color:'#c8281f',acc:4.2,top:31,grip:6.5,fare:1.4},
- {id:'sedan',name:'เก๋ง',note:'รับคนโบกและงานเรียกรถ นั่งได้ 3 คน ขับนุ่มได้ดาวเต็ม',color:'#f0efe9',acc:5,top:42,grip:8,fare:1.1},
- {id:'moto',name:'วินมอเตอร์ไซค์',note:'รับคนโบกซ้อนท้าย 1 คน ส่งไวได้ทิป',color:'#e2571c',acc:6.5,top:36,grip:7.5,fare:.9},
+ {id:'sedan',name:'เก๋ง',note:'ส่งของด่วนทั่วเมือง ขับง่าย สมดุลทุกด้าน',color:'#f0efe9',acc:5,top:42,grip:8,fare:1.1},
+ {id:'moto',name:'วินมอเตอร์ไซค์',note:'รับคนที่ซุ้มวิน งานสั้น ส่งไวได้ทิป',color:'#e2571c',acc:6.5,top:36,grip:7.5,fare:.9},
  {id:'ambulance',name:'รถพยาบาล',note:'รับผู้ป่วยส่ง รพ.ชลบุรี ให้ทันเวลา',color:'#f7f7f4',acc:5.4,top:42,grip:7.5,fare:1.6},
- {id:'pickup',name:'กระบะ',note:'ขนของจากตลาด หรือรับคนโบกนั่งท้ายได้ 4 คน',color:'#3b6f8c',acc:4.8,top:38,grip:7.2,fare:1.15,off:1},
- {id:'sport',name:'สปอร์ต',note:'รับคนโบกได้ 1 คน เร็วที่สุด แต่เสียแต้มง่าย',color:'#f0a800',acc:9.5,top:64,grip:10.5,fare:1.2}];
+ {id:'pickup',name:'กระบะ',note:'ขนข้าวหลาม อาหารทะเล และครกหินไปส่ง',color:'#3b6f8c',acc:4.8,top:38,grip:7.2,fare:1.15,off:1},
+ {id:'sport',name:'สปอร์ต',note:'ส่งของด่วน เร็วที่สุด แต่เสียแต้มง่าย',color:'#f0a800',acc:9.5,top:64,grip:10.5,fare:1.2}];
 export const restMat=new T.MeshStandardMaterial({vertexColors:true,roughness:.36,metalness:.15});
 export const lampMat=new T.MeshBasicMaterial({vertexColors:true});
 // คน: ยืน (โบกรถ) หรือนั่ง
@@ -93,5 +93,4 @@ export function makePlayer(p){const k=KIND[p.id=='songthaew'?'songthaewP':p.id],
  if(p.id=='songthaew')for(let i=0;i<6;i++){const s=i%2?1:-1;addL(seated(LOOK[i]),s*.56,1.32,-2.45+(i>>1)*.58,-s*Math.PI/2)}
  if(p.id=='moto'){addL(seated(LOOK[3],'#f2f2ee'),0,.92,-.62);const v=new T.Mesh(mergeGeometries([box(.385,.44,.275,0,1.24,-.19,'#f2711c',.28),box(.39,.05,.28,0,1.2,-.2,'#f6f3e6',.28)]),restMat);v.castShadow=true;b.add(v)}
  if(p.id=='pickup')addL(mergeGeometries([box(.62,.42,.5,-.36,1.33,-1.5,'#b48a55'),box(.55,.36,.5,.36,1.3,-1.45,'#9c7444'),box(.6,.34,.46,-.3,1.28,-2.15,'#3e7cab'),...Array.from({length:9},(_,i)=>cyl(.05,.05,.9,.14+(i%3)*.11,1.16+(i/3|0)*.1,-2.1,i%2?'#8a7a45':'#a58e57',Math.PI/2,0,7))]),0,0,0);
- if(p.id=='pickup')for(let i=0;i<4;i++){const s=i%2?1:-1;addL(seated(LOOK[i+1]),s*.62,1.24,-1.45-(i>>1)*.72,-s*Math.PI/2)}
  return{g,b,wheels,k,lm,sir,pm,load}}

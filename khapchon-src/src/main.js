@@ -104,7 +104,7 @@ async function boot(hot){
  const sidePos=(s,d)=>{const q=at(s.e,s.s),o=s.e.k.hw+1.6;return[q.x+q.tz*o*d,q.z-q.tx*o*d]};
 
  // ---------- คนโบกรถริมทาง ----------
- const HL=[],CAPS={songthaew:6,pickup:4,sedan:3,sport:1,moto:1,ambulance:0},cap=()=>CAPS[spec.id]||0;let riders=[],hitN=0,hard=0,hardT=0,hailT=1;
+ const HL=[],CAPS={songthaew:6}/* คนโบกขึ้นเฉพาะสองแถว */,cap=()=>CAPS[spec.id]||0;let riders=[],hitN=0,hard=0,hardT=0,hailT=1;
  const tagT=X.tex(X.cv(256,128,g=>{g.fillStyle='#f0b91f';g.beginPath();g.roundRect(8,6,240,84,20);g.fill();g.beginPath();g.moveTo(108,88);g.lineTo(148,88);g.lineTo(128,120);g.fill();X.fit(g,'โบกรถ',128,50,210,58,'#1b1b1b',700)}));
  for(let i=0;i<5;i++){const q=person(LOOK[i]),g=new T.Group,b=new T.Mesh(q.body,restMat),a=new T.Mesh(q.arm,restMat),t=new T.Sprite(new T.SpriteMaterial({map:tagT,depthWrite:false,fog:false}));b.castShadow=a.castShadow=true;a.position.set(.22,1.42,0);t.scale.set(2.3,1.15,1);t.position.y=2.9;g.add(b,a,t);g.visible=false;scene.add(g);HL.push({g,a,t,on:0,x:1e9,z:1e9})}
  const room=()=>riders.length<cap()&&!(job&&job.st=='drop'&&!job.multi);
@@ -123,10 +123,12 @@ async function boot(hot){
    if(d<25)h.seen=1;if(room()&&d<10.5&&Math.abs(p.v)<1.3){h.hold+=dt;if(h.hold>.7)board(h)}else h.hold=0;if(h.seen==1&&f<-14){h.seen=2;if(room()&&Math.random()<.5)toast(h.who[0]+': “อ้าว ไม่จอดหรือ”')}}}
  // ---------- งานเรียกรถ ----------
  const GOODS=[['ข้าวหลามหนองมน','mon'],['อาหารทะเลสด','ang'],['ครกหินอ่างศิลา','ang'],['ผ้าห่มบริจาค','gov'],['เก้าอี้ชายหาด','beach']];
+ const PARCEL=['พัสดุด่วน','เค้กวันเกิด','ช่อดอกไม้','ข้าวกล่อง','หนังสือเรียน','ของเล่น'];
  const rndRoad=(a0,a1)=>{for(let i=0;i<60;i++){const a=Math.random()*6.28,d=a0+Math.random()*(a1-a0),r=nearest(p.x+Math.sin(a)*d,p.z+Math.cos(a)*d);if(r&&r.s>r.e.ta+15&&r.s<r.e.len-r.e.tb-15&&!r.e.over&&r.e.c!='bridge'){const q=at(r.e,r.s);return{n:r.e.n,x:q.x,z:q.z,e:r.e,s:r.s}}}return S('beach')};
- function newJob(){if(spec.id=='songthaew')return;const amb=spec.id=='ambulance',mo=spec.id=='moto',pk=spec.id=='pickup';let from=null,to=null,goods=null,w=WHO[Math.random()*WHO.length|0];
+ function newJob(){if(spec.id=='songthaew')return;const amb=spec.id=='ambulance',mo=spec.id=='moto',pk=spec.id=='pickup',cr=spec.id=='sedan'||spec.id=='sport';let from=null,to=null,goods=null,w=WHO[Math.random()*WHO.length|0];
   if(amb){to=S('hosp');from=rndRoad(180,560);if(near2(from,to)<350)from=S(Math.random()<.5?'gov':'br')}
   else if(pk){const L=GOODS.map(g=>[g,S(g[1])]).filter(g=>{const d=near2(g[1],p);return d>60&&d<1900});if(L.length){const g=L[Math.random()*L.length|0];goods=g[0][0];from=g[1]}else{goods='พัสดุ';from=rndRoad(180,500)}}
+  else if(cr){goods=PARCEL[Math.random()*PARCEL.length|0];from=rndRoad(150,480)}
   else if(mo){const L=WIN.filter(s=>{const d=near2(s,p);return d>25&&d<800});from=L.length&&Math.random()<.6?L[Math.random()*L.length|0]:rndRoad(120,360)}
   else from=rndRoad(180,560);
   job={st:'pick',from,to,who:w,amb,goods,hits:0,hd:hard,t0:0};target(from);const[a,b]=sidePos(from,1);man.position.set(a,.2,b);man.rotation.y=Math.atan2(from.x-a,from.z-b);man.visible=true;
@@ -138,12 +140,12 @@ async function boot(hot){
  function jobTick(dt){hailTick(dt);
   // ขับกระชากหรือเข้าโค้งแรง ผู้โดยสารบ่น
   if(job&&job.st=='drop'&&!job.amb&&!job.goods){hardT-=dt;if(hardT<0&&(p.acc<-8.6||p.sl>2.6)&&Math.abs(p.v)>3){hard++;hardT=6;const r=riders.length?riders[Math.random()*riders.length|0].who:job.who;toast(`${r[0]}: “${OUCH[Math.random()*OUCH.length|0]}”`)}}
-  const drop=job&&job.st=='drop',n=cap()>1?riders.length:drop?1:0;car.load.forEach((m,i)=>m.visible=spec.id=='pickup'?(i?i<=n:!!(drop&&job.goods)):i<n);
+  const drop=job&&job.st=='drop',n=cap()>1?riders.length:drop?1:0;car.load.forEach((m,i)=>m.visible=i<n);
   if(!job)return;const s=job.st=='pick'?job.from:job.to,d=Math.hypot(p.x-s.x,p.z-s.z);ring.children[0].material.opacity=.26+.1*Math.sin(G.t*3);
   if(job.st=='drop'&&job.lim){job.lim-=dt;if(job.lim<=0){toast('ช้าเกินไป รถอีกคันมารับช่วงต่อแล้ว','bad');job=null;next=4;ring.visible=false;rt=null;return}}
   if(d<9.5&&Math.abs(p.v)<1.2){hold+=dt;if(hold>.9){hold=0;
    if(job.st=='pick'&&cap()>1&&!job.goods){beep(660,.12);aboard(job.who,job.to||destFor())}
-   else if(job.st=='pick'){const j=job,to=j.to||destFor();ride(to,j.who,{amb:j.amb,goods:j.goods});if(j.amb)job.lim=job.len/12.5+35;toast(j.amb?'รับผู้ป่วยแล้ว เปิดไซเรนไป รพ.ชลบุรี':j.goods?`ขึ้น${j.goods}แล้ว ไปส่งที่ ${to.n}`:`${j.who[0]}: “ไป${sp(to.n)}นะ ${j.who[1]}”`);beep(660,.12);if(j.amb)siren(true)}
+   else if(job.st=='pick'){const j=job,to=j.to||destFor();ride(to,j.who,{amb:j.amb,goods:j.goods});if(j.goods)man.visible=true;if(j.amb)job.lim=job.len/12.5+35;toast(j.amb?'รับผู้ป่วยแล้ว เปิดไซเรนไป รพ.ชลบุรี':j.goods?`ขึ้น${j.goods}แล้ว ไปส่งที่ ${to.n}`:`${j.who[0]}: “ไป${sp(to.n)}นะ ${j.who[1]}”`);beep(660,.12);if(j.amb)siren(true)}
    else if(job.multi){const out=riders.filter(r=>r.to==job.to);riders=riders.filter(r=>r.to!=job.to);let m=0,st=3;for(const r of out){const[a,k]=pay(r.len,r.t0,hitN-r.hn,r.hd,(r.len/11+20)*2);st=Math.min(st,a);m+=Math.round((spec.id=='songthaew'?20+r.len*.03:(30+r.len*.045)*spec.fare)*k/5)*5}earn(m,out.length);toast(`ลง${sp(job.to.n)} ${out.length} คน ได้ ฿${m}  ${stars(st)}`,'good');next=5;retarget()}
    else{const[st,k]=pay(job.len,job.t0,job.hits,job.hd,job.par);const fare=Math.round((35+job.len*.055)*spec.fare*k/5)*5,tip=spec.id=='moto'&&G.t-job.t0<job.par*.85?Math.round(fare*.3/5)*5+10:0;earn(fare+tip,1);toast(`ส่งถึง${sp(job.to.n)} ได้ ฿${fare}${tip?' ทิปส่งไว ฿'+tip:''}  ${stars(st)}`,'good');if(job.amb)siren(false);job=null;rt=null;ring.visible=false;next=spec.id=='moto'?2:4}}}else hold=0}
  let next=3,cool={};
@@ -227,7 +229,7 @@ async function boot(hot){
  const show=id=>{for(const k of['menu','paus','over','skend'])$(k).hidden=k!=id;$('hud').hidden=id=='menu';document.body.classList.toggle('play',!id)};
  function pause(v){G.state=v?'pause':'play';show(v?'paus':'');if(A)A.m.gain.value=v?0:.5;if(v){big=true;const c=$('mapb');c.appendChild(mc);size();path2=path();minimap();$('ps').textContent=`ส่งแล้ว ${G.jobs} งาน  เงิน ฿${G.money.toLocaleString()}  สูงสุด ฿${G.best.toLocaleString()}`}else{big=false;$('maph').appendChild(mc);size()}}
  let SK=null;
- function start(pl,mode){const was=G.mode;G.mode=mode||'';SK?.stop();if(mode=='sk')setCar('pickup',1);else if(was=='sk')setCar(load('car','songthaew'));$('hud').classList.toggle('skm',mode=='sk');$('bw').hidden=mode!='sk';audio();A?.c.resume?.();if(A)A.m.gain.value=.5;(START[pl]||START.beach)();Object.assign(G,{state:'play',money:0,pts:12,jobs:0});job=null;rt=null;path2=null;ring.visible=man.visible=false;next=spec.id=='sedan'||spec.id=='sport'?7:2.5;riders=[];for(const h of HL){h.on=0;h.g.visible=false}hailT=.3;hard=0;car.load.forEach(m=>m.visible=false);cool={};spd=wrong=0;prevIn=null;cs.init=1;setA(false);siren(false);$('bs').hidden=!car.sir;for(const n of N)spawn(n,1);if(mode=='sk'){SK??=makeSongkran({scene,cam,p,N,G,W,toast,getCar:()=>car,getA:()=>A,putAt,onEnd:skEnd});SK.start();for(const n of N)spawn(n,1);setA(true)}show('');big=false;$('maph').appendChild(mc);size();toast(mode=='sk'?'แตะคนริมทางเพื่อสาดน้ำ หรือกดปุ่มสาดน้ำค้างไว้':spec.id=='songthaew'?'ขับชิดซ้าย เห็นคนโบกริมทาง จอดรับได้เลย':coarse?'กดแป้นขวาล่างเพื่อไป ซ้ายล่างเพื่อเลี้ยว':'W A S D หรือลูกศรเพื่อขับ  C กล้อง  H แตร  T ขับอัตโนมัติ')}
+ function start(pl,mode){const was=G.mode;G.mode=mode||'';SK?.stop();if(mode=='sk')setCar('pickup',1);else if(was=='sk')setCar(load('car','songthaew'));$('hud').classList.toggle('skm',mode=='sk');$('bw').hidden=mode!='sk';audio();A?.c.resume?.();if(A)A.m.gain.value=.5;(START[pl]||START.beach)();Object.assign(G,{state:'play',money:0,pts:12,jobs:0});job=null;rt=null;path2=null;ring.visible=man.visible=false;next=2.5;riders=[];for(const h of HL){h.on=0;h.g.visible=false}hailT=.3;hard=0;car.load.forEach(m=>m.visible=false);cool={};spd=wrong=0;prevIn=null;cs.init=1;setA(false);siren(false);$('bs').hidden=!car.sir;for(const n of N)spawn(n,1);if(mode=='sk'){SK??=makeSongkran({scene,cam,p,N,G,W,toast,getCar:()=>car,getA:()=>A,putAt,onEnd:skEnd});SK.start();for(const n of N)spawn(n,1);setA(true)}show('');big=false;$('maph').appendChild(mc);size();toast(mode=='sk'?'แตะคนริมทางเพื่อสาดน้ำ หรือกดปุ่มสาดน้ำค้างไว้':spec.id=='songthaew'?'ขับชิดซ้าย เห็นคนโบกริมทาง จอดรับได้เลย':coarse?'กดแป้นขวาล่างเพื่อไป ซ้ายล่างเพื่อเลี้ยว':'W A S D หรือลูกศรเพื่อขับ  C กล้อง  H แตร  T ขับอัตโนมัติ')}
  function skEnd(s){G.state='over';show('skend');const b=load('skbest',0);if(s.score>b)save('skbest',s.score);const st=s.score>=150?3:s.score>=60?2:1;$('skst').textContent='★'.repeat(st)+'☆'.repeat(3-st);$('sks').textContent=`ได้ ${s.score} แต้ม  เปียก ${s.wet} คน  รดน้ำขอพร ${s.bless} ครั้ง`;$('skt').textContent=(s.score>b&&b?'ทำสถิติใหม่! ':`สถิติดีที่สุด ${Math.max(b,s.score)} แต้ม  `)+'เล่นจริงใช้น้ำสะอาด ไม่ใส่น้ำแข็ง และไม่สาดคนขี่มอเตอร์ไซค์นะ';if(A)A.m.gain.value=.25;beep(880,.15);setTimeout(()=>beep(1180,.25),140)}
  const setA=v=>{G.auto=v;$('ba').classList.toggle('act',v)};
  // เมนู
