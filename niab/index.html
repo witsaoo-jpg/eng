@@ -35,7 +35,8 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
 <header id="bar"><button id="libb" aria-label="คลังรูป" title="คลังรูป"><svg viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg></button><h1>หน้าเนียบ</h1><nav id="menus" aria-label="เมนู"></nav>
 <button id="cmp" aria-label="กดค้างดูก่อนแต่ง" title="กดค้างดูก่อนแต่ง"><svg viewBox="0 0 24 24"><path d="M12 3v18M4 5h5v14H4zM15 5h5v14h-5"/></svg></button>
 <button id="undo" aria-label="ย้อน"><svg viewBox="0 0 24 24"><path d="M8 5 3 10l5 5M3 10h11a5 5 0 0 1 0 10h-3"/></svg></button>
-<button id="redo" aria-label="ทำซ้ำ"><svg viewBox="0 0 24 24"><path d="m16 5 5 5-5 5m5-5H10a5 5 0 0 0 0 10h3"/></svg></button></header>
+<button id="redo" aria-label="ทำซ้ำ"><svg viewBox="0 0 24 24"><path d="m16 5 5 5-5 5m5-5H10a5 5 0 0 0 0 10h3"/></svg></button>
+<button id="qs" aria-label="บันทึกรูป"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10.500l5 5 5-5M4 20h16"/></svg><span>บันทึก</span></button></header>
 <div id="pop" role="menu" hidden></div>
 <div id="opt" aria-label="ตัวเลือกเครื่องมือ"></div>
 <style>
@@ -47,7 +48,7 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
 #ring{position:absolute;border:1px solid #fff;box-shadow:0 0 0 1px #000a;border-radius:50%;pointer-events:none}
 #note{position:absolute;left:8px;right:8px;bottom:8px;pointer-events:none;text-align:center}#note span{display:inline-block;background:#000c;color:#fff;border-radius:5px;padding:5px 10px}
 #stat{grid-column:1/-1;display:flex;gap:14px;align-items:center;padding:0 10px;font-size:13px;color:var(--dim);border-top:1px solid var(--line);white-space:nowrap;overflow:hidden;font-variant-numeric:tabular-nums}
-#nav{margin-left:auto;display:flex;align-items:center;color:var(--ink)}#nav button{min-height:33px;width:44px;font-size:22px;background:none;padding:0}#libb{color:var(--on)}
+#nav{margin-left:auto;display:flex;align-items:center;color:var(--ink)}#nav button{min-height:33px;width:44px;font-size:22px;background:none;padding:0}#libb{color:var(--on)}#bar #qs{background:var(--on);color:#25070f;font-weight:600;gap:6px;height:34px;min-height:34px;margin:0 8px 0 4px}@media(max-width:599px){#qs span{display:none}#bar>button{padding:0 6px}#bar #qs{margin-right:6px}}.pv1{display:block;max-width:100%;max-height:44vh;margin:0 auto 8px;border-radius:6px;-webkit-touch-callout:default}
 </style>
 <div id="tools"><div id="tl" role="toolbar" aria-label="เครื่องมือ" aria-orientation="vertical"></div><div id="sw"><input type="color" id="fg" aria-label="สีหน้า" value="#e0526e"><input type="color" id="bgc" aria-label="สีหลัง" value="#ffffff"><button id="swap" aria-label="สลับสี">⇄</button></div></div>
 <main id="stage"><canvas id="cv"></canvas><canvas id="pv" hidden></canvas><canvas id="ov"></canvas><div id="ring" hidden></div><div id="note" role="status"></div></main>
@@ -81,6 +82,8 @@ h2{font-size:15px;margin:0 0 6px;font-weight:600}.acts{display:flex;gap:6px;flex
 #ask{background:#3b3b3f;color:var(--ink);border:1px solid #5c5c62;border-radius:10px;width:min(420px,calc(100vw - 24px));padding:16px}#ask::backdrop{background:#000a}#ask h2{font-size:18px}.pr{display:flex;gap:6px;margin:6px 0}.pr button:first-child{flex:1;text-align:left}
 </style>
 <section id="lib" aria-label="คลังรูป" hidden><div class="lt"><h2>คลังรูป</h2><button id="ladd" class="main">เพิ่มรูป</button><button id="lclose">กลับไปแต่ง</button></div><div class="lt"><div id="lfil"></div><button id="lall" style="margin-left:auto">เลือกทั้งหมด</button></div><div class="lm"><span id="lmsg" role="status"></span><button id="lstop" hidden>หยุด</button><span id="luse"></span></div><div id="lgrid"></div><div id="lact" hidden></div></section>
+<style>#credit{position:fixed;right:max(8px,env(safe-area-inset-right));bottom:1px;z-index:13;font-size:11px;line-height:15px;color:#a5a5ab;pointer-events:none}@media(max-width:799px),(max-height:560px){#dock,#lib{padding-bottom:16px}}@media(min-width:800px) and (min-height:561px){#credit{bottom:9px}#nav{margin-right:220px}#lib{padding-bottom:30px}}</style>
+<div id="credit">Deployment by Witsanukorn Oya</div>
 <dialog id="ask"></dialog><input type="file" id="many" accept="image/*" multiple>
 <input type="file" id="file" accept="image/*,.json"><input type="file" id="place" accept="image/*">
 <script src="core.js"></script><script src="ai.js"></script><script src="tune.js"></script><script src="ui.js"></script><script src="lib.js"></script>
