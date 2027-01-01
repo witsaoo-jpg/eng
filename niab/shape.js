@@ -25,7 +25,7 @@ const pixels=(c)=>({w:c.width,h:c.height,d:c.x.getImageData(0,0,c.width,c.height
 // keep far background still: full effect on the person and in a band around them
 function lockMap(per,f){const c=mk(f.w,f.h);c.x.drawImage(alphaCanvas(per,D.W,D.H),0,0,f.w,f.h);const r=Math.max(2,Math.round(Math.max(f.w,f.h)*.028)),b=box(box(Float32Array.from(alphaOf(c),v=>v/255),f.w,f.h,r),f.w,f.h,r);return b.map(v=>ss(.01,.42,v))}
 // new layer goes under the live tone and light layers
-const underLive=()=>{let i=D.layers.length;while(i>1&&['tune','tone'].includes(D.layers[i-1].kind))i--;return i};
+const underLive=()=>{let i=D.layers.length;while(i>1&&['tune','tone','local'].includes(D.layers[i-1].kind))i--;return i};
 const SHP0={size:0,str:50,lock:true,slim:0,chin:0,nose:0,eye:0};
 RX.shape=async v=>{const F=await faces();if(!F.length)return false;const f=faceField(F,v),b=fieldBox(f);if(!b)return true;addLayer(mkLayer('ปรับรูปทรง',warpDraw(pixels(below()),1,f,b),{x:b.x,y:b.y,r:{k:'shape',v}})).rm=null;return true};
 CMD['ปรับหน้าและตัว…']=(init,oldField)=>{stopOp();return work('กำลังหาคนและใบหน้า',async()=>{const F=await faces(),per=await person(),was=D.act;say('');if(!init||init.slim==null)D.act=D.layers[underLive()-1].id;const at=idx()+1,S=pixels(below()),k=Math.min(1,900/Math.max(D.W,D.H)),s=pixels(below(0,0,D.W,D.H,k)),B=oldField?{w:oldField.w,h:oldField.h,a:oldField.a.slice()}:field(),lock=per?lockMap(per,B):null,hist=[],l=addLayer(mkLayer('ปรับรูปทรง',mk(1,1)),at),v={...SHP0,...(init?.slim!=null?init:{})};v.size=v.size||Math.round(Math.max(D.W,D.H)/7);if(!per)v.lock=false;let mode='push',ff=faceField(F,v),on=false,drawn=0,last;

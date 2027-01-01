@@ -70,7 +70,7 @@ h2{font-size:15px;margin:0 0 6px;font-weight:600}.acts{display:flex;gap:6px;flex
 @media(min-width:800px) and (min-height:561px){body{grid-template:44px 46px minmax(0,1fr) 34px/48px minmax(0,1fr) 310px}#dock{grid-column:3;grid-row:3;height:auto!important;border:0;border-left:1px solid var(--line)}#tabs [data-p=layers]{display:none}#p-layers{display:flex!important;flex-direction:column;gap:6px;overflow:hidden;border-top:3px solid var(--line)}.pn{flex:1 1 50%}#opt input[type=range]{width:120px}}
 @media(min-width:600px) and (max-height:560px){body{grid-template:42px 44px minmax(0,1fr)/48px minmax(0,1fr) 290px}#stat{display:none}#dock{grid-column:3;grid-row:3;height:auto;border:0;border-left:1px solid var(--line)}}
 </style>
-<aside id="dock"><div id="tabs"></div><div class="pn" id="p-tune"></div><div class="pn" id="p-tone"></div><div class="pn" id="p-prop"></div><div class="pn" id="p-hist"></div><div class="pn" id="p-info"></div>
+<aside id="dock"><div id="tabs"></div><div class="pn" id="p-tune"></div><div class="pn" id="p-tone"></div><div class="pn" id="p-local"></div><div class="pn" id="p-prop"></div><div class="pn" id="p-hist"></div><div class="pn" id="p-info"></div>
 <div class="pn" id="p-layers"><div class="lh"><select id="blend" aria-label="Blend mode"></select><span>ความทึบ</span><input type="range" id="lop" min="0" max="100" aria-label="ความทึบของเลเยอร์"><output id="lopo"></output></div><div id="ll"></div><div class="lb" id="lb"></div></div></aside>
 <style>
 #lib{position:fixed;inset:0;z-index:12;background:var(--bg);display:flex;flex-direction:column}.lt{display:flex;gap:6px;align-items:center;padding:8px 10px;flex-wrap:wrap}.lt h2{margin:0 auto 0 2px;font-size:19px}#lmsg{padding:0 12px;color:var(--ink);flex:1}.lm{display:flex;align-items:center;min-height:26px}
@@ -113,10 +113,11 @@ input[type=range]{height:26px}.f{min-height:27px;grid-template-columns:80px minm
 .tones{gap:5px}.tones button{width:56px;font-size:12px}.tones canvas{width:56px;height:56px;border-width:2px;border-radius:6px}
 .hs button{height:28px}#credit{font-size:10px;line-height:12px}#dock,#lib{padding-bottom:13px}}
 @media(max-width:599px){.chips{grid-template-rows:41px;grid-auto-columns:64px;gap:4px}.chips button{width:64px;height:41px;min-height:41px;font-size:12px;border-width:1.5px}.chips svg{width:17px;height:17px}.chips i{font-size:11px;top:0;right:3px}}
+#p-local.on{display:flex;flex-direction:column;gap:5px}.sp{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;flex:none}.sp button{flex:none;display:flex;align-items:center;gap:5px}.sp .go{background:#3a2a31;color:#ffb3c4}.sp svg{width:16px;height:16px}#tabs{overflow-x:auto;scrollbar-width:none}#tabs button{flex:1 1 auto}@media(min-width:600px) and (max-height:560px){#tabs button{padding:0 3px;font-size:12.5px;min-height:30px}}@media(max-width:799px){#p-local.on{gap:3px}#tabs{overflow-x:auto;scrollbar-width:none}#tabs button{padding:0 3px}}@media(min-width:600px){.sp{flex-wrap:wrap}}
 </style>
 <div id="credit">Deployment by Witsanukorn Oya</div>
 <dialog id="ask"></dialog><input type="file" id="many" accept="image/*" multiple>
 <input type="file" id="file" accept="image/*,.json"><input type="file" id="place" accept="image/*">
-<script src="core.js"></script><script src="ai.js"></script><script src="tune.js"></script><script src="tone.js"></script><script src="ui.js"></script><script src="lib.js"></script><script src="shape.js"></script>
+<script src="core.js"></script><script src="ai.js"></script><script src="tune.js"></script><script src="tone.js"></script><script src="ui.js"></script><script src="lib.js"></script><script src="shape.js"></script><script src="local.js"></script>
 <script>if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js")</script>
 </body></html>
