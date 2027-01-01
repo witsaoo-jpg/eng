@@ -40,7 +40,7 @@ h1,h2{font-family:Kanit,sans-serif;font-weight:800;line-height:1.1;margin:0}
 </style>
 <section id="menu" hidden><header><a class="bk" href="index.html">‹ กลับกรุงเก่า</a><h1>ขับรถชลบุรี</h1><p>รับคนจากบางแสน ผ่านเขาสามมุขกับอ่างศิลา เข้าเมืองไปส่งถึง รพ.ชลบุรี</p></header>
 <div class="sheet"><h2>เลือกรถ</h2><div id="cars" class="ch"></div><p id="cn"></p><h2>เริ่มที่</h2><div id="plc" class="ch"></div><h2>บรรยากาศ</h2><div id="tim" class="ch"></div>
-<button id="go" class="cta">ออกรถ</button>
+<div class="two go2"><button id="go" class="cta">ออกรถ</button><button id="gosk" class="cta wat">วันไหล<br><small>สาดน้ำบางแสน</small></button></div>
 <p class="cr">ผังถนนลอกแนวจาก <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a> ย่อระยะลงครึ่งหนึ่ง ผัง รพ.ชลบุรี ลอกจากแผนที่ Papai หน้าตาอาคารเป็นแบบสมมติ</p></div></section>
 <style>
 #hud{position:fixed;inset:0;pointer-events:none;color:#fff;font-weight:500}#hud button{pointer-events:auto;touch-action:none}
@@ -60,13 +60,21 @@ h1,h2{font-family:Kanit,sans-serif;font-weight:800;line-height:1.1;margin:0}
 #bnew{position:absolute;left:calc(12px + var(--sl));bottom:calc(144px + var(--sb));min-height:44px;padding:6px 14px;border-radius:10px;background:rgba(11,32,58,.62);color:#fff}
 @media(min-aspect-ratio:1/1){#nav{left:45%;max-width:270px;top:calc(10px + var(--st));transform:translateX(-50%)}#sg{top:calc(78px + var(--st))}#toast{top:calc(138px + var(--st))}.sp{bottom:calc(12px + var(--sb))}#bnew{bottom:calc(140px + var(--sb))}.tr{flex-direction:row}}
 @media(min-aspect-ratio:1/1) and (max-height:480px){.sp{left:auto;right:calc(226px + var(--sr));bottom:calc(8px + var(--sb));transform:scale(.82);transform-origin:bottom right}#menu .cta{position:sticky;bottom:0;min-height:50px}#nav{padding:4px 10px 4px 6px}#maph{width:92px;height:92px}.pad button{height:84px}#toast{top:72px}#bnew{bottom:118px}}
+.go2 .cta{flex:1;line-height:1.15}.wat{background:#0b7fc0!important}.wat:active{background:#086299!important}.wat small{font:500 14px Anuphan,sans-serif}
+#skst{font:700 44px/1.2 Kanit,sans-serif;color:#f0a800;margin:6px 0 0;text-align:center;letter-spacing:6px}#sks{font-size:18px;text-align:center;margin:4px 0 0}
+#hud #bw{position:absolute;left:50%;bottom:calc(134px + var(--sb));transform:translateX(-50%);width:128px;height:128px;border-radius:50%;background:#0b7fc0;color:#fff;font:700 23px Kanit,sans-serif}#bw svg{position:absolute;inset:3px;transform:rotate(-90deg)}#bw circle{fill:none;stroke-width:9}#bw:active{background:#086299}
+#hud.skm .sp,#hud.skm #nav,#hud.skm #sg,#hud.skm #lic,#hud.skm #bx,#hud.skm #bs{display:none}
+#pops b{position:absolute;transform:translate(-50%,-50%);font:700 22px Kanit,sans-serif;color:#fff;-webkit-text-stroke:4px #0b5f94;paint-order:stroke fill;white-space:nowrap;animation:up .9s ease-out forwards}#pops .gold{color:#ffe45c;font-size:26px}#pops .blue{color:#c9f0ff}@keyframes up{to{transform:translate(-50%,-130%);opacity:0}}
+#lens,#pops{position:absolute;inset:0;overflow:hidden}#lens i{position:absolute;border-radius:50% 50% 52% 52%;background:radial-gradient(circle at 34% 28%,rgba(255,255,255,.85),rgba(200,235,255,.28) 38%,rgba(90,170,220,.34) 78%,rgba(255,255,255,.5));animation:slip 1.6s ease-in forwards}@keyframes slip{30%{transform:none;opacity:.95}to{transform:translateY(130px) scaleY(1.5);opacity:0}}
+@media(min-aspect-ratio:1/1){#hud #bw{bottom:calc(16px + var(--sb));width:112px;height:112px}}
 @media(hover:hover) and (pointer:fine){.pad{opacity:.75}}
 </style>
 <section id="hud" hidden>
-<div class="tl"><div id="maph"><canvas id="map" width="224" height="224" aria-label="แผนที่ย่อ"></canvas></div><div class="st"><div id="mny">฿0</div><p>แต้มใบขับขี่ <b id="pts">12</b></p><p id="road"></p><p id="pax" hidden></p></div></div>
+<div class="tl"><div id="maph"><canvas id="map" width="224" height="224" aria-label="แผนที่ย่อ"></canvas></div><div class="st"><div id="mny">฿0</div><p id="lic">แต้มใบขับขี่ <b id="pts">12</b></p><p id="road"></p><p id="pax" hidden></p></div></div>
 <div class="tr"><button class="ib" id="bp" aria-label="หยุดและดูแผนที่"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button><button class="ib" id="ba" aria-label="ขับอัตโนมัติ" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.4"/><path d="M3.5 10.5 9.7 11.5M20.500 10.500 14.300 11.500M12 14.400V21"/></svg></button><button class="ib" id="bc" aria-label="เปลี่ยนมุมกล้อง"><svg viewBox="0 0 24 24"><path d="M3 8h11v9H3zM14 11l6-3v9l-6-3"/></svg></button><button class="ib" id="bh" aria-label="แตร"><svg viewBox="0 0 24 24"><path d="M4 10v4h4l6 4V6l-6 4zM17.500 9a4 4 0 0 1 0 6"/></svg></button><button class="ib" id="bx" aria-label="กลับขึ้นถนน"><svg viewBox="0 0 24 24"><path d="M4 5v5h5M4.500 10a8 8 0 1 1-.3 5"/></svg></button><button class="ib" id="bs" aria-label="ไซเรน" hidden><svg viewBox="0 0 24 24"><path d="M6 18v-5a6 6 0 0 1 12 0v5M4 20h16M12 2v2M3.500 5.500 5 7M20.500 5.500 19 7"/></svg></button></div>
 <div id="nav" hidden><svg id="nar" viewBox="0 0 24 24" fill="#fff"><path d="M12 2 20 11h-5v11H9V11H4z"/></svg><span><b id="nt"></b><span id="ns"></span></span><span id="tm" hidden></span></div>
-<div id="sg"></div><div id="toast" role="status"></div><button id="bnew" hidden>เปลี่ยนงาน</button>
+<div id="sg"></div><div id="toast" role="status"></div><button id="bnew" hidden>เปลี่ยนงาน</button><div id="lens" aria-hidden="true"></div><div id="pops" aria-hidden="true"></div>
+<button id="bw" hidden aria-label="สาดน้ำ"><svg viewBox="0 0 122 122"><circle cx="61" cy="61" r="52" stroke="rgba(255,255,255,.35)"/><circle id="warc" cx="61" cy="61" r="52" stroke="#9fe4ff" stroke-dasharray="327 999"/></svg><span>สาดน้ำ</span></button>
 <div class="sp"><svg viewBox="0 0 122 122"><circle cx="61" cy="61" r="52" stroke="rgba(11,32,58,.55)" stroke-dasharray="245 999"/><circle id="arc" cx="61" cy="61" r="52" stroke="#ffd23c" stroke-dasharray="0 999"/></svg><span id="spd">0</span><small>กม./ชม.</small><div id="gear">N</div><span id="lim">60</span></div>
 <div class="pad l"><button id="bl" aria-label="เลี้ยวซ้าย"><svg viewBox="0 0 24 24"><path d="M15 4v16L5 12z"/></svg></button><button id="br" aria-label="เลี้ยวขวา"><svg viewBox="0 0 24 24"><path d="M9 4v16l10-8z"/></svg></button></div>
 <div class="pad r"><button id="bb">เบรก<small>ถอย</small></button><button id="bg">คันเร่ง</button></div></section>
@@ -78,6 +86,7 @@ h1,h2{font-family:Kanit,sans-serif;font-weight:800;line-height:1.1;margin:0}
 <section id="paus" class="ov" hidden><div class="sheet"><h1>พักรถ</h1><p id="ps"></p><div id="mapb"></div><div id="tim2" class="ch"></div><div style="height:10px"></div>
 <label class="op" for="o1">ช่วยประคองเลน<input type="checkbox" id="o1"></label><label class="op" for="o2">เสียง<input type="checkbox" id="o2"></label><label class="op" for="o3">กราฟิกประหยัด<input type="checkbox" id="o3"></label><p id="lown" class="cr" hidden>มีผลเมื่อเปิดเกมใหม่</p>
 <div class="two"><a class="sec" href="index.html">กลับกรุงเก่า</a><button id="hom" class="sec">เปลี่ยนรถ</button><button id="res" class="cta">ขับต่อ</button></div></div></section>
+<section id="skend" class="ov" hidden><div class="sheet"><h1 id="skh">วันไหลสนุกมาก!</h1><p id="skst"></p><p id="sks"></p><p id="skt" class="cr"></p><div class="two"><button id="skm" class="sec">กลับหน้าแรก</button><button id="ska" class="cta wat">เล่นอีกรอบ</button></div></div></section>
 <section id="over" class="ov" hidden><div class="sheet"><h1>แต้มใบขับขี่หมด</h1><p>ใบขับขี่ถูกพักแล้ว รอบหน้าดูไฟแดง ป้ายความเร็ว และเว้นระยะคันหน้าให้มากขึ้น</p><button id="again" class="cta">เริ่มใหม่ 12 แต้ม</button></div></section>
 <script type="module" src="khapchon.js"></script>
 </body></html>
