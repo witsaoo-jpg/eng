@@ -21,6 +21,7 @@ function edges(){ants=null;if(!D.sel)return;const w=ov.width,h=ov.height,a=D.sel
 function over(t=performance.now()){const w=ov.width,h=ov.height;ox.clearRect(0,0,w,h);if(ants?.length){const z=Math.floor(t/90)%8,im=ox.createImageData(w,h),d=im.data;for(let i=0;i<ants.length;i+=2){const x=ants[i],y=ants[i+1];if(x>=w||y>=h)continue;const j=(y*w+x)*4,c=((x+y+z)%8)<4?255:0;d[j]=d[j+1]=d[j+2]=c;d[j+3]=255}ox.putImageData(im,0,0)}
  const S=(x,y)=>[x*V.s+V.x,y*V.s+V.y];
  if(crop){const[a,b]=S(crop.x,crop.y),cw=crop.w*V.s,ch=crop.h*V.s;ox.fillStyle='#000a';ox.beginPath();ox.rect(0,0,w,h);ox.rect(a,b,cw,ch);ox.fill('evenodd');ox.strokeStyle='#fff8';ox.lineWidth=1;ox.beginPath();for(const k of[1/3,2/3]){ox.moveTo(a+cw*k,b);ox.lineTo(a+cw*k,b+ch);ox.moveTo(a,b+ch*k);ox.lineTo(a+cw,b+ch*k)}ox.stroke();ox.strokeStyle='#fff';ox.strokeRect(a,b,cw,ch);ox.fillStyle='#fff';for(const x of[a,a+cw])for(const y of[b,b+ch])ox.fillRect(x-6,y-6,12,12)}
+ if(op?.lines){ox.setLineDash([9,6]);for(const y of op.lines()){const q=S(0,y)[1];for(const[c,lw]of[['#000',4],['#fff',2]]){ox.strokeStyle=c;ox.lineWidth=lw;ox.beginPath();ox.moveTo(0,q);ox.lineTo(w,q);ox.stroke()}ox.fillStyle='#f0607f';ox.beginPath();ox.arc(w-26,q,13,0,7);ox.fill()}ox.setLineDash([])}
  if(guide){ox.beginPath();guide.pts.forEach((p,i)=>{const q=S(...p);i?ox.lineTo(...q):ox.moveTo(...q)});if(guide.kind==='ellipse'||guide.kind==='rect'){const[a,b]=S(...guide.pts[0]),[c,d]=S(...guide.pts[1]);ox.beginPath();guide.kind==='rect'?ox.rect(a,b,c-a,d-b):ox.ellipse((a+c)/2,(b+d)/2,Math.abs(c-a)/2,Math.abs(d-b)/2,0,0,7)}ox.setLineDash([]);ox.strokeStyle='#000';ox.lineWidth=3;ox.stroke();ox.strokeStyle='#fff';ox.lineWidth=1.2;ox.stroke()}
  if(tool==='clone'&&src){const[a,b]=S(src.x,src.y);ox.strokeStyle='#000';ox.lineWidth=3;for(let i=0;i<2;i++){ox.beginPath();ox.moveTo(a-8,b);ox.lineTo(a+8,b);ox.moveTo(a,b-8);ox.lineTo(a,b+8);ox.stroke();ox.strokeStyle='#fff';ox.lineWidth=1.2}}}
 if(!matchMedia('(prefers-reduced-motion:reduce)').matches)setInterval(()=>{if(ants?.length&&!document.hidden)over()},120);
@@ -79,7 +80,7 @@ function propUI(){const h=$('p-prop');h.replaceChildren();if(op){h.append(el('h2
  else if(l.type==='text'){form(h,TEXT(),l.p,(k,v)=>{l.p={...l.p,[k]:v};clearTimeout(propUI.t);propUI.t=setTimeout(async()=>{await font(l.p);drawText(l);quick();push('แก้ตัวอักษร','p'+l.id);layersUI()},120)})}
  else h.append(el('p',{textContent:`ภาพ ${l.c.width} × ${l.c.height} px ตำแหน่ง ${l.x}, ${l.y}`}));
  if(l.m)h.append(el('p',{textContent:D.tgt==='m'?'กำลังแก้มาสก์: แปรงสีสว่างเพื่อแสดง สีมืดเพื่อซ่อน':'มีมาสก์ แตะรูปมาสก์ในเลเยอร์เพื่อแก้'}));
- if(l.r&&['skin','make','bg'].includes(l.r.k))h.append(el('div',{className:'acts'},btn('ปรับค่าต่อ',()=>reEdit(l),'main')));
+ if(l.r&&['skin','make','bg','shape','hair'].includes(l.r.k))h.append(el('div',{className:'acts'},btn('ปรับค่าต่อ',()=>reEdit(l),'main')));
  if(l.type==='px')h.append(el('div',{className:'acts'},...['ผิวเนียน','ลบสิวอัตโนมัติ','แปลงรูป'].map(n=>btn(n,()=>CMD[n]()))))}
 const TEXT=()=>[['t','ข้อความ','text'],['font','ฟอนต์','select',FONTS.map(f=>[f,f])],['size','ขนาด',8,Math.max(200,Math.round(D.W/3))],['b','ตัวหนา','check'],['color','สี','color']];
 const font=async p=>{try{await Promise.race([document.fonts.load(`${p.b?700:400} 40px "${p.font}"`,p.t||'ก'),new Promise(r=>setTimeout(r,2500))])}catch{}};
@@ -91,7 +92,7 @@ $('lb').append(...[['เลเยอร์ใหม่','M5 4h14v16H5zM12 8v8M8 
 function options(){const h=$('opt'),R=(k,n,a,b)=>{const o=el('output',{textContent:P[k]}),i=el('input',{type:'range',id:'o-'+k});i.min=a;i.max=b;i.value=P[k];i.oninput=()=>{P[k]=+i.value;o.textContent=i.value;ring([stage.clientWidth/2,stage.clientHeight/2])};i.onchange=()=>ring();return el('label',{},n,i,o)},S=(k,l)=>seg(l,P[k],v=>{P[k]=v;options()}),C=(k,n)=>{const i=el('input',{type:'checkbox',id:'o-'+k});i.checked=P[k];i.onchange=()=>{P[k]=i.checked};return el('label',{},i,n)},mx=Math.max(100,Math.round(Math.max(D.W,D.H)/4)),x=h.scrollLeft;
  const M=()=>S('mode',[['new','ใหม่'],['add','เพิ่ม'],['sub','ลบ']]),B=()=>[R('size','ขนาด',1,mx),R('hard','ความคม',0,100),R('op','ความทึบ',1,100)];
  const O={move:()=>['ลากเพื่อย้ายเลเยอร์ที่เลือก',btn('แปลงรูป',CMD['แปลงรูป'])],marq:()=>[S('marq',[['rect','สี่เหลี่ยม'],['ellipse','วงรี'],['lasso','วาดเอง']]),btn('ลบวัตถุ',()=>CMD['ลบวัตถุ'](),'main'),M(),btn('ยกเลิกการเลือก',CMD['ยกเลิกการเลือก'])],wand:()=>[R('tol','ความคลาดสี',0,120),C('contig','เฉพาะที่ติดกัน'),M(),btn('เลือกผิว',CMD['เลือกผิว'])],
-  crop:()=>[seg([['free','อิสระ'],['1','1:1'],['0.8','4:5'],['0.75','3:4'],['1.7778','16:9']],P.ratio,v=>{P.ratio=v;startCrop();options()}),btn('ยกเลิก',()=>{crop=null;over();options()}),btn('ใช้ครอป',applyCrop,'main')],pick:()=>['แตะภาพเพื่อดูดสี'],heal:()=>[btn('ลบสิวอัตโนมัติ',CMD['ลบสิวอัตโนมัติ'],'main'),R('heal','ขนาด',4,mx),btn('ผิวเนียน',CMD['ผิวเนียน']),btn('แต่งหน้า',()=>CMD['แต่งหน้า…']())],
+  crop:()=>[seg([['free','อิสระ'],['1','1:1'],['0.8','4:5'],['0.75','3:4'],['1.7778','16:9']],P.ratio,v=>{P.ratio=v;startCrop();options()}),btn('ยกเลิก',()=>{crop=null;over();options()}),btn('ใช้ครอป',applyCrop,'main')],pick:()=>['แตะภาพเพื่อดูดสี'],heal:()=>[btn('ลบสิวอัตโนมัติ',CMD['ลบสิวอัตโนมัติ'],'main'),R('heal','ขนาด',4,mx),btn('ผิวเนียน',CMD['ผิวเนียน']),btn('แต่งหน้า',()=>CMD['แต่งหน้า…']()),btn('รูปร่าง',()=>CMD['ปรับหน้าและตัว…']()),btn('ยืดขา',()=>CMD['ยืดขา…']()),btn('ผม',()=>CMD['ผม…']())],
   clone:()=>[btn(src?'ตั้งต้นทางใหม่':'แตะเพื่อตั้งต้นทาง',()=>{src=null;over();say('แตะจุดที่จะคัดลอก')}),...B()],brush:B,erase:B,fill:()=>[S('grad',[['bg','ไล่สองสี'],['clear','ไล่เป็นใส'],['bucket','เทสี']]),R('tol','ความคลาดสี',0,120)],tone:()=>[S('tone',[['dodge','สว่างขึ้น'],['burn','มืดลง'],['blur','เบลอ']]),R('size','ขนาด',1,mx),R('str','แรง',1,100)],text:()=>['แตะภาพเพื่อวางตัวอักษร'],shape:()=>[S('shape',[['rect','สี่เหลี่ยม'],['ellipse','วงรี'],['line','เส้น']]),R('lw','ความหนาเส้น',1,80)],hand:()=>[btn('พอดีจอ',fit),btn('100%',()=>mid(1/V.s))],zoom:()=>[btn('ขยาย',()=>mid(1.4)),btn('ย่อ',()=>mid(1/1.4)),btn('พอดีจอ',fit),btn('100%',()=>mid(1/V.s))]};
  h.replaceChildren(el('b',{textContent:TOOLS.find(t=>t[0]===tool)[1]}),...O[tool]());h.scrollLeft=x}
 $('tl').append(...TOOLS.map(([k,n,s,p])=>{const b=el('button',{innerHTML:ic(p),title:`${n} (${s.toUpperCase()})`});b.dataset.t=k;b.setAttribute('aria-label',n);b.onclick=()=>pickTool(k);return b}));
@@ -114,7 +115,7 @@ const TN=k=>TOOLS.find(t=>t[0]===k)[1];
 
 // ---- pointer input
 const PT=new Map;let g=null;const pos=e=>{const r=stage.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]},doc=p=>[(p[0]-V.x)/V.s,(p[1]-V.y)/V.s];
-function ring(p){const r=tool==='heal'?P.heal/2*V.s:['brush','erase','clone','tone'].includes(tool)?P.size/2*V.s:0;$('ring').hidden=!p||!r;if(p&&r)$('ring').style.cssText=`left:${p[0]-r}px;top:${p[1]-r}px;width:${2*r}px;height:${2*r}px`}
+function ring(p){const r=op?.size?op.size()/2*V.s:op?0:tool==='heal'?P.heal/2*V.s:['brush','erase','clone','tone'].includes(tool)?P.size/2*V.s:0;$('ring').hidden=!p||!r;if(p&&r)$('ring').style.cssText=`left:${p[0]-r}px;top:${p[1]-r}px;width:${2*r}px;height:${2*r}px`}
 function shapePath(x,k,a,b){x.beginPath();if(k==='rect')x.rect(Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.abs(b[0]-a[0]),Math.abs(b[1]-a[1]));else x.ellipse((a[0]+b[0])/2,(a[1]+b[1])/2,Math.abs(b[0]-a[0])/2,Math.abs(b[1]-a[1])/2,0,0,7)}
 const H={
  move:{down(p){const l=cur();if(!l?.c)return say('เลเยอร์ปรับสีย้ายไม่ได้ เลือกเลเยอร์ภาพก่อน'),0;g.o=[l.x,l.y]},move(p){const l=cur();l.x=Math.round(g.o[0]+p[0]-g.a[0]);l.y=Math.round(g.o[1]+p[1]-g.a[1]);quick()},up(){const l=cur();if(l.x!==g.o[0]||l.y!==g.o[1])done('ย้าย')},cancel(){[cur().x,cur().y]=g.o;full()}},
@@ -136,8 +137,8 @@ function paste(c,clear){const m=onMask();if(m){const l=cur(),n=dup(l.m);if(clear
 function abort(){if(!g)return;strokeCancel();H[g.t]?.cancel?.();guide=null;g=null;over()}
 stage.addEventListener('pointerdown',e=>{if(busy||!D.W)return;e.preventDefault();document.activeElement?.blur?.();closeMenu();stage.setPointerCapture(e.pointerId);const p=pos(e);PT.set(e.pointerId,p);
  if(PT.size===2){if(g&&!g.pan)abort();const[a,b]=[...PT.values()];g={pinch:1,d:Math.hypot(a[0]-b[0],a[1]-b[1]),c:[(a[0]+b[0])/2,(a[1]+b[1])/2]};ring();return}if(PT.size>2)return;
- if(tool==='hand'||spaceKey||e.button===1){g={pan:1,l:p};return}if(op&&tool!=='zoom'){g={pan:1,l:p};return}
- const q=doc(p);g={t:tool,a:q,l:q};ring(p);if(pv.hidden===false)full();if(H[tool].down?.(q,e)===0)g=null});
+ if(tool==='hand'||spaceKey||e.button===1){g={pan:1,l:p};return}if(op&&!op.down&&tool!=='zoom'){g={pan:1,l:p};return}
+ const q=doc(p);g={t:op?.down?'op':tool,a:q,l:q};ring(p);if(!op&&pv.hidden===false)full();if(H[g.t].down?.(q,e)===0)g=null});
 stage.addEventListener('pointermove',e=>{const p=pos(e);if(!PT.has(e.pointerId)){if(e.pointerType==='mouse'){ring(p);const c=D.W&&!busy&&rgbAt(doc(p));$('rgb').textContent=c?`R ${c[0]}  G ${c[1]}  B ${c[2]}`:''}return}PT.set(e.pointerId,p);if(!g)return;
  if(g.pinch){if(PT.size<2)return;const[a,b]=[...PT.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),c=[(a[0]+b[0])/2,(a[1]+b[1])/2];V.x+=c[0]-g.c[0];V.y+=c[1]-g.c[1];zoomAt(...c,d/Math.max(1,g.d));g.d=d;g.c=c;return}
  if(g.pan){V.x+=p[0]-g.l[0];V.y+=p[1]-g.l[1];V.fit=0;g.l=p;place();return}ring(p);const q=doc(p);if(st)strokeTo(g.l,q);else H[g.t].move?.(q,e);g.l=q});
@@ -206,7 +207,7 @@ const newDoc=()=>task('ไฟล์ใหม่',[['z','ขนาด','select',[
 const resizer=()=>{const m=Math.max(D.W,LIMIT<5e8?2400:4000);task('ขนาดภาพ',[['w','กว้าง px',16,m]],{w:D.W},{ok:v=>work('กำลังย่อขยาย',()=>{resizeTo(v.w);done('ขนาดภาพ');fit();say('')})})};
 const tester=async()=>{stopOp();let r;await work('กำลังตรวจระบบ',async()=>{r=await selfTest();say('')});refresh();if(!r)return;window.testResult=r;const bad=r.filter(x=>!x[1]).length;show('prop');$('p-prop').replaceChildren(el('h2',{textContent:bad?`ไม่ผ่าน ${bad} จาก ${r.length} รายการ`:`ผ่านทั้ง ${r.length} รายการ`}),...r.map(([n,k])=>el('div',{className:'tr'+(k?'':' bad')},el('b',{textContent:k?'✓':'✕'}),n)))};
 const ADJM=()=>Object.keys(ADJ).filter(k=>k!=='tune'&&k!=='tone').map(k=>[ADJ[k].n,{levels:'Ctrl L',curves:'Ctrl M',hue:'Ctrl U'}[k]||'',()=>addAdj(k)]),C=(n,k='')=>[n,k,CMD[n]];
-const VER='8';
+const VER='9';
 const MENUS={'คลัง':()=>[['เปิดคลังรูป','',showLib],['เพิ่มหลายรูป…','',()=>$('many').click()],0,['คัดลอกค่าแต่ง','',copyEdits],['วางค่าแต่ง','',()=>pasteHere(clip)],['บันทึกเป็นพรีเซ็ต…','',presetSave],['ใช้พรีเซ็ต…','',()=>presetPick('ใช้พรีเซ็ต',p=>pasteHere(p.R,p.n))]],
  'ไฟล์':()=>[['ใหม่…','',newDoc],['เปิดรูปหรือโปรเจกต์…','Ctrl O',()=>$('file').click()],['วางรูปเป็นเลเยอร์…','',()=>{pickFor=null;$('place').click()}],0,['ส่งออก JPG / PNG…','Ctrl S',exporter],['บันทึกโปรเจกต์','',()=>work('กำลังเตรียมโปรเจกต์',()=>saveFile(safe()+'.niab.json',new Blob([packed()],{type:'application/json'})))]],
  'แก้ไข':()=>[['ย้อน','Ctrl Z',()=>go(hi-1)],['ทำซ้ำ','Ctrl Shift Z',()=>go(hi+1)],0,C('แปลงรูป','Ctrl T'),['เติมสีหน้า','Alt Del',()=>fillSel($('fg').value)],['เติมสีหลัง','Ctrl Del',()=>fillSel($('bgc').value)],['ลบส่วนที่เลือก','Del',delSel]],
@@ -215,6 +216,7 @@ const MENUS={'คลัง':()=>[['เปิดคลังรูป','',showLib
  'เลือก':()=>[C('เลือกทั้งหมด','Ctrl A'),C('ยกเลิกการเลือก','Ctrl D'),C('กลับการเลือก','Ctrl Shift I'),0,C('เลือกผิว'),['ทำขอบนุ่ม','',()=>modSel('ทำขอบนุ่ม',v=>v)],['ขยายขอบ','',()=>modSel('ขยายขอบ',v=>v>8?255:0)],['หดขอบ','',()=>modSel('หดขอบ',v=>v>247?255:0)]],
  'ฟิลเตอร์':()=>Object.keys(FIL).map(k=>[FIL[k].n+'…','',()=>filter(k)]),
  'รีทัช':()=>[C('ลบสิวอัตโนมัติ'),['ผิวเนียน…','',skin],C('แต่งหน้า…'),C('ลบวัตถุ'),['ลบทีละจุด','J',()=>pickTool('heal')],['สว่าง มืด เบลอ','O',()=>pickTool('tone')],C('เลือกผิว')],
+ 'รูปร่าง':()=>[['ปรับหน้าและตัว…','',()=>CMD['ปรับหน้าและตัว…']()],['ยืดขา…','',()=>CMD['ยืดขา…']()],['ผม…','',()=>CMD['ผม…']()]],
  'AI':()=>[C('ลบพื้นหลัง'),C('เบลอพื้นหลัง…'),C('เปลี่ยนพื้นหลัง…'),0,C('แต่งหน้า…'),['ผิวเนียน…','',skin],C('ลบสิวอัตโนมัติ'),0,C('ลบวัตถุ'),C('เลือกคน'),C('เลือกพื้นหลัง'),C('เลือกท้องฟ้า')],
  'วิว':()=>[C('ปรับอัตโนมัติ'),...Object.keys(LOOK).map(n=>[n,'',()=>look(n)]),0,C('เลือกท้องฟ้า'),C('เปลี่ยนท้องฟ้า…'),C('ปรับภาพเอียง…'),['Dehaze…','',()=>filter('haze')],['Shadows/Highlights…','',()=>filter('shad')],['Color Mixer','',()=>addAdj('mix')]],
  'มุมมอง':()=>[['พอดีจอ','Ctrl 0',fit],['ขนาดจริง 100%','Ctrl 1',()=>mid(1/V.s)],['ขยาย','Ctrl +',()=>mid(1.4)],['ย่อ','Ctrl -',()=>mid(1/1.4)],C('ก่อนแต่ง'),0,['ตรวจระบบ','',tester],['เวอร์ชัน '+VER,'',()=>say('หน้าเนียบ เวอร์ชัน '+VER)]]};
