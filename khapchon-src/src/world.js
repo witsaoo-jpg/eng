@@ -3,6 +3,7 @@ import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {MAP} from './mapdata.js';
 import * as X from './tex.js';
+import {buildHospital,RECT,GATE} from './hospital.js';
 import {box,cyl,ball,paintGeo,KIND,npcRest,restMat,lampMat} from './vehicles.js';
 const SW=3.4; // ทางเท้า
 export const CLS={trunk:{hw:11,lanes:[3.3,6.5,9.6],med:1.3,lim:80},pri:{hw:7.6,lanes:[2,5.5],lim:60},sec:{hw:6.2,lanes:[2.9],lim:60},beach:{hw:6.2,lanes:[2.9],lim:40},loc:{hw:5,lanes:[2.4],lim:40},bridge:{hw:7.4,lanes:[2,5.4],lim:80}};
@@ -116,21 +117,23 @@ export function buildWorld(scene,Q){
  {const um=[],c=new T.ConeGeometry(1.7,.62,10,1,true);um.push(paintGeo(c.translate(0,2.35,0),'#fff'));const fr=[cyl(.03,.03,2.5,0,1.15,0,'#d9d9d5',0,0,6),cyl(.34,.34,.04,0,.55,0,'#eee8da',0,0,10)];for(const s of[-1,1])fr.push(box(.55,.04,.62,s*.95,.36,.25,'#3e7cab',-.18),box(.55,.04,.75,s*.95,.68,-.3,'#3e7cab',1.0),box(.04,.34,.9,s*.95+.27,.2,0,'#b99463',0),box(.04,.34,.9,s*.95-.27,.2,0,'#b99463',0));const v2=std({vertexColors:true,side:2,roughness:.8});type('umb',[[mergeGeometries(um),v2],[mergeGeometries(fr),vc]],380,{R:200})}
  type('stall',[[mergeGeometries([box(3,.08,2.6,0,2.5,0,'#fff',.1),box(3,.4,.04,0,2.28,1.3,'#fff')]),vc],[mergeGeometries([...[-1,1].flatMap(s=>[-1,1].map(t=>cyl(.03,.03,2.4,s*1.4,1.2,t*1.15,'#ccc',0,0,6))),box(2.7,.8,1.1,0,.5,.4,'#9a7b52'),...Array.from({length:14},(_,i)=>cyl(.05,.05,.55,-1.15+i*.177,1.2,.6,i%3?'#8a7a45':'#a58e57',.5,0,6)),...[0,1,2,3].map(i=>box(.5,.16,.4,-.95+i*.63,.98,.15,['#e9dcb9','#7b4a78','#dfe3c8','#c94b32'][i]))]),vc]],80,{R:200});
  {const c='#8b7355',f='#d3a58d';type('monkey',[[mergeGeometries([ball(.17,0,.24,0,c,1,1.3,.95),ball(.125,0,.55,.05,c),ball(.085,0,.53,.14,f,1,.9,.7),ball(.045,.12,.58,.04,f),ball(.045,-.12,.58,.04,f),ball(.07,.13,.1,.14,c,.8,.7,1.9),ball(.07,-.13,.1,.14,c,.8,.7,1.9),cyl(.03,.035,.34,.15,.3,.14,c,.6,0,6),cyl(.03,.035,.34,-.15,.3,.14,c,.6,0,6),cyl(.018,.025,.5,0,.14,-.34,c,1.2,0,6)]),vc]],70,{R:160})}
- const kinds=['sedan','pickup','songthaew','moto','bus','sport','ambulance'];for(const k of kinds){const g=KIND[k];type('pk_'+k,[[g.paint,new T.MeshStandardMaterial({vertexColors:true,roughness:.35,metalness:.25})],[npcRest(g),restMat]],k=='moto'?60:40,{R:220})}
+ const kinds=['sedan','pickup','songthaew','moto','bus','sport','ambulance'];for(const k of kinds){const g=KIND[k];type('pk_'+k,[[g.paint,new T.MeshStandardMaterial({vertexColors:true,roughness:.35,metalness:.25})],[npcRest(g),restMat]],k=='moto'?60:40,{R:140})}
 
  // ---------- วางตึก ----------
  const rnd=X.rng(2569),PO=MAP.poi,pick=a=>a[rnd()*a.length|0];
  const keep=[];W.keep=keep;const D=(x,z,p)=>Math.hypot(x-p[0],z-p[1]);
  const side=(poi,dist,flt)=>{const n=nearest(poi[0],poi[1],4,flt);at(n.e,n.s,q);let lx=q.tz,lz=-q.tx;const s=Math.sign((poi[0]-q.x)*lx+(poi[1]-q.z)*lz)||1;lx*=s;lz*=s;const o=n.e.k.hw+SW+dist;return{x:q.x+lx*o,z:q.z+lz*o,rot:Math.atan2(-lx,-lz),n,lx,lz,tx:q.tx,tz:q.tz,ex:q.x,ez:q.z}};
- const LM={hosp:side(PO.hospital,46,e=>e.c=='trunk'),buu:side(PO.buu,10,e=>e.n=='ถนนลงหาดบางแสน'),gov:side(PO.gov,34,e=>e.c=='loc'),mon:side(PO.nongmon,4,e=>e.c=='trunk')};W.LM=LM;
- keep.push([LM.hosp.x,LM.hosp.z,58],[LM.buu.x,LM.buu.z,30],[LM.gov.x,LM.gov.z,40]);
+ const LM={buu:side(PO.buu,10,e=>e.n=='ถนนลงหาดบางแสน'),gov:side(PO.gov,34,e=>e.c=='loc'),mon:side(PO.nongmon,4,e=>e.c=='trunk')};W.LM=LM;
+ {const n=nearest(PO.hospital[0],PO.hospital[1],4,e=>e.c=='trunk').e,A=nodes[n.a],near14=Math.hypot(A.x-1708,A.z+1534)<60,s0=near14?RECT[1]+25:n.len-RECT[1]-25;at(n,s0,q);const sg=near14?1:-1,lx=-q.tz*sg,lz=q.tx*sg,o=n.k.hw+SW;/*lx,lz ชี้ออกจากถนนไปทางตะวันออก*/LM.hosp={x:q.x+lx*o,z:q.z+lz*o,rot:Math.atan2(-lx,-lz),e:n,s:s0-sg*GATE,dir:-sg};}
+ const H0=LM.hosp,hc=Math.cos(H0.rot),hs=Math.sin(H0.rot);const inH=(x,z,m=0)=>{const a=x-H0.x,b=z-H0.z,u=a*hc-b*hs,v=a*hs+b*hc;return u>RECT[0]-m&&u<RECT[1]+m&&v>RECT[2]-m&&v<RECT[3]+m};W.inH=inH;
+ keep.push([LM.buu.x,LM.buu.z,30],[LM.gov.x,LM.gov.z,40]);
  const angE=edges.find(e=>e.n=='ถนนอ่างศิลา'&&e.len>900)||edges.find(e=>e.n=='ถนนอ่างศิลา');{at(angE,angE.len*.62,q);const best=[1,-1].map(s=>[q.x+q.tz*s*40,q.z-q.tx*s*40,s]).sort((a,b)=>onLand(b[0]+b[2]*q.tz*40,b[1]-b[2]*q.tx*40)-onLand(a[0]+a[2]*q.tz*40,a[1]-a[2]*q.tx*40))[0];LM.naja={x:best[0],z:best[1],rot:Math.atan2(-q.tz*best[2],q.tx*best[2]),e:angE,s:angE.len*.62};keep.push([best[0],best[1],34])}
  const city=(x,z)=>x>1150&&z<-1300,beachE=edges.filter(e=>e.c=='beach');
- const free=(x,z,r)=>{if(!onLand(x,z))return false;for(const k of keep)if(Math.hypot(x-k[0],z-k[1])<k[2]+r)return false;return hillH(x,z)==0};
+ const free=(x,z,r)=>{if(!onLand(x,z)||inH(x,z,r+1))return false;for(const k of keep)if(Math.hypot(x-k[0],z-k[1])<k[2]+r)return false;return hillH(x,z)==0};
  const used=new Map,uk=(x,z)=>Math.floor(x/24)*10007+Math.floor(z/24);
  const clash=(x,z,r,id)=>{for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)for(const u of used.get(uk(x+i*24,z+j*24))||[])if(u[3]!=id&&Math.hypot(x-u[0],z-u[1])<r+u[2])return true;return false};
  const corners=(x,z,rot,hx,hz)=>{const c=Math.cos(rot),s=Math.sin(rot);return[[1,1],[1,-1],[-1,1],[-1,-1],[0,1],[0,-1]].map(([a,b])=>[x+a*hx*c+b*hz*s,z-a*hx*s+b*hz*c])};
- const okB=(x,z,rot,hx,hz,id)=>{for(const[a,b]of corners(x,z,rot,hx+.3,hz)){if(!onLand(a,b)||hillH(a,b)>0)return false;const n=nearest(a,b);if(n&&n.d<n.e.k.hw+SW-.1)return false}for(const k of keep)if(Math.hypot(x-k[0],z-k[1])<k[2]+Math.max(hx,hz))return false;return!clash(x,z,Math.max(hx,hz)*.95,id)};
+ const okB=(x,z,rot,hx,hz,id)=>{for(const[a,b]of corners(x,z,rot,hx+.3,hz)){if(!onLand(a,b)||hillH(a,b)>0||inH(a,b,2))return false;const n=nearest(a,b);if(n&&n.d<n.e.k.hw+SW-.1)return false}for(const k of keep)if(Math.hypot(x-k[0],z-k[1])<k[2]+Math.max(hx,hz))return false;return!clash(x,z,Math.max(hx,hz)*.95,id)};
  const reg=(x,z,rot,hx,hz,id)=>{const k=uk(x,z);(used.get(k)||used.set(k,[]).get(k)).push([x,z,Math.min(hx,hz)*1.05,id]);addBlock(x,z,rot,hx,hz)};
  const TR=['#6f9a3c','#5f8c38','#7fa64a','#4f7d35','#88a851'],TF=['#e08bb5','#e9c02f','#c25a8c'],NC=['#f2f1ec','#c9cdd1','#23262a','#8f969c','#a92a26','#2c5f8f','#d9b64a','#5b6c52','#e8e0cc'];
  for(const e of edges){const k=e.k;for(const sd of[1,-1]){const id=e.i*2+(sd>0);let s=e.ta+5,run=0,vv=0;const sea=e.c=='beach';
@@ -178,15 +181,8 @@ export function buildWorld(scene,Q){
  // ---------- สถานที่สำคัญ ----------
  const place=(o,g)=>{const a=new T.Group;a.position.set(o.x,0,o.z);a.rotation.y=o.rot;a.add(...g);scene.add(a);a.traverse(m=>{if(m.isMesh){m.castShadow=!m.userData.ns;m.receiveShadow=true}});return a};
  const sign=(t,w,h,bg,fg,x,y,z,o={})=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshStandardMaterial({map:X.textTex(t,Math.min(1024,Math.round(128*w/h*(Array.isArray(t)?1.6:1))),Array.isArray(t)?205:128,bg,fg,o),transparent:!bg,roughness:.6,emissive:'#fff',emissiveIntensity:0}));m.material.emissiveMap=m.material.map;W.night.push(m.material);m.position.set(x,y,z);m.rotation.y=o.ry??0;m.userData.ns=!bg;return m};
- {// รพ.ชลบุรี (ทรงอาคารสมมติ)
-  const tm=nm(X.tower(2)),o=LM.hosp,g=[];const bx=(w,h,d,x,y,z)=>new T.Mesh(uvb(w,h,d,x,y+h/2,z,{all:[0,0,w/15,h/14],0:[0,0,d/15,h/14],1:[0,0,d/15,h/14],2:[0,.985,.01,.99],3:[0,.985,.01,.99]}),tm);
-  g.push(bx(60,35,15,2,0,-22),bx(22,24.5,26,-26,0,-2),bx(44,10.5,18,12,0,-5));
-  g.push(new T.Mesh(mergeGeometries([box(26,.7,11,10,5.2,9,'#f3f3ef'),box(26.2,.28,11.2,10,4.95,9,'#1f8a5d'),...[-1,1].flatMap(s=>[5,13].map(z=>cyl(.35,.35,5,10+s*11.5,2.5,z,'#e3e3de'))),box(60.6,5.6,.5,2,33.6,-14.4,'#f6f6f2'),box(60.8,.5,.7,2,30.9,-14.3,'#1f8a5d'),box(8,3,6,2,36.5,-22,'#e5e3dc'),box(96,.12,30,0,.1,24,'#4d4f52'),box(12,.5,.8,-26,24.9,11,'#1f8a5d'),box(10,.06,22,0,.14,35,'#55575a')]),vc));
-  g.push(sign('โรงพยาบาลชลบุรี',38,5.2,null,'#0d6b47',2,33.7,-14.08),sign('ฉุกเฉิน  EMERGENCY',18,1.5,'#c8211c','#fff',10,6.3,14.62),sign(['โรงพยาบาลชลบุรี','CHONBURI HOSPITAL'],11,2.5,'#0f6f4b','#fff',-22,2.2,37.2));
-  g.push(new T.Mesh(box(11.6,3.3,.5,-22,1.75,36.9,'#e9e7e0'),vc));const cr=new T.Mesh(mergeGeometries([box(4.2,1.3,.3,-26,18.5,11.2,'#d7261e'),box(1.3,4.2,.3,-26,18.5,11.2,'#d7261e')]),vc);g.push(cr);place(o,g);
-  const c=Math.cos(o.rot),s=Math.sin(o.rot),w=(x,z)=>[o.x+x*c+z*s,o.z-x*s+z*c];for(const[x,z,hx,hz]of[[2,-22,30,7.5],[-26,-2,11,13],[12,-5,22,9]]){const p=w(x,z);addBlock(p[0],p[1],o.rot,hx,hz)}
-  for(const x of[4,9]){const p=w(x,18);put('pk_ambulance',p[0],.16,p[1],o.rot+1.57,1,1,1)}for(let x=-42;x<46;x+=3.2)if(rnd()<.7){const p=w(x,29.5);if(Math.abs(x)>7)put('pk_'+pick(['sedan','pickup','sport','sedan']),p[0],.16,p[1],o.rot+(rnd()<.5?0:Math.PI),1,1,1,pick(NC))}
-  for(let x=-44;x<=46;x+=8){const p=w(x,38.5);if(Math.abs(x)>8&&Math.abs(x+22)>9)put('palm',p[0],0,p[1],rnd()*6,.9,.9,.9)}}
+ buildHospital({scene,o:LM.hosp,std,uvb,nm,put,addBlock,pick,rnd,NC,TR,W,vc,po,sign});
+ for(const k of['tree','pole','xfmr','lamp'])types[k].items=types[k].items.filter(i=>{const a=i.x-H0.x,b=i.z-H0.z,u=a*hc-b*hs,v=a*hs+b*hc;return!(v>-.3&&v<4.2&&(Math.abs(u-GATE)<8||Math.abs(u-85)<8))});
  {// ม.บูรพา
   const o=LM.buu;const st='#cbbd9f';place(o,[new T.Mesh(mergeGeometries([box(22,2.9,.9,0,1.5,0,st),box(23,.35,1.4,0,3.05,0,'#9a8763'),box(1.7,7.5,1.7,-13.5,3.7,0,'#d8ccb2'),box(1.7,7.5,1.7,13.5,3.7,0,'#d8ccb2'),box(2.2,.5,2.2,-13.5,7.6,0,'#8d7547'),box(2.2,.5,2.2,13.5,7.6,0,'#8d7547')]),vc),sign(['มหาวิทยาลัยบูรพา','BURAPHA UNIVERSITY'],17,2.5,null,'#6b4a12',0,1.55,.5)]);addBlock(o.x,o.z,o.rot,14,1);const c=Math.cos(o.rot),s=Math.sin(o.rot);for(let i=0;i<3;i++){const x=-22+i*22,z=-24,px=o.x+x*c+z*s,pz=o.z-x*s+z*c;if(onLand(px,pz)){put('tower0',px,0,pz,o.rot,1,.5,1,'#f5ead2');addBlock(px,pz,o.rot,9,6.5)}}}
  {// ศาลากลาง
