@@ -83,6 +83,22 @@ h2{font-size:15px;margin:0 0 6px;font-weight:600}.acts{display:flex;gap:6px;flex
 </style>
 <section id="lib" aria-label="คลังรูป" hidden><div class="lt"><h2>คลังรูป</h2><button id="ladd" class="main">เพิ่มรูป</button><button id="lclose">กลับไปแต่ง</button></div><div class="lt"><div id="lfil"></div><button id="lall" style="margin-left:auto">เลือกทั้งหมด</button></div><div class="lm"><span id="lmsg" role="status"></span><button id="lstop" hidden>หยุด</button><span id="luse"></span></div><div id="lgrid"></div><div id="lact" hidden></div></section>
 <style>#credit{position:fixed;right:max(8px,env(safe-area-inset-right));bottom:1px;z-index:13;font-size:11px;line-height:15px;color:#a5a5ab;pointer-events:none}@media(max-width:799px),(max-height:560px){#dock,#lib{padding-bottom:16px}}@media(min-width:800px) and (min-height:561px){#credit{bottom:9px}#nav{margin-right:220px}#lib{padding-bottom:30px}}</style>
+<style>
+/* phone: smaller controls, and the lower panel is only as tall as it needs to be */
+@media(pointer:coarse){button,label.b,select{min-height:38px}}
+@media(max-width:799px){
+body{grid-template:40px 40px minmax(0,1fr) 27px auto/42px minmax(0,1fr)}
+button,label.b,select{min-height:33px}#menus button{height:39px;padding:0 8px}#bar>button{height:38px}#bar #qs{height:31px;min-height:31px}
+#opt{gap:7px;padding:0 8px}#opt input[type=range]{width:84px}
+#tl button{width:41px;height:36px;min-height:36px}#tl svg{width:20px;height:20px}#sw{width:41px;height:48px}#sw input{width:23px;height:23px}#fg{top:5px}#bgc{left:13px;top:19px}
+#stat{font-size:13px}#nav button{min-height:26px;height:26px}
+#tabs button{min-height:31px;padding:0 2px}.pn{padding:6px 8px}
+#dock{height:32vh}#dock.fit{height:auto;max-height:44vh}#dock,#lib{padding-bottom:15px}
+.f{min-height:31px}input[type=range]{height:30px}.ly{height:40px}.ly button{min-height:38px}.ly canvas{width:29px;height:29px}.lb button{min-height:33px}.acts{margin:5px 0}h2{margin-bottom:3px}
+#p-tune.on,#p-tone.on{gap:5px}.tv{grid-template-columns:80px minmax(0,1fr) 34px 34px}.tv.tw{grid-template-columns:auto minmax(0,1fr) 32px}.tv b{white-space:nowrap}.g[height="150"]{height:58px}.tv output{font-size:15px}
+.tones button{width:70px;gap:1px}.tones canvas{width:70px;height:70px}}
+@media(max-width:599px){.chips{grid-template-rows:47px 47px;grid-auto-columns:76px;gap:5px}.chips button{width:76px;height:47px;min-height:47px;padding:3px 1px 2px;border-radius:8px;line-height:1.2}.chips svg{width:19px;height:19px}.chips i{top:1px;right:5px}#p-tune .acts{margin:0}}
+</style>
 <div id="credit">Deployment by Witsanukorn Oya</div>
 <dialog id="ask"></dialog><input type="file" id="many" accept="image/*" multiple>
 <input type="file" id="file" accept="image/*,.json"><input type="file" id="place" accept="image/*">
