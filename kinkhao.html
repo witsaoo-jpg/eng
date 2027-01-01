@@ -51,6 +51,15 @@ section{max-width:720px;margin:auto;padding:max(20px,env(safe-area-inset-top)) 1
 .meal{display:flex;gap:12px;align-items:center;border-top:1px solid var(--line);padding:10px 16px}.meal>div{flex:1}
 .meal img,.meal>i{width:54px;height:54px;flex:none;border-radius:16px;object-fit:cover;background:var(--rice)}.meal button{background:var(--rice);font-size:15px}
 #more{max-width:720px;margin:auto;padding:0 18px}
+.hd{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.dn{display:flex;align-items:center;gap:2px;background:var(--deep);border-radius:18px}.dn button{background:none;color:#fff;min-width:44px;min-height:44px;padding:0;font-size:24px;line-height:1}.dn button:disabled{opacity:.3}.dn span{min-width:74px;text-align:center;font:500 16px/1.3 var(--head);white-space:nowrap}
+#again{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -18px;padding:4px 18px}#again button{flex:none;width:158px;min-height:72px;text-align:left;background:#fff;padding:10px 14px;font:700 16px/1.35 Sarabun,"Noto Sans Thai",sans-serif}
+#again span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}#again small{display:block;font-weight:500;font-size:15px;color:var(--soft)}
+#water{background:#fff;border-radius:22px;padding:14px 18px}#water b{font:500 30px/1.2 var(--head)}#water .pick button:last-child{background:none}
+.wv{display:flex;gap:4px;height:26px;margin:6px 0 2px;overflow:hidden}.wv i{background:#3f8fc4;border-radius:3px 3px 8px 8px;flex:none}
+.meal>.mb{display:grid;gap:6px;flex:none}.mb button{min-height:44px;padding:6px 14px}
+.ban{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--yolk);border-radius:18px;padding:8px 8px 8px 16px;margin-bottom:16px;font-weight:700}.ban button{flex:none;min-height:44px;background:#fff;font-size:15px}
+#res.solo{margin-top:0;border-radius:0;padding-top:max(20px,env(safe-area-inset-top))}
 
 /* ถ่ายจาน */
 #scan{padding:0;max-width:none}
@@ -102,12 +111,12 @@ dialog::backdrop{background:#0a3d28b3}
 label{display:block;margin:14px 0 4px;font-weight:700}
 .meter{height:14px;border-radius:7px;background:#fff;overflow:hidden;margin:4px 0 8px}.meter i{display:block;height:100%;border-radius:7px;background:var(--leaf)}
 .week{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;align-items:end;height:150px;margin:8px 0}
-.week div{display:flex;flex-direction:column;justify-content:flex-end;height:100%;text-align:center;font-size:14px;line-height:1.4}
-.week i{display:block;background:#a9cba0;border-radius:9px;min-height:4px}.week div:last-child i{background:var(--leaf)}
+.week button{background:none;padding:0;border-radius:9px;color:var(--ink);font-family:Sarabun,"Noto Sans Thai",sans-serif;font-weight:500;display:flex;flex-direction:column;justify-content:flex-end;height:100%;text-align:center;font-size:14px;line-height:1.4}
+.week [aria-current]{font-weight:700}.week i{display:block;background:#a9cba0;border-radius:9px;min-height:4px}.week [aria-current] i{background:var(--leaf)}
 #toast{position:fixed;left:50%;translate:-50% 0;bottom:calc(var(--nav) + 28px + env(safe-area-inset-bottom));z-index:9;background:var(--ink);color:#fff;border-radius:18px;padding:10px 16px;display:flex;gap:12px;align-items:center;width:max-content;max-width:94vw}
 #toast button{min-height:44px;background:var(--yolk)}
 @media (max-height:600px){#cloth h1{display:none}#shoot i{width:64px;height:64px}}
-@media (max-width:359px){nav button{font-size:12.5px}.mac div{padding:8px}}
+#back{white-space:nowrap}@media (max-width:359px){#back{padding:8px 10px}.dn span{min-width:60px;font-size:15px}nav button{font-size:12.5px}.mac div{padding:8px}}
 @media (max-height:520px) and (min-width:600px){#cloth.full #plate{width:calc(100dvh - 290px);min-width:110px}#hello p{display:none}#shoot{flex-direction:row}#shoot i{width:52px;height:52px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -163,9 +172,9 @@ const N=(v,d=0)=>v==null?'ไม่มีข้อมูล':v.toLocaleString('t
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem('kinkhao-'+k))??d}catch{return d}};
 const save=(k,v)=>{try{localStorage.setItem('kinkhao-'+k,JSON.stringify(v));return true}catch{return false}};
 const MODEL='gemini-3.8-flash',NUT=['kcal','p','f','c','na','sg'];
-let log=load('log',[]),items=[],photo=null,small=null,thumb=null,stream=null,job=0,swap=-1,refK=load('ref',2000),meal=null;
+let log=load('log',[]),items=[],photo=null,small=null,thumb=null,stream=null,job=0,swap=-1,refK=load('ref',2000),meal=null,viewDay=null,editT=null,water=load('water',{});
 const MEALS=['เช้า','กลางวัน','เย็น','ของว่าง'],mealOf=r=>{if(MEALS.includes(r.m))return r.m;const h=new Date(r.t).getHours();return h>=4&&h<11?'เช้า':h>=11&&h<15?'กลางวัน':h>=17&&h<22?'เย็น':'ของว่าง'},label=s=>$('shootT').textContent=s;
-if(!Array.isArray(log))log=[];
+if(!Array.isArray(log))log=[];if(!water||typeof water!=='object'||Array.isArray(water))water={};
 
 /* ค้นหา: รองรับคำที่มักสะกดต่างกัน */
 const norm=s=>s.toLowerCase().replace(/กระเพรา|กระเพา(?!ะ)|กะเพา(?!ะ)/g,'กะเพรา').replace(/ผัดไท(?!ย)/g,'ผัดไทย').replace(/ซีอิ้ว|ซีอิว/g,'ซีอิ๊ว').replace(/เกี้ยว/g,'เกี๊ยว').replace(/แคลอรี่/g,'แคลอรี');
@@ -183,10 +192,12 @@ const GR={1:'ตรวจวิเคราะห์หรือตำรับ�
 const tag=s=>`<b class="g${SOURCES[s].g}">${s==='ME'?'กรอกเอง':s==='AI'?'AI ประมาณ':GR[SOURCES[s].g]}</b>${s==='ME'||s==='AI'?'':esc(SOURCES[s].n)}`;
 
 function draw(){
-  const R=$('res'),t=total(items);R.hidden=!items.length&&!photo;$('cloth').classList.toggle('full',R.hidden);if(R.hidden)return;
-  if(!items.length){R.innerHTML='<h2>ในจานมีอะไรบ้าง</h2><p>เลือกเมนูให้ตรงกับรูป เพิ่มได้หลายอย่าง</p><button class="go" id="add" style="width:100%">เลือกเมนู</button>';$('add').onclick=()=>openFind(-1);return}
+  const R=$('res'),t=total(items);R.hidden=!items.length&&!photo&&!editT;$('cloth').hidden=!!editT;R.classList.toggle('solo',!!editT);$('cloth').classList.toggle('full',R.hidden);if(R.hidden)return;
+  const ban=editT?'<div class="ban"><span>กำลังแก้มื้อที่บันทึกไว้</span><button id="undoEdit">ไม่แก้แล้ว</button></div>':viewDay?`<div class="ban"><span>จะบันทึกลง ${dayName(viewDay)}</span><button id="toToday">เปลี่ยนเป็นวันนี้</button></div>`:'';
+  const wire=()=>{$('add').onclick=()=>openFind(-1);if($('undoEdit'))$('undoEdit').onclick=()=>go('day');if($('toToday'))$('toToday').onclick=()=>{viewDay=null;draw()}};
+  if(!items.length){R.innerHTML=ban+'<h2>ในจานมีอะไรบ้าง</h2><p>เลือกเมนูให้ตรงกับรูป เพิ่มได้หลายอย่าง</p><button class="go" id="add" style="width:100%">เลือกเมนู</button>';wire();return}
   const soup=items.some(i=>/น้ำ|ต้ม|ก๋วยจั๊บ|เย็นตาโฟ|เกาเหลา|ซุป/.test(i.name)&&i.na*i.qty>1200);
-  R.innerHTML=`<div id="sum"><b>${N(t.kcal)}</b> กิโลแคลอรี<p class="small">ค่าประมาณ แต่ละร้านปรุงไม่เท่ากัน</p></div>${macros(t)}
+  R.innerHTML=ban+`<div id="sum"><b>${N(t.kcal)}</b> กิโลแคลอรี<p class="small">ค่าประมาณ แต่ละร้านปรุงไม่เท่ากัน</p></div>${macros(t)}
   ${items.some(i=>i.ai)?`<p class="small">${mode()==='mac'?'AI เดาชื่อจากรูปเท่านั้น ปริมาณตั้งไว้ที่ 1 หน่วย แก้ให้ตรงจริงก่อนบันทึก':'AI เดาชื่อและปริมาณจากรูป ตรวจและแก้ด้านล่างก่อนบันทึก'}</p>`:''}
   ${items.map((i,n)=>`<div class="it"><h3><span>${esc(i.name)}</span><span>${N(i.kcal*i.qty)} แคล</span></h3><div class="src">${tag(i.src)}</div>
    <div class="q"><button data-m="${n}" aria-label="ลดปริมาณ ${esc(i.name)}">−</button><output>${N(i.qty,2)} × ${esc(i.serv)}${i.g?`<br><span class="small">ราว ${N(i.g*i.qty)} กรัม</span>`:''}</output><button data-p="${n}" aria-label="เพิ่มปริมาณ ${esc(i.name)}">+</button></div>
@@ -195,18 +206,25 @@ function draw(){
    <div class="q"><button data-s="${n}" style="flex:1">เปลี่ยนเมนู</button><button data-d="${n}" style="flex:1">เอาออก</button></div></div>`).join('')}
   ${soup?'<p class="tip">โซเดียมส่วนมากอยู่ในน้ำซุป เหลือน้ำไว้ในชามจะได้โซเดียมน้อยลง</p>':''}
   <h3 style="margin-top:8px">บันทึกเป็นมื้อไหน</h3><div class="pick" style="--n:4">${MEALS.map(m=>`<button data-meal="${m}" aria-pressed="${m===(meal||mealOf({t:Date.now()}))}">${m}</button>`).join('')}</div>
-  <div class="row" style="margin-top:16px"><button id="add" style="background:var(--rice)">เพิ่มเมนูในจาน</button><button class="go" id="keep">บันทึกมื้อนี้</button></div>`;
-  $('add').onclick=()=>openFind(-1);$('keep').onclick=keep;
+  <div class="row" style="margin-top:16px"><button id="add" style="background:var(--rice)">เพิ่มเมนูในจาน</button><button class="go" id="keep">${editT?'บันทึกที่แก้':'บันทึกมื้อนี้'}</button></div>`;
+  wire();$('keep').onclick=keep;
 }
 $('res').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   const step=(n,s)=>{const i=items[n];i.qty=Math.min(10,Math.max(.25,Math.round((i.qty+s)*4)/4));draw();document.querySelector(`[data-${s>0?'p':'m'}="${n}"]`).focus({preventScroll:true})};
   if(d.meal){meal=d.meal;draw();document.querySelector(`#res [data-meal="${meal}"]`).focus({preventScroll:true})}else if(d.size){items[+d.size].qty=+d.v;draw();document.querySelector(`[data-size="${d.size}"][data-v="${d.v}"]`).focus({preventScroll:true})}else if(d.m)step(+d.m,-.25);else if(d.p)step(+d.p,.25);else if(d.alt){const n=+d.alt,o=items[n],f=FOODS[d.f-1],w=FOODS.find(x=>x.name===o.name);items[n]=mk(f,o.qty,true);items[n].alt=[w?.id,...o.alt].filter(x=>x&&x!==f.id);draw()}else if(d.s)openFind(+d.s);else if(d.d){items.splice(+d.d,1);draw()}};
 const mk=(f,qty=1,ai=false)=>{const i={name:f.name,serv:f.serv,g:f.g,src:f.src,qty,ai};for(const k of NUT)i[k]=f[k]??null;return i};
 function put(i){if(swap>=0&&items[swap])items[swap]=i;else items.push(i);swap=-1;if($('shoot').disabled)job++;if(stream){stopCam();$('hello').hidden=false;label('เปิดกล้อง')}go('scan');draw();$('res').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
-function resetPlate(){job++;items=[];photo=small=thumb=null;$('pic').hidden=true;$('pic').removeAttribute('src');$('busy').hidden=true;$('hello').hidden=false;label('เปิดกล้อง');$('shoot').disabled=false;note('');draw()}
-function keep(){const rec={t:Date.now(),m:meal||mealOf({t:Date.now()}),items:items.map(({ai,alt,...i})=>i),img:thumb};log.push(rec);
-  if(!save('log',log)){log.forEach((r,n)=>{if(n<log.length-7)r.img=null});if(!save('log',log)){log.pop();note('พื้นที่เก็บข้อมูลในเครื่องเต็ม ลบมื้อเก่าในหน้า "วันนี้" แล้วบันทึกอีกครั้ง');return}}
-  meal=null;resetPlate();go('day');toast('บันทึกมื้อนี้แล้ว')}
+function resetPlate(){job++;editT=null;items=[];photo=small=thumb=null;$('pic').hidden=true;$('pic').removeAttribute('src');$('busy').hidden=true;$('hello').hidden=false;label('เปิดกล้อง');$('shoot').disabled=false;note('');draw()}
+/* เก็บลงเครื่อง ถ้าเต็มจะทิ้งรูปเก่าก่อน ถ้ายังไม่ได้ให้คืนค่าเดิมทั้งหมด */
+function commit(next){next.sort((a,b)=>a.t-b.t);if(!save('log',next)){const slim=next.map((r,n)=>n<next.length-7?{...r,img:null}:r);if(!save('log',slim))return false;next=slim}log=next;return true}
+const HOUR={'เช้า':8,'กลางวัน':12,'เย็น':18,'ของว่าง':15};
+/* บันทึกย้อนหลังไม่รู้เวลาจริง จึงใช้เวลากลางของมื้อเพื่อเรียงลำดับ และติด b ไว้ไม่ให้แสดงเป็นเวลาจริง */
+function stamp(m){let t=Date.now(),b;if(viewDay){const[y,o,d]=viewDay.split('-').map(Number);t=+new Date(y,o-1,d,HOUR[m]);b=1}while(log.some(r=>r.t===t))t++;return b?{t,b}:{t}}
+function keep(){const m=meal||mealOf({t:Date.now()}),L=items.map(({ai,alt,...i})=>i),old=editT&&log.find(r=>r.t===editT),was=!!old;
+  const rec=old?{...old,m,items:L}:{...stamp(m),m,items:L,img:thumb};
+  if(!commit([...log.filter(r=>r!==old),rec])){const w='พื้นที่เก็บข้อมูลในเครื่องเต็ม ลบมื้อเก่าแล้วบันทึกอีกครั้ง';if(editT)toast(w);else note(w);return}
+  meal=null;resetPlate();go('day');toast(was?'บันทึกที่แก้แล้ว':'บันทึกมื้อนี้แล้ว')}
+function editMeal(t){const r=log.find(r=>r.t===t);if(!r)return;$('toast').hidden=true;resetPlate();editT=t;meal=mealOf(r);items=r.items.map(i=>({...i}));go('scan');draw()}
 
 /* กล้องและรูป */
 function note(s){$('msg').textContent=s;$('msg').hidden=!s}
@@ -296,25 +314,40 @@ let tt;function toast(s,undo){clearTimeout(tt);$('toast').innerHTML=esc(s);if(un
 
 /* วันนี้ */
 const dk=t=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const dOf=k=>{const[y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)},move=(k,n)=>{const d=dOf(k);d.setDate(d.getDate()+n);return dk(d)};
+const dayName=k=>{const t=dk(Date.now());return k===t?'วันนี้':k===move(t,-1)?'เมื่อวาน':dOf(k).toLocaleDateString('th-TH',{weekday:'short',day:'numeric',month:'short'})};
+function setDay(k,focus){const t=dk(Date.now());viewDay=!k||k>=t?null:k;drawDay();if(focus){const b=$(focus);(b&&!b.disabled?b:$('prev')).focus({preventScroll:true})}}
+/* มื้อที่กินบ่อย: นับมื้อที่มีเมนูชุดเดียวกัน ใช้ปริมาณจากครั้งล่าสุด */
+function often(){const M=new Map();for(const r of log){if(!r.items.length)continue;const k=r.items.map(i=>i.name+'|'+i.src).sort().join('~'),o=M.get(k)||{n:0};o.n++;o.r=r;M.set(k,o)}return[...M.values()].sort((a,b)=>b.n-a.n||b.r.t-a.r.t).slice(0,8).map(o=>o.r)}
+function again(t){const r=log.find(r=>r.t===t);if(!r)return;const m=viewDay?mealOf(r):mealOf({t:Date.now()}),rec={...stamp(m),m,items:r.items.map(i=>({...i})),img:null};
+  if(!commit([...log,rec])){toast('พื้นที่เก็บข้อมูลในเครื่องเต็ม ลบมื้อเก่าก่อน');return}drawDay();toast('เพิ่มใน'+(m==='ของว่าง'?m:'มื้อ'+m)+'แล้ว',()=>{commit(log.filter(x=>x.t!==rec.t));drawDay()})}
+const cups=k=>Array.isArray(water[k])?water[k].filter(v=>v>0&&v<5000):[];
+function drink(v){const k=viewDay||dk(Date.now()),L=cups(k),n={...water};if(v)L.push(v);else L.pop();if(L.length)n[k]=L;else delete n[k];if(save('water',n))water=n;else toast('พื้นที่เก็บข้อมูลในเครื่องเต็ม ลบมื้อเก่าก่อน');drawDay();const b=document.querySelector(`[data-w="${v}"]`);(b.disabled?document.querySelector('[data-w="250"]'):b).focus({preventScroll:true})}
 const onDay=k=>log.filter(r=>dk(r.t)===k).flatMap(r=>r.items);
-function drawDay(){const now=new Date(),T=log.filter(r=>dk(r.t)===dk(now)),t=total(T.flatMap(r=>r.items));
-  const W=[...Array(7)].map((_,i)=>{const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()-6+i);return{d,k:total(onDay(dk(d))).kcal}}),mx=Math.max(refK,...W.map(w=>w.k));
-  const G=MEALS.map(m=>{const L=T.filter(r=>mealOf(r)===m);return{m,L,k:total(L.flatMap(r=>r.items)).kcal}}),top=Math.max(refK*.4,...G.map(g=>g.k)),open=[...document.querySelectorAll('.tier[open]')].map(d=>d.dataset.m);
-  $('day').innerHTML=`<div id="top"><div><button id="back">กลับกรุงเก่า</button><h1>กินข้าวยัง?</h1><span>วันนี้กินไปแล้ว</span><b>${N(t.kcal)}<small>กิโลแคลอรี</small></b><img src="kinkhao-pinto.svg" width="240" height="260" alt="">
-  <div class="meter"><i style="width:${Math.min(100,t.kcal/refK*100)}%"></i></div><span class="small">${T.length?`แถบเต็มคือค่าอ้างอิง ${N(refK)} ไม่ใช่เป้าที่ต้องกินให้ถึงหรือห้ามเกิน`:'กดปุ่มกล้องด้านล่างเพื่อถ่ายจานแรก'}</span></div></div>
+function drawDay(){const today=dk(Date.now()),K=viewDay||today,T=log.filter(r=>dk(r.t)===K),t=total(T.flatMap(r=>r.items));
+  const W=[...Array(7)].map((_,i)=>{const e=K<move(today,-6)?K:today,x=move(e,i-6);return{x,d:dOf(x),k:total(onDay(x)).kcal}}),mx=Math.max(refK,...W.map(w=>w.k));
+  const G=MEALS.map(m=>{const L=T.filter(r=>mealOf(r)===m);return{m,L,k:total(L.flatMap(r=>r.items)).kcal}}),top=Math.max(refK*.4,...G.map(g=>g.k)),F=often(),C=cups(K),ml=C.reduce((a,v)=>a+v,0),nm=dayName(K),sx=$('again')?.scrollLeft||0,open=[...document.querySelectorAll('.tier[open]')].map(d=>d.dataset.m);
+  $('day').innerHTML=`<div id="top"><div><div class="hd"><button id="back">กลับกรุงเก่า</button><div class="dn"><button id="prev" aria-label="วันก่อนหน้า">‹</button><span aria-live="polite">${nm}</span><button id="next" aria-label="วันถัดไป" ${K===today?'disabled':''}>›</button></div></div><h1>กินข้าวยัง?</h1><span>${nm}กินไป${K===today?'แล้ว':''}</span><b>${N(t.kcal)}<small>กิโลแคลอรี</small></b><img src="kinkhao-pinto.svg" width="240" height="260" alt="">
+  <div class="meter"><i style="width:${Math.min(100,t.kcal/refK*100)}%"></i></div><span class="small">${T.length?`แถบเต็มคือค่าอ้างอิง ${N(refK)} ไม่ใช่เป้าที่ต้องกินให้ถึงหรือห้ามเกิน`:K===today?'กดปุ่มกล้องด้านล่างเพื่อถ่ายจานแรก':'ยังไม่มีบันทึกของวันที่เลือก เพิ่มย้อนหลังได้ด้านล่าง'}</span></div></div>
   <div id="tiers">${G.map(({m,L,k})=>L.length?`<details class="tier" data-m="${m}" ${open.includes(m)?'open':''}><summary style="--w:${k/top*76}%"><span><strong>${m}</strong><small>${L.flatMap(r=>r.items).map(i=>esc(i.name)).join(', ')}</small></span><b>${N(k)}</b></summary>
-  ${L.map(r=>`<div class="meal">${/^data:image\/jpeg;base64,[\w+/=]+$/.test(r.img||'')?`<img src="${r.img}" alt="">`:'<i></i>'}<div><b>${r.items.map(i=>esc(i.name)).join(', ')}</b><br><span class="small">${new Date(r.t).toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'})} น. ${N(total(r.items).kcal)} กิโลแคลอรี</span></div><button data-del="${r.t}" aria-label="ลบ ${r.items.map(i=>esc(i.name)).join(', ')}">ลบ</button></div>`).join('')}</details>`
+  ${L.map(r=>`<div class="meal">${/^data:image\/jpeg;base64,[\w+/=]+$/.test(r.img||'')?`<img src="${r.img}" alt="">`:'<i></i>'}<div><b>${r.items.map(i=>esc(i.name)).join(', ')}</b><br><span class="small">${r.b?'บันทึกย้อนหลัง':new Date(r.t).toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'})+' น.'} ${N(total(r.items).kcal)} กิโลแคลอรี</span></div><div class="mb"><button data-edit="${r.t}" aria-label="แก้ ${r.items.map(i=>esc(i.name)).join(', ')}">แก้</button><button data-del="${r.t}" aria-label="ลบ ${r.items.map(i=>esc(i.name)).join(', ')}">ลบ</button></div></div>`).join('')}</details>`
   :`<button class="empty" data-add="${m}"><span><strong>${m}</strong><small>ยังไม่ได้บันทึก</small></span><b>เพิ่มมื้อนี้</b></button>`).join('')}</div>
-  <div id="more">${T.length?`<h3>สารอาหารวันนี้</h3>${macros(t)}<h3>โซเดียมเทียบ 2,000 มก.</h3><div class="meter"><i style="width:${Math.min(100,t.na/2000*100)}%;background:${t.na>2000?'var(--carb)':'var(--leaf)'}"></i></div><p class="small">วันนี้ ${show(t,'na','มก.')} ฉลากโภชนาการไทยแนะนำน้อยกว่า 2,000 มก. ต่อวัน</p>`:''}
-  <h3>7 วันล่าสุด</h3><div class="week">${W.map(w=>`<div><span>${w.k?N(w.k):''}</span><i style="height:${w.k/mx*98}px"></i>${w.d.toLocaleDateString('th-TH',{weekday:'short'})}</div>`).join('')}</div>
+  <div id="more">${F.length?`<h3>กินซ้ำ แตะแล้วบันทึกเลย</h3><div id="again">${F.map(r=>`<button data-again="${r.t}"><span>${r.items.map(i=>esc(i.name)).join(', ')}</span><small>${N(total(r.items).kcal)} แคล</small></button>`).join('')}</div>`:''}
+  <h3>น้ำดื่ม</h3><div id="water"><b>${N(ml)}</b> มล.<div class="wv" aria-hidden="true">${C.slice(-24).map(v=>`<i style="width:${v>400?18:13}px;height:${v>400?26:17}px;align-self:end"></i>`).join('')}</div><div class="pick"><button data-w="250">+ แก้ว 250</button><button data-w="600">+ ขวด 600</button><button data-w="0" ${C.length?'':'disabled'}>ลบล่าสุด</button></div></div>
+  <p class="small" style="margin-top:8px">ผู้ที่แพทย์ให้จำกัดน้ำ ให้ยึดปริมาณที่แพทย์สั่ง</p>
+  ${T.length?`<h3>สารอาหาร${nm}</h3>${macros(t)}<h3>โซเดียมเทียบ 2,000 มก.</h3><div class="meter"><i style="width:${Math.min(100,t.na/2000*100)}%;background:${t.na>2000?'var(--carb)':'var(--leaf)'}"></i></div><p class="small">${nm} ${show(t,'na','มก.')} ฉลากโภชนาการไทยแนะนำน้อยกว่า 2,000 มก. ต่อวัน</p>`:''}
+  <h3>${K<move(today,-6)?'7 วันจนถึงวันที่เลือก':'7 วันล่าสุด'}</h3><div class="week">${W.map(w=>`<button data-day="${w.x}" ${w.x===K?'aria-current="date"':''} aria-label="${dayName(w.x)} ${N(w.k)} กิโลแคลอรี"><span>${w.k?N(w.k):''}</span><i style="height:${w.k/mx*98}px"></i>${w.d.toLocaleDateString('th-TH',{weekday:'short'})}</button>`).join('')}</div>
+  <label for="jd">ดูหรือแก้วันอื่น</label><input type="date" id="jd" max="${today}" value="${K}">
   <label for="rk">พลังงานอ้างอิงต่อวัน</label><select id="rk">${[[1600,'1,600 เด็ก หญิงวัยทำงาน ผู้สูงอายุ'],[2000,'2,000 ค่าบนฉลากโภชนาการ'],[2400,'2,400 ผู้ใช้แรงงานมาก']].map(([v,n])=>`<option value="${v}" ${v===refK?'selected':''}>${n}</option>`).join('')}</select>
-  <div class="row" style="margin-top:14px"><button id="csv" ${log.length?'':'disabled'}>ส่งออกทั้งหมดเป็น CSV</button></div>
+  <div class="row" style="margin-top:14px"><button id="csv" ${log.length||Object.keys(water).length?'':'disabled'}>ส่งออกทั้งหมดเป็น CSV</button></div>
   <p class="small" style="margin-top:16px">ผู้ป่วยที่กำลังรักษา เด็ก และหญิงตั้งครรภ์ ไม่ควรใช้ตัวเลขนี้ลดอาหารเอง ปรึกษานักกำหนดอาหารหรือแพทย์ก่อน</p></div>`;
-  $('back').onclick=()=>{location.href='./'};$('rk').onchange=e=>{refK=+e.target.value;save('ref',refK);drawDay()};$('csv').onclick=csv}
-$('day').onclick=e=>{const a=e.target.closest('[data-add]');if(a){meal=a.dataset.add;openScan();return}const b=e.target.closest('[data-del]');if(!b)return;const n=log.findIndex(r=>r.t===+b.dataset.del);if(n<0)return;const[r]=log.splice(n,1);save('log',log);drawDay();toast('ลบมื้อนี้แล้ว',()=>{log.push(r);log.sort((a,b)=>a.t-b.t);save('log',log);drawDay()})};
+  $('back').onclick=()=>{location.href='./'};$('rk').onchange=e=>{refK=+e.target.value;save('ref',refK);drawDay()};$('csv').onclick=csv;
+  $('prev').onclick=()=>setDay(move(K,-1),'prev');$('next').onclick=()=>setDay(move(K,1),'next');$('jd').onchange=e=>{if(/^\d{4}-\d\d-\d\d$/.test(e.target.value)){setDay(e.target.value);scrollTo(0,0)}};if($('again'))$('again').scrollLeft=sx}
+$('day').onclick=e=>{const x=e.target.closest('button')?.dataset||{};if(x.again)return again(+x.again);if(x.edit)return editMeal(+x.edit);if(x.w!=null)return drink(+x.w);if(x.day){setDay(x.day);scrollTo(0,0);return}const a=e.target.closest('[data-add]');if(a){meal=a.dataset.add;openScan();return}const b=e.target.closest('[data-del]');if(!b)return;const n=log.findIndex(r=>r.t===+b.dataset.del);if(n<0)return;const r=log[n];commit(log.filter(x=>x!==r));drawDay();toast('ลบมื้อนี้แล้ว',()=>{commit([...log,r]);drawDay()})};
 function csv(){const q=v=>{v=v==null?'':String(v);if(/^[=+\-@]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'},m=(v,x)=>v==null?null:+(v*x).toFixed(2);
   const L=[['วันที่','เวลา','อาหาร','จำนวน','หน่วย','กิโลแคลอรี','โปรตีน (ก.)','ไขมัน (ก.)','คาร์โบไฮเดรต (ก.)','โซเดียม (มก.)','น้ำตาล (ช้อนชา)','ที่มา','มื้อ']];
-  for(const r of log)for(const i of r.items)L.push([dk(r.t),new Date(r.t).toTimeString().slice(0,5),i.name,i.qty,i.serv,...NUT.map(k=>m(i[k],i.qty)),SOURCES[i.src]?.n,mealOf(r)]);
+  for(const r of log)for(const i of r.items)L.push([dk(r.t),r.b?'':new Date(r.t).toTimeString().slice(0,5),i.name,i.qty,i.serv,...NUT.map(k=>m(i[k],i.qty)),SOURCES[i.src]?.n,mealOf(r)]);
+  for(const k of Object.keys(water).sort()){const v=cups(k).reduce((a,x)=>a+x,0);if(v)L.push([k,'','น้ำดื่ม',v,'มล.',...NUT.map(()=>null),'กรอกเอง',''])}
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+L.map(r=>r.map(q).join(',')).join('\r\n')],{type:'text/csv'}));a.download='kinkhao-'+dk(Date.now())+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
 
 /* คลังอาหารและที่มา */
@@ -330,12 +363,14 @@ ${Object.entries(SOURCES).filter(([k])=>!['AI','ME'].includes(k)).map(([k,s])=>`
 <p>น้ำมัน กะทิ และน้ำตาลมองจากรูปไม่เห็น ตัวเลขจริงอาจสูงกว่านี้</p>
 <h3>สิ่งที่แก้จากต้นทาง</h3><p>คาร์โบไฮเดรตของก๋วยเตี๋ยวเส้นหมี่เนื้อรวมน้ำตกในรายงานพิมพ์ไว้ 334.0 กรัม ซึ่งมากเกินน้ำหนักชามจะเป็นไปได้ แอปใช้ 33.4 กรัม ตามที่คำนวณย้อนจากพลังงาน และเว้นโซเดียมของแกงเลียงกับน้ำพริก 2 รายการที่ค่าในตารางไม่ชัดเจน</p>
 <p class="small">ต้นแบบเพื่อการศึกษา ยังไม่ผ่านการตรวจโดยนักกำหนดอาหาร ไม่ใช้วินิจฉัย คำนวณยา หรือแทนคำแนะนำของแพทย์ บันทึกมื้ออาหารเก็บในเครื่องนี้เท่านั้น ผู้สร้าง: Witsanukorn Oya</p>`;
-function go(t){for(const s of['scan','day','lib','ref'])$(s).hidden=s!==t;document.querySelectorAll('nav [data-t]').forEach(b=>b.dataset.t===t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+function go(t){if(t==='day'&&editT){meal=null;resetPlate()}for(const s of['scan','day','lib','ref'])$(s).hidden=s!==t;document.querySelectorAll('nav [data-t]').forEach(b=>b.dataset.t===t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
   if(t!=='scan'&&stream){stopCam();$('hello').hidden=false;label('เปิดกล้อง')}if(t==='day')drawDay();if(t==='lib')drawLib();scrollTo(0,0)}
 /* เข้าหน้าถ่ายจานแล้วเปิดกล้องให้เลย ถ้ายังไม่มีอะไรค้างในจาน */
 function openScan(){go('scan');if(!items.length&&!photo&&!stream)cam()}
 document.querySelectorAll('nav [data-t]').forEach(b=>b.onclick=()=>{if(b.dataset.t!=='scan')go(b.dataset.t);else{if($('scan').hidden&&!items.length)meal=null;openScan()}});
 go('day');
+/* เปิดค้างข้ามคืน: กลับมาแล้วให้ตรงกับวันจริง */
+let lastDay=dk(Date.now());document.addEventListener('visibilitychange',()=>{const t=dk(Date.now());if(!document.hidden&&t!==lastDay){lastDay=t;if(!$('day').hidden)drawDay()}});
 </script>
 </body>
 </html>
