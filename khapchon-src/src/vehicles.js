@@ -44,9 +44,9 @@ function sedan(){const ar=[-1.32,1.38],W=1.8,top=curve([[-2.22,.5],[-2.24,.86],[
 function sport(){const ar=[-1.25,1.35],W=1.92,top=curve([[-2.1,.45],[-2.14,.8],[-1.9,.95],[-1.25,.93],[-.3,.82],[.7,.8],[1.35,.78],[1.95,.6],[2.2,.4]],4);const c=car({W,top,bot:.17,ar,r:.35,front:2.2,back:-2.17,hy:.55,ty:.76,py:.42,cab:{y0:.82,y1:1.17,p:[-1.7,-.62,.12,1.02]}});c.Rr.push(box(1.6,.04,.3,0,1.1,-1.95,'#17191b',-.08));for(const s of[-1,1])c.Rr.push(box(.05,.18,.16,s*.62,1.0,-1.93,'#17191b'),cyl(.06,.06,.1,s*.35,.3,-2.14,'#9da1a5',Math.PI/2),box(.03,.2,.5,s*.95,.62,-.55,'#0e1012'));return out(c,{wheels:wh4(W,ar,.35),wr:.35,ww:.28,len:4.4,wid:1.95})}
 function pickBase(rear){const ar=[-1.62,1.58],W=1.86,top=[[-2.62,.55],[-2.64,1.06],[-1.0,1.08],[-.9,1.08],...curve([[.1,1.06],[1.15,1.05],[1.9,1.0],[2.42,.88],[2.56,.6]],4)];const c=car({W,top,bot:.38,ar,r:.4,front:2.57,back:-2.66,hy:.82,ty:.88,py:.62,cab:{y0:1.06,y1:1.68,p:[-1.0,-.82,.42,1.18],b:.05}});rear(c,W);return out(c,{wheels:wh4(W,ar,.4),wr:.4,ww:.26,len:5.25,wid:1.9})}
 const pickup=()=>pickBase(c=>{c.Rr.push(box(1.5,.03,1.5,0,1.085,-1.85,'#1d1f21'),box(1.3,.06,.06,0,1.5,-1.12,'#1c1e20'));for(const s of[-1,1])c.Rr.push(box(.06,.46,.06,s*.6,1.3,-1.12,'#1c1e20'))});
-const songthaew=()=>pickBase(c=>{const y=2.02;c.P.push(box(1.86,.1,2.2,0,y,-1.86,'#fff'),box(1.7,.08,2.0,0,y+.08,-1.86,'#fff'));c.Rr.push(box(1.5,.03,1.7,0,1.085,-1.85,'#2b2d30'));
+const songthaew=pax=>pickBase(c=>{const y=2.02;c.P.push(box(1.86,.1,2.2,0,y,-1.86,'#fff'),box(1.7,.08,2.0,0,y+.08,-1.86,'#fff'));c.Rr.push(box(1.5,.03,1.7,0,1.085,-1.85,'#2b2d30'));
  for(const s of[-1,1]){c.Rr.push(box(.42,.09,1.7,s*.56,1.28,-1.88,'#8c2f2a'),box(.06,.34,1.7,s*.8,1.5,-1.88,'#8c2f2a'));for(const z of[-2.85,-2.2,-1.55,-.92])c.Rr.push(cyl(.02,.02,.95,s*.86,1.55,z,'#cfd3d6'));c.Rr.push(box(.02,.02,1.95,s*.86,1.76,-1.88,'#cfd3d6'));
-  const sk=['#a9745a','#8f5f47','#b98468'],sh=['#e8e2d2','#3e7cab','#d2a13a'];for(let i=0;i<(s>0?3:2);i++){const z=-2.45+i*.56;c.Rr.push(ball(.12,s*.52,1.86-.08,z,sk[i]),ball(.125,s*.54,1.82,z-.01,'#1b1714',1,.8,1),box(.3,.42,.3,s*.56,1.52,z,sh[(i+(s>0))%3]),box(.34,.14,.26,s*.34,1.36,z,'#33405a'))}}
+  const sk=['#a9745a','#8f5f47','#b98468'],sh=['#e8e2d2','#3e7cab','#d2a13a'];for(let i=0;i<(pax?s>0?3:2:0);i++){const z=-2.45+i*.56;c.Rr.push(ball(.12,s*.52,1.86-.08,z,sk[i]),ball(.125,s*.54,1.82,z-.01,'#1b1714',1,.8,1),box(.3,.42,.3,s*.56,1.52,z,sh[(i+(s>0))%3]),box(.34,.14,.26,s*.34,1.36,z,'#33405a'))}}
  c.Rr.push(box(1.3,.05,.34,0,.5,-2.85,'#3b3e41'),box(1.4,.2,.05,0,y+.22,-.8,'#f2c230'),box(.03,.03,.5,.4,2.1,-2.9,'#ccc'))});
 function van(){const ar=[-1.5,1.72],W=1.92,top=[[-2.58,.55],[-2.62,1.25],[-.9,1.25],...curve([[.9,1.24],[1.5,1.2],[2.1,1.05],[2.5,.8],[2.56,.55]],4)];const c=car({W,top,ar,r:.36,front:2.56,back:-2.63,hy:.78,ty:1.05,py:.62,cab:{y0:1.24,y1:2.1,p:[-2.56,-2.45,1.05,1.98],b:-.35,b2:.62}});
  // ปิดกระจกหลังด้วยผนังทึบ
@@ -62,21 +62,25 @@ function moto(){const P=[],R=[],L=[],S=(z0,y0,z1,y1,r,c,x=0)=>{const d=Math.hypo
  const sk='#a8745a',sh='#2f6fa5';R.push(box(.36,.54,.24,0,1.22,-.2,sh,.28),ball(.2,0,1.0,-.28,'#2c3038',1,.8,1));for(const s of[-1,1]){R.push(S(-.18,1.4,.14,1.16,.055,sh,s*.22),S(.14,1.16,.46,1.08,.045,sk,s*.26),S(-.25,.95,.18,.82,.085,'#2c3038',s*.15),S(.18,.82,-.02,.42,.065,'#2c3038',s*.17),box(.1,.08,.26,s*.17,.37,.04,'#1b1b1d'))}
  P.push(ball(.165,0,1.66,-.06,'#fff',1,1.03,1.12,16));R.push(ball(.15,0,1.66,-.005,'#0e1418',1,.55,1.05,14));
  return{paint:mergeGeometries(P),rest:mergeGeometries(R),lamp:mergeGeometries(L),wheels:[[0,.31,.76],[0,.31,-.66]],wr:.31,ww:.12,len:2,wid:.8,moto:1}}
-export const KIND={sedan:sedan(),pickup:pickup(),songthaew:songthaew(),moto:moto(),ambulance:van(),sport:sport(),bus:bus()};
+export const KIND={sedan:sedan(),pickup:pickup(),songthaew:songthaew(1),songthaewP:songthaew(0),moto:moto(),ambulance:van(),sport:sport(),bus:bus()};
 const wcache={};
 export const wheelGeo=k=>wcache[k.wr+'|'+k.ww]??=wheel(k.wr,k.ww,k.moto?'#d0a93a':'#c9ccd0');
 // รวมล้อเข้าไปกับชิ้นส่วนอื่น ใช้กับรถในการจราจร
 export const npcRest=k=>mergeGeometries([k.rest,...k.wheels.map(([x,y,z])=>{const g=wheel(k.wr,k.ww,'',10);g.translate(x,y,z);return g})]);
 export const PLAY=[
- {id:'songthaew',name:'สองแถว',note:'นั่งได้เยอะ ค่าโดยสารคูณ 1.4',color:'#c8281f',acc:4.2,top:31,grip:6.5,fare:1.4},
- {id:'sedan',name:'เก๋ง',note:'ขับง่าย สมดุลทุกด้าน',color:'#f0efe9',acc:5,top:42,grip:8,fare:1.1},
- {id:'moto',name:'มอเตอร์ไซค์',note:'ตัวเล็ก ซอกแซกรถติดได้',color:'#e2571c',acc:6.5,top:36,grip:7.5,fare:.9},
+ {id:'songthaew',name:'สองแถว',note:'จอดรับคนโบกริมทาง นั่งพร้อมกันได้ 6 คน',color:'#c8281f',acc:4.2,top:31,grip:6.5,fare:1.4},
+ {id:'sedan',name:'เก๋ง',note:'รับงานเรียกรถ หรือรับคนโบกริมทาง ขับนุ่มได้ดาวเต็ม',color:'#f0efe9',acc:5,top:42,grip:8,fare:1.1},
+ {id:'moto',name:'วินมอเตอร์ไซค์',note:'งานสั้น ซอกแซกรถติดได้ ส่งไวได้ทิป',color:'#e2571c',acc:6.5,top:36,grip:7.5,fare:.9},
  {id:'ambulance',name:'รถพยาบาล',note:'รับผู้ป่วยส่ง รพ.ชลบุรี ให้ทันเวลา',color:'#f7f7f4',acc:5.4,top:42,grip:7.5,fare:1.6},
- {id:'pickup',name:'กระบะ',note:'ลุยทรายและไหล่ทางได้ดี',color:'#3b6f8c',acc:4.8,top:38,grip:7.2,fare:1.15,off:1},
+ {id:'pickup',name:'กระบะ',note:'ขนข้าวหลาม อาหารทะเล และครกหินไปส่ง',color:'#3b6f8c',acc:4.8,top:38,grip:7.2,fare:1.15,off:1},
  {id:'sport',name:'สปอร์ต',note:'เร็วที่สุด แต่เสียแต้มง่าย',color:'#f0a800',acc:9.5,top:64,grip:10.5,fare:1.2}];
 export const restMat=new T.MeshStandardMaterial({vertexColors:true,roughness:.36,metalness:.15});
 export const lampMat=new T.MeshBasicMaterial({vertexColors:true});
-export function makePlayer(p){const k=KIND[p.id],g=new T.Group(),b=new T.Group();g.add(b);
+// คน: ยืน (โบกรถ) หรือนั่ง
+export const LOOK=[['#a9745a','#e5392f','#2b3550',0],['#b98468','#f0c93a','#5a3d6b',1],['#8f5f47','#3e7cab','#3a3a3c',0],['#c08a6c','#e88fb0','#28465a',1],['#a06b50','#f4f1e8','#6b4a2e',0],['#b47c5e','#4f9a6a','#2e2f45',1]];
+export function person([sk,sh,pt,lady]){const P=[ball(.13,0,1.6,0,sk),ball(.142,0,1.65,-.02,'#1c1714',1,.85,1),box(.38,.56,.23,0,1.2,0,sh),box(.15,.85,.18,.1,.45,0,pt),box(.15,.85,.18,-.1,.45,0,pt),box(.16,.08,.27,.1,.05,.04,'#222'),box(.16,.08,.27,-.1,.05,.04,'#222'),cyl(.045,.045,.55,-.24,1.2,0,sk,0,-.1)];if(lady)P.push(box(.25,.34,.1,0,1.5,-.11,'#1c1714'),box(.5,.3,.3,0,.84,0,pt));const arm=mergeGeometries([cyl(.05,.045,.34,0,.17,0,sh,0,0,8),cyl(.042,.04,.34,0,.48,0,sk,0,0,8),ball(.055,0,.67,0,sk)]);return{body:mergeGeometries(P),arm}}
+export const seated=([sk,sh,pt],hel)=>mergeGeometries([box(.32,.46,.24,0,.3,0,sh),ball(.12,0,.66,.01,sk),ball(hel?.16:.128,0,hel?.7:.69,-.01,hel||'#1c1714',1,hel?1:.8,1.05),box(.34,.14,.42,0,.07,.18,pt),box(.3,.4,.13,0,-.14,.36,pt)]);
+export function makePlayer(p){const k=KIND[p.id=='songthaew'?'songthaewP':p.id],g=new T.Group(),b=new T.Group();g.add(b);
  const pm=new T.MeshPhysicalMaterial({color:p.color,roughness:.32,metalness:.28,clearcoat:1,clearcoatRoughness:.06,vertexColors:true});
  const lm=new T.MeshBasicMaterial({vertexColors:true,toneMapped:false});
  for(const[q,m]of[[k.paint,pm],[k.rest,restMat],[k.lamp,lm]]){const o=new T.Mesh(q,m);o.castShadow=m!==lm;b.add(o)}
@@ -84,4 +88,9 @@ export function makePlayer(p){const k=KIND[p.id],g=new T.Group(),b=new T.Group()
  if(p.id=='songthaew'){const t=new T.Mesh(new T.PlaneGeometry(1.35,.2),new T.MeshBasicMaterial({map:textTex('บางแสน – ชลบุรี',512,76,'#f2c230','#7a1410')}));t.position.set(0,2.24,-.77);b.add(t)}
  let sir=null;if(k.siren){sir=[-1,1].map(s=>{const m=new T.Mesh(new T.BoxGeometry(.52,.13,.24),new T.MeshBasicMaterial({color:s>0?'#ff2020':'#2050ff',toneMapped:false}));m.position.set(s*.34,2.29,.55);b.add(m);return m})}
  const wg=wheelGeo(k),wheels=k.wheels.map(([x,y,z],i)=>{const o=new T.Group(),m=new T.Mesh(wg,restMat);m.castShadow=true;o.add(m);o.position.set(x,y,z);g.add(o);return{o,m,front:z>0}});
- return{g,b,wheels,k,lm,sir,pm}}
+ // ผู้โดยสารและของที่เห็นจริงบนรถ
+ const load=[];const addL=(q,x,y,z,ry=0)=>{const m=new T.Mesh(q,restMat);m.castShadow=true;m.position.set(x,y,z);m.rotation.y=ry;m.visible=false;b.add(m);load.push(m)};
+ if(p.id=='songthaew')for(let i=0;i<6;i++){const s=i%2?1:-1;addL(seated(LOOK[i]),s*.56,1.32,-2.45+(i>>1)*.58,-s*Math.PI/2)}
+ if(p.id=='moto'){addL(seated(LOOK[3],'#f2f2ee'),0,.92,-.62);const v=new T.Mesh(mergeGeometries([box(.385,.44,.275,0,1.24,-.19,'#f2711c',.28),box(.39,.05,.28,0,1.2,-.2,'#f6f3e6',.28)]),restMat);v.castShadow=true;b.add(v)}
+ if(p.id=='pickup')addL(mergeGeometries([box(.62,.42,.5,-.36,1.33,-1.5,'#b48a55'),box(.55,.36,.5,.36,1.3,-1.45,'#9c7444'),box(.6,.34,.46,-.3,1.28,-2.15,'#3e7cab'),...Array.from({length:9},(_,i)=>cyl(.05,.05,.9,.14+(i%3)*.11,1.16+(i/3|0)*.1,-2.1,i%2?'#8a7a45':'#a58e57',Math.PI/2,0,7))]),0,0,0);
+ return{g,b,wheels,k,lm,sir,pm,load}}
