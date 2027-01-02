@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>จูนลำโพง</title>
+<meta name="claude:search" content="เว็บแอปภาษาไทยสำหรับวัดเสียงลำโพงทำเอง แล้วคำนวณค่า EQ ให้ตั้งกับแอมป์ได้ทุกแบบ ผู้ใช้เปิด pink noise วัดด้วยไมค์หรือไฟล์อัด เห็นกราฟความถี่ เทียบเกณฑ์ EBU และได้ค่าที่ควรปรับ หน้าตาล้ำสมัย วงแหวนสเปกตรัมเรืองแสงไล่สีแดงถึงฟ้า มีโหมดมืดและสว่าง คล้าย auto EQ, room correction, RTA, speaker tuner">
+<meta name="description" content="วัดเสียงลำโพงด้วยไมค์ แล้วบอกค่า EQ ที่ตั้งกับแอมป์ตัวไหนก็ได้">
+<meta name="theme-color" content="#08090b">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
+<script>try{const t=localStorage.getItem('junlamphong-theme');if(t)document.documentElement.dataset.theme=t}catch{}</script>
+<style>
+@font-face{font-family:Kanit;font-weight:700;font-display:swap;src:url(kanit-thai-700-normal.woff2) format("woff2");unicode-range:U+0E00-0E7F,U+200C-200D,U+25CC}
+@font-face{font-family:Kanit;font-weight:700;font-display:swap;src:url(kanit-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:Anuphan;font-weight:100 700;font-display:swap;src:url(anuphan-latin-wght-normal.woff2) format("woff2")}
+@font-face{font-family:Anuphan;font-weight:100 700;font-display:swap;src:url(anuphan-thai-wght-normal.woff2) format("woff2");unicode-range:U+0E00-0E7F,U+200C-200D,U+25CC}
+:root{color-scheme:dark;--bg:#08090b;--ink:#f1f4f3;--dim:#a3adaa;--line:#262b2d;--pane:#101315;--up:#181c1f;--c0:#ff4d2e;--c1:#ffbe3d;--c2:#3df0a8;--c3:#4cc9ff;--btn:#f1f4f3;--btnk:#08090b;--glow:1}
+@media(prefers-color-scheme:light){:root:not([data-theme=dark]){color-scheme:light;--bg:#f2f5f4;--ink:#101416;--dim:#54605d;--line:#d3dbd8;--pane:#fff;--up:#e8edeb;--c0:#e03a14;--c1:#c98600;--c2:#00a06d;--c3:#0083c9;--btn:#101416;--btnk:#fff;--glow:.55}}
+:root[data-theme=light]{color-scheme:light;--bg:#f2f5f4;--ink:#101416;--dim:#54605d;--line:#d3dbd8;--pane:#fff;--up:#e8edeb;--c0:#e03a14;--c1:#c98600;--c2:#00a06d;--c3:#0083c9;--btn:#101416;--btnk:#fff;--glow:.55}
+*{box-sizing:border-box;min-width:0}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.6 Anuphan,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Kanit,Anuphan,sans-serif;font-weight:700;line-height:1.25;margin:0}h2{font-size:clamp(24px,4vw,32px)}h3{font-size:18px}p{margin:0;max-width:66ch}a{color:inherit;text-underline-offset:3px}
+.in{max-width:1180px;margin:auto;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+section{padding-block:clamp(28px,5vw,56px)}
+button,select,input{font:inherit;color:inherit}button{cursor:pointer}
+.b,select,input[type=text]{min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--up);padding:8px 16px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:border-color .2s,box-shadow .2s;max-width:100%}
+.b:hover,select:hover{border-color:var(--c3)}.b.main{background:var(--btn);color:var(--btnk);border-color:var(--btn);box-shadow:0 0 calc(26px*var(--glow)) color-mix(in srgb,var(--c3) 45%,transparent)}.b:disabled{opacity:.45;cursor:default;box-shadow:none}
+input[type=text]{justify-content:flex-start;font-weight:400}input[type=file]{position:absolute;opacity:0;width:1px;height:1px}input[type=file]:focus-visible+.b,:focus-visible{outline:2px solid var(--c3);outline-offset:3px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.dim{color:var(--dim);font-size:15px}[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+.bar{display:flex;align-items:center;gap:10px;padding-block:calc(12px + env(safe-area-inset-top)) 6px}.bar h1{font-size:24px;margin-right:auto;white-space:nowrap}
+#theme{width:88px;height:44px;border-radius:22px;border:1px solid var(--line);background:var(--up);position:relative;padding:0;flex:none}
+#theme::before{content:"";position:absolute;top:4px;left:4px;width:40px;height:34px;border-radius:17px;background:var(--btn);transition:transform .25s;box-shadow:0 0 calc(18px*var(--glow)) var(--c1)}#theme[aria-checked=false]::before{transform:translateX(38px)}
+#theme svg{position:absolute;top:12px;width:18px;height:18px;fill:none;stroke:var(--dim);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#theme svg:first-child{left:15px}#theme svg:last-child{right:15px}#theme[aria-checked=true] svg:first-child,#theme[aria-checked=false] svg:last-child{stroke:var(--btnk)}
+.hero{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:clamp(16px,3vw,40px);align-items:center;padding-block:8px 24px}
+.orb{position:relative;width:min(100%,400px);aspect-ratio:1;margin:auto}.orb canvas{position:absolute;inset:0;width:100%;height:100%}
+#mic{position:absolute;inset:29%;border-radius:50%;border:0;background:radial-gradient(circle at 50% 35%,var(--up),var(--pane));box-shadow:inset 0 0 0 1px var(--line),0 0 calc(50px*var(--glow)) color-mix(in srgb,var(--c2) 22%,transparent);font:700 clamp(20px,5vw,25px)/1.25 Kanit,Anuphan,sans-serif;display:grid;place-content:center;gap:2px}
+#mic small{font:500 14px/1.35 Anuphan,sans-serif;color:var(--dim)}#mic:hover{box-shadow:inset 0 0 0 1px var(--c2),0 0 calc(60px*var(--glow)) color-mix(in srgb,var(--c2) 45%,transparent)}
+.scr{display:grid;gap:10px}#chart{display:block;width:100%;height:clamp(250px,36vw,370px)}
+.key{display:flex;flex-wrap:wrap;gap:2px 18px;font-size:14px;color:var(--dim)}.key span::before{content:"";display:inline-block;width:24px;height:4px;border-radius:2px;background:var(--k);vertical-align:middle;margin-right:7px}
+.fig{display:flex;flex-wrap:wrap;gap:6px 30px}.fig div{font-size:14px;color:var(--dim)}.fig b{display:block;font:700 clamp(24px,4vw,32px)/1.2 Kanit,sans-serif;color:var(--ink);white-space:nowrap}
+#msg{min-height:26px;text-align:center;max-width:44ch;margin:0 auto;font-weight:500}#msg.bad{color:var(--c0)}
+@media(max-width:800px){.fig{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.fig b{font-size:23px}.fig div{line-height:1.4}.hero{grid-template-columns:minmax(0,1fr)}.orb{width:min(88%,330px)}}
+</style>
+<div class="in">
+<header class="bar"><h1>จูนลำโพง</h1><button id="theme" role="switch" aria-label="โหมดมืด"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4 7 7 0 0 0 20 14.5z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6 19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></svg></button></header>
+<main class="hero">
+<div><div class="orb"><canvas id="orb" aria-hidden="true"></canvas><button id="mic">เริ่มวัด<small>ด้วยไมค์</small></button></div>
+<p id="msg" role="status">วัดเสียงลำโพง แล้วได้ค่า EQ สำหรับแอมป์ทุกตัว</p></div>
+<div class="scr">
+<div class="fig"><div><b id="s1"></b>ย่านที่ผ่านเกณฑ์ EBU</div><div><b id="s2"></b>เพี้ยนจากเป้าหมาย</div><div><b id="s3"></b><span id="s3n">คาดว่าหลังปรับ</span></div></div>
+<svg id="chart" role="img" aria-label="กราฟการตอบสนองความถี่ของลำโพง"></svg>
+<div class="key"><span style="--k:linear-gradient(90deg,var(--c0),var(--c1),var(--c2),var(--c3))">ที่วัดได้</span><span style="--k:repeating-linear-gradient(90deg,var(--dim) 0 5px,transparent 5px 9px)">เป้าหมาย</span><span style="--k:var(--ink)">หลังปรับ</span><span style="--k:var(--up)">กรอบ EBU</span><span id="kprev" style="--k:var(--dim)" hidden>ครั้งก่อน</span></div>
+<p class="dim" id="demo"></p>
+</div></main></div>
+
+<style>
+.pane{background:var(--pane);border-block:1px solid var(--line)}
+.three{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:28px 36px;margin-top:20px}.three>div{display:grid;gap:12px;align-content:start}
+.ck{display:flex;gap:10px;align-items:center;min-height:44px}.ck input{width:22px;height:22px;accent-color:var(--c2);flex:none}label.f{display:grid;gap:4px;font-weight:500}
+summary{min-height:44px;padding-top:10px;cursor:pointer;font-weight:500}
+</style>
+<section class="pane"><div class="in"><h2>เตรียมวัด</h2><div class="three">
+<div><h3>ลำโพง</h3><div class="row"><select id="spk" aria-label="เลือกลำโพง"></select><button class="b" id="add">เพิ่ม</button><button class="b" id="ren">เปลี่ยนชื่อ</button></div>
+<form class="row" id="nameform" hidden><input type="text" id="nm" maxlength="40" aria-label="ชื่อลำโพง" placeholder="ชื่อลำโพง"><button class="b">บันทึก</button></form>
+<div class="row"><button class="b" id="undo">ลบผลวัดล่าสุด</button><button class="b" id="del">ลบลำโพงนี้</button></div></div>
+<div><h3>เสียงทดสอบ</h3><p class="dim">เปิดเบาก่อนแล้วค่อยเร่งเท่าระดับฟังปกติ แม่นที่สุดคือเปิดจากแฟลชไดรฟ์ USB หรือสาย AUX เพราะมือถือบางรุ่นลดคุณภาพบลูทูธเมื่อเปิดไมค์</p>
+<div class="row"><button class="b" id="play">เปิดเสียง</button><button class="b" id="wav">บันทึก WAV</button><select id="ch" aria-label="ช่องเสียง"><option value="both">สองข้าง</option><option value="L">เฉพาะซ้าย</option><option value="R">เฉพาะขวา</option></select></div></div>
+<div><h3>ตอนวัด</h3><p class="dim">ตั้งปุ่มโทนและ EQ ไว้กลาง วางไมค์ห่าง 0.5–1 เมตร ระดับหู แล้วขยับช้า ๆ เป็นวงกว้างราว 45 ซม. ตลอด 20 วินาที</p>
+<label class="ck"><input type="checkbox" id="self">ให้เครื่องนี้เปิดเสียงเอง</label><label class="ck" id="joinbox"><input type="checkbox" id="join">เฉลี่ยรวมกับจุดก่อนหน้า (วัดหลายตำแหน่ง)</label>
+<div class="row"><input type="file" id="rec" accept="audio/*,.m4a,.wav,.mp3,.aac"><label class="b" for="rec">ใช้ไฟล์ที่อัดไว้</label><input type="file" id="cal" accept=".txt,.cal,.frd,.csv"><label class="b" for="cal">ไฟล์คาลิเบรตไมค์</label><button class="b" id="calx" hidden>เลิกใช้</button></div><p class="dim" id="calmsg">ไฟล์อัด: เริ่มอัดตอนเงียบ 3 วินาที แล้วเปิดเสียงทดสอบ 20 วินาที</p></div>
+</div></div></section>
+
+<style>
+.pick{display:flex;flex-wrap:wrap;gap:8px;border:0;padding:0;margin:18px 0 0}.pick label{border:1px solid var(--line);border-radius:22px;padding:9px 18px;cursor:pointer;font-weight:600;min-height:44px;position:relative}.pick input{position:absolute;opacity:0}
+.pick label:has(:checked){background:var(--btn);color:var(--btnk);border-color:var(--btn);box-shadow:0 0 calc(24px*var(--glow)) color-mix(in srgb,var(--c1) 55%,transparent)}.pick label:has(:focus-visible){outline:2px solid var(--c3);outline-offset:3px}
+.opts{margin-top:18px;gap:14px 20px;align-items:end}.two{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);margin-top:28px}@media(max-width:800px){.two{grid-template-columns:minmax(0,1fr)}}
+.eq{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(30px,1fr);gap:4px;overflow-x:auto;padding:6px 0 10px;text-align:center;font-variant-numeric:tabular-nums}
+.eq b{font-size:15px}.eq small{font-size:13px;color:var(--dim)}.eq u{display:block;height:190px;position:relative;margin:4px 0;text-decoration:none;background:linear-gradient(var(--line),var(--line)) center/2px 100% no-repeat,linear-gradient(var(--dim),var(--dim)) center/16px 1px no-repeat}
+.eq i{position:absolute;left:calc(50% - 3px);width:6px;border-radius:3px;background:var(--h);box-shadow:0 0 calc(16px*var(--glow)) var(--h)}.eq s{position:absolute;left:calc(50% - 11px);width:22px;height:12px;margin-top:-6px;border-radius:6px;background:var(--btn);box-shadow:0 0 calc(14px*var(--glow)) var(--h)}
+.knobs{display:flex;flex-wrap:wrap;gap:18px 26px}.knobs div{width:142px;text-align:center}.knobs svg{width:142px;display:block;overflow:visible}.knobs b{display:block;font:700 22px/1.3 Kanit,sans-serif}
+.flt{display:grid;gap:0;font-variant-numeric:tabular-nums}.flt div{display:grid;grid-template-columns:14px 1fr 1fr 1fr;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.flt i{width:12px;height:12px;border-radius:50%;background:var(--h);box-shadow:0 0 calc(12px*var(--glow)) var(--h)}
+pre{background:var(--pane);border:1px solid var(--line);border-radius:12px;padding:14px;font:13px/1.6 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere;max-height:190px;overflow:auto;margin:0}
+ul{margin:0;padding-left:20px;display:grid;gap:9px}
+@media(max-width:600px){.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.opts select,.opts input{width:100%;padding-inline:10px}#cusbox{grid-column:1/-1}}
+</style>
+<section><div class="in"><h2>แอมป์ปรับอะไรได้บ้าง</h2>
+<fieldset class="pick" id="modes" aria-label="ชนิดแอมป์"></fieldset>
+<div class="row opts"><label class="f" id="bandbox">จำนวนแบนด์<select id="bands"><option value="5">5</option><option value="7">7</option><option value="10">10</option><option value="15">15</option><option value="31">31</option><option value="c">กำหนดเอง</option></select></label>
+<label class="f" id="cusbox">ความถี่ในแอปแอมป์ (Hz)<input type="text" id="cus"></label><label class="f">เสียงเป้าหมาย<select id="tgt"></select></label>
+<label class="f">ย่านที่ปรับ<select id="range"><option value="full">ทั้งย่าน (ไมค์ใกล้ลำโพง)</option><option value="low">ต่ำกว่า 300 Hz (วัดจุดนั่งฟัง)</option></select></label>
+<label class="f">เร่งได้ไม่เกิน<select id="maxb"><option value="0">ลดอย่างเดียว</option><option value="3">3 dB</option><option value="6">6 dB</option></select></label></div>
+<div class="two"><div><h3>ค่าที่ต้องตั้ง</h3><p class="dim" id="rn" style="margin:2px 0 14px"></p><div id="out"></div>
+<div class="row" style="margin-top:18px"><button class="b main" id="done">ตั้งแล้ว วัดซ้ำ</button><button class="b" id="copy">คัดลอกค่า</button></div><p class="dim" id="dmsg" role="status" style="margin-top:8px"></p></div>
+<div><h3 style="margin-bottom:12px">สิ่งที่พบ</h3><ul id="find"></ul></div></div></div></section>
+
+<section class="pane"><div class="in three" style="margin-top:0">
+<div><h2>ฟังเทียบ</h2><p>เปิดเพลงในเครื่องผ่านลำโพงที่วัด แล้วสลับฟังก่อนกับหลังปรับ ใช้ได้กับแอมป์ทุกตัว ถ้าตั้งค่าที่แอมป์แล้วให้ปิด EQ ตรงนี้</p><div class="row"><input type="file" id="song" accept="audio/*"><label class="b" for="song">เลือกเพลง</label><button class="b" id="ab" aria-pressed="true" disabled>EQ เปิดอยู่</button></div><audio id="aud" controls hidden style="width:100%"></audio></div>
+<div><h2>EQ แก้ไม่ได้</h2><ul><li>หลุมแคบจากขั้วสลับหรือเสียงสะท้อน ลองสลับขั้วซับหรือย้ายที่วาง</li><li>เบสที่ต่ำกว่าตู้ทำได้ ฝืนเร่งแล้วดอกพังได้</li><li>ตู้รั่ว ตู้สั่น เสียงแตก ไฟเลี้ยงไม่พอ</li></ul></div>
+</div></section>
+
+<style>
+.ref{display:grid;margin-top:16px}.ref div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:4px 32px;padding:16px 0;border-top:1px solid var(--line)}.ref a{font-weight:600}@media(max-width:700px){.ref div{grid-template-columns:minmax(0,1fr)}}
+#tests{list-style:none;padding:0;margin-top:14px;columns:2 320px;column-gap:40px;display:block}#tests li{break-inside:avoid;padding:5px 0 5px 24px;position:relative}#tests li::before{content:"";position:absolute;left:2px;top:13px;width:10px;height:10px;border-radius:50%;background:var(--c2);box-shadow:0 0 calc(12px*var(--glow)) var(--c2)}#tests .no::before{background:var(--c0);border-radius:2px}
+footer{padding:20px 0 calc(28px + env(safe-area-inset-bottom));color:var(--dim);font-size:14px}
+</style>
+<section><div class="in"><h2>หลักสากลที่แอปใช้</h2><div class="ref">
+<div><a href="https://www.itu.int/dms_pubrec/itu-r/rec/bs/R-REC-BS.1116-3-201502-I!!PDF-E.pdf">ITU-R BS.1116-3</a><p>วัดด้วย pink noise ราย 1/3 ออกเทฟ 50 Hz ถึง 16 kHz ที่จุดฟัง และให้ซ้ายขวาต่างกันไม่เกิน 2 dB แอปใช้เสียงและช่วงเดียวกัน เลือกวัดทีละข้างแล้วเทียบให้</p></div>
+<div><a href="https://tech.ebu.ch/files/live/sites/tech/files/shared/techreview/trev_274-hoeg.pdf">EBU Tech 3276</a><p>กรอบ ±3 dB เทียบกับค่าเฉลี่ย 200 Hz ถึง 4 kHz ขอบล่างลาดลง 1 dB ต่อออกเทฟเหนือ 2 kHz แอปนับว่าผ่านกี่ย่านจาก 26 เกณฑ์นี้ทำมาสำหรับห้องฟังงานวิทยุโทรทัศน์ ใช้ที่นี่เป็นไม้บรรทัดเทียบ ไม่ใช่การรับรอง</p></div>
+<div><a href="https://linkwitzlab.com/Toole-Room%20calibration.pdf">Toole, J. Audio Eng. Soc. 2015</a><p>ต่ำกว่าราว 300 Hz ห้องมีผลมาก EQ ช่วยได้ สูงกว่านั้นขึ้นกับตัวลำโพง และหลุมจากเสียงหักล้างแก้ด้วย EQ ไม่ได้ แอปจึงมีโหมดปรับเฉพาะต่ำกว่า 300 Hz เกลี่ยย่านสูงให้กว้าง และไม่เร่งหลุมแคบ</p></div>
+<div><a href="https://aes2.org/publications/elibrary-page/?id=17042">Olive, Welti, McMullin, AES 2013</a> <p>คนฟังเฉลี่ยชอบเบสมากกว่าเสียงเรียบ แต่รสนิยมต่างกันมาก แอปจึงให้เลือกเป้าหมายได้ ตัวเลข +6.6 และ −2.4 dB กับเส้น B&amp;K 1974 มาจาก<a href="https://archimago.blogspot.com/2026/07/room-target-curves-then-now-and-options.html">บทความที่อ่านค่าจากงานต้นฉบับ</a> จึงเป็นค่าประมาณ</p></div>
+<div><a href="https://www.roomeqwizard.com/help/help/html/eqwindow.html">Room EQ Wizard</a><p>ไม่ใส่ EQ เลยจุดที่ลำโพงตกเอง จำกัดแรงเร่งรวม และจำกัด Q ในย่านสูง แอปใช้กติกาเดียวกัน</p></div>
+<div><a href="https://www.htguide.com/forum/articles/do-it-yourself-diy/933194-how-to-measure-with-rew-for-room-eq">วิธีขยับไมค์ (moving mic)</a><p>ขยับไมค์เป็นวงราว 45 ซม. แล้วเฉลี่ยอย่างน้อย 30 เฟรม แอปวัด 20 วินาที ได้มากกว่า 50 เฟรม</p></div>
+<div><a href="https://acousticstoday.org/issues/2017AT/2017Summer/files/basic-html/page14.html">Acoustics Today 2017</a><p>iPhone รุ่นเก่าก่อน iOS 6 ตัดเสียงต่ำ วัดใต้ 200 Hz แทบไม่ได้ ไมค์มือถือจึงใช้เทียบก่อนกับหลังได้ดีกว่าอ่านค่าจริง ถ้าต้องการแม่นให้ใช้ไมค์วัดเสียงพร้อมไฟล์คาลิเบรต</p></div>
+</div>
+<div class="row" style="margin-top:28px"><h2 style="margin-right:auto">ตรวจระบบ</h2><button class="b" id="test">เริ่มตรวจ</button></div><p id="tsum" class="dim" role="status">ทดสอบตัวคำนวณ 20 ข้อกับลำโพงจำลองที่รู้คำตอบ</p><ul id="tests"></ul>
+<footer>เสียงและผลวัดอยู่ในเครื่องนี้เท่านั้น ไม่มีการส่งออก<br>สร้างโดย Witsanukorn Oya</footer></div></section>
+<script src="core.js"></script><script src="selftest.js"></script><script src="ui.js"></script>
+</body></html>
