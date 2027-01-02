@@ -30,6 +30,8 @@ input[type=text]{justify-content:flex-start;font-weight:400}input[type=file]{pos
 
 <style>
 .bar{display:flex;align-items:center;gap:10px;padding-block:calc(12px + env(safe-area-inset-top)) 6px}.bar h1{font-size:24px;margin-right:auto;white-space:nowrap}
+#nav{display:flex;gap:4px}#nav a{display:flex;align-items:center;gap:7px;min-height:44px;padding:0 16px;border-radius:22px;text-decoration:none;font-weight:600;color:var(--dim)}#nav a[aria-current]{color:var(--ink);background:var(--up);box-shadow:0 0 calc(22px*var(--glow)) color-mix(in srgb,var(--c2) 30%,transparent)}#nav svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:800px){#nav{position:fixed;z-index:9;left:0;right:0;bottom:0;background:var(--pane);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom));gap:0}#nav a{flex:1;flex-direction:column;justify-content:center;gap:1px;padding:5px 0;font-size:13px;line-height:1.3;border-radius:14px}body{padding-bottom:calc(72px + env(safe-area-inset-bottom))}}
 #theme{width:88px;height:44px;border-radius:22px;border:1px solid var(--line);background:var(--up);position:relative;padding:0;flex:none}
 #theme::before{content:"";position:absolute;top:4px;left:4px;width:40px;height:34px;border-radius:17px;background:var(--btn);transition:transform .25s;box-shadow:0 0 calc(18px*var(--glow)) var(--c1)}#theme[aria-checked=false]::before{transform:translateX(38px)}
 #theme svg{position:absolute;top:12px;width:18px;height:18px;fill:none;stroke:var(--dim);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#theme svg:first-child{left:15px}#theme svg:last-child{right:15px}#theme[aria-checked=true] svg:first-child,#theme[aria-checked=false] svg:last-child{stroke:var(--btnk)}
@@ -44,10 +46,11 @@ input[type=text]{justify-content:flex-start;font-weight:400}input[type=file]{pos
 @media(max-width:800px){.fig{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.fig b{font-size:23px}.fig div{line-height:1.4}.hero{grid-template-columns:minmax(0,1fr)}.orb{width:min(88%,330px)}}
 </style>
 <div class="in">
-<header class="bar"><h1>จูนลำโพง</h1><button id="theme" role="switch" aria-label="โหมดมืด"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4 7 7 0 0 0 20 14.5z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6 19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></svg></button></header>
+<header class="bar"><h1>จูนลำโพง</h1><nav id="nav" aria-label="เมนู"><a href="#measure"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg>วัด</a><a href="#studio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4v6M5 14v6M12 4v3M12 11v9M19 4v9M19 17v3M3 12h4M10 9h4M17 15h4"/></svg>สตูดิโอ</a><a href="#tools"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h3l3-8 5 16 3-8h4"/></svg>เครื่องมือ</a><a href="#about"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM9 9h6M9 13h6"/></svg>หลักการ</a></nav><button id="theme" role="switch" aria-label="โหมดมืด"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4 7 7 0 0 0 20 14.5z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6 19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></svg></button></header></div>
+<div class="view" id="v-measure"><div class="in">
 <main class="hero">
 <div><div class="orb"><canvas id="orb" aria-hidden="true"></canvas><button id="mic">เริ่มวัด<small>ด้วยไมค์</small></button></div>
-<p id="msg" role="status">วัดเสียงลำโพง แล้วได้ค่า EQ สำหรับแอมป์ทุกตัว</p></div>
+<p id="msg" role="status">วัดเสียงลำโพง แล้วได้ค่า EQ สำหรับแอมป์ทุกตัว</p><p style="text-align:center;margin:10px auto 0"><button class="b main" id="hear" hidden>เปิดเสียงทดสอบจากเครื่องนี้</button></p></div>
 <div class="scr">
 <div class="fig"><div><b id="s1"></b>ย่านที่ผ่านเกณฑ์ EBU</div><div><b id="s2"></b>เพี้ยนจากเป้าหมาย</div><div><b id="s3"></b><span id="s3n">คาดว่าหลังปรับ</span></div></div>
 <svg id="chart" role="img" aria-label="กราฟการตอบสนองความถี่ของลำโพง"></svg>
@@ -95,17 +98,68 @@ ul{margin:0;padding-left:20px;display:grid;gap:9px}
 <div class="row" style="margin-top:18px"><button class="b main" id="done">ตั้งแล้ว วัดซ้ำ</button><button class="b" id="copy">คัดลอกค่า</button></div><p class="dim" id="dmsg" role="status" style="margin-top:8px"></p></div>
 <div><h3 style="margin-bottom:12px">สิ่งที่พบ</h3><ul id="find"></ul></div></div></div></section>
 
-<section class="pane"><div class="in three" style="margin-top:0">
-<div><h2>ฟังเทียบ</h2><p>เปิดเพลงในเครื่องผ่านลำโพงที่วัด แล้วสลับฟังก่อนกับหลังปรับ ใช้ได้กับแอมป์ทุกตัว ถ้าตั้งค่าที่แอมป์แล้วให้ปิด EQ ตรงนี้</p><div class="row"><input type="file" id="song" accept="audio/*"><label class="b" for="song">เลือกเพลง</label><button class="b" id="ab" aria-pressed="true" disabled>EQ เปิดอยู่</button></div><audio id="aud" controls hidden style="width:100%"></audio></div>
-<div><h2>EQ แก้ไม่ได้</h2><ul><li>หลุมแคบจากขั้วสลับหรือเสียงสะท้อน ลองสลับขั้วซับหรือย้ายที่วาง</li><li>เบสที่ต่ำกว่าตู้ทำได้ ฝืนเร่งแล้วดอกพังได้</li><li>ตู้รั่ว ตู้สั่น เสียงแตก ไฟเลี้ยงไม่พอ</li></ul></div>
-</div></section>
+</div>
 
+<style>
+.scard{background:var(--pane);border:1px solid var(--line);border-radius:18px;padding:clamp(14px,2.4vw,22px)}
+.sgrid{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:16px;padding-block:10px 40px;align-items:start}.sgrid>div{display:grid;gap:16px}@media(max-width:900px){.sgrid{grid-template-columns:minmax(0,1fr)}}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:12px;background:var(--up);padding:3px}.seg button{border:0;background:none;min-height:44px;padding:4px 14px;border-radius:9px;font-weight:600;color:var(--dim)}.seg button[aria-pressed=true]{background:var(--btn);color:var(--btnk);box-shadow:0 0 calc(18px*var(--glow)) color-mix(in srgb,var(--c2) 50%,transparent)}
+.ib{width:44px;height:44px;padding:0;border-radius:12px;border:1px solid var(--line);background:var(--up);display:inline-grid;place-items:center;flex:none}.ib svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.ib:disabled{opacity:.35}
+#pp{width:60px;height:60px;border-radius:50%;background:var(--btn);color:var(--btnk);border:0;box-shadow:0 0 calc(30px*var(--glow)) color-mix(in srgb,var(--c1) 60%,transparent)}#pp svg{width:26px;height:26px;fill:currentColor;stroke:none}
+.now{display:grid;grid-template-columns:60px minmax(0,1fr);gap:14px;align-items:center;margin-bottom:12px}.now b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+input[type=range].r{appearance:none;width:100%;height:44px;background:none;margin:0;cursor:pointer}.r::-webkit-slider-runnable-track{height:5px;border-radius:3px;background:linear-gradient(90deg,var(--rc,var(--c2)) var(--v,0%),var(--line) 0)}.r::-moz-range-track{height:5px;border-radius:3px;background:linear-gradient(90deg,var(--rc,var(--c2)) var(--v,0%),var(--line) 0)}.r::-webkit-slider-thumb{appearance:none;width:22px;height:22px;margin-top:-8.5px;border-radius:50%;background:var(--btn);box-shadow:0 0 calc(14px*var(--glow)) var(--rc,var(--c2))}.r::-moz-range-thumb{border:0;width:22px;height:22px;border-radius:50%;background:var(--btn)}
+.plot{position:relative;height:clamp(250px,40vw,370px);margin:12px 0}.plot canvas,.plot svg{position:absolute;inset:0;width:100%;height:100%}.plot svg{overflow:visible}.plot svg g[role]{cursor:grab;touch-action:none;outline-offset:3px}.plot svg.draw{touch-action:none;cursor:crosshair}
+.chips{display:flex;gap:7px;overflow-x:auto;padding:4px 2px 10px}.chips button{flex:none;min-width:46px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--up);font-weight:600;padding:2px 12px;border-bottom:3px solid var(--h,var(--line))}.chips button[aria-pressed=true]{background:var(--btn);color:var(--btnk);box-shadow:0 0 calc(18px*var(--glow)) var(--h)}.chips .off{opacity:.45}
+.kn{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:flex-start}.knob{width:92px;text-align:center;font-size:14px;color:var(--dim);position:relative;display:block}.knob svg{display:block;width:92px;height:84px;touch-action:none;cursor:ns-resize;overflow:visible}.knob input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}.knob b{display:block;color:var(--ink);font-size:16px;font-variant-numeric:tabular-nums;white-space:nowrap}.knob:focus-within svg{outline:2px solid var(--c3);border-radius:14px}
+.fx{display:grid;gap:10px;padding:14px 0;border-top:1px solid var(--line)}.fx:first-of-type{border:0;padding-top:6px}.fx .hd{display:flex;gap:12px;align-items:center;justify-content:space-between}.sw{appearance:none;width:52px;height:30px;border-radius:15px;background:var(--line);position:relative;flex:none;margin:7px 0;cursor:pointer}.sw::before{content:"";position:absolute;width:24px;height:24px;top:3px;left:3px;border-radius:50%;background:var(--pane);transition:transform .2s}.sw:checked{background:var(--h,var(--c2));box-shadow:0 0 calc(18px*var(--glow)) var(--h,var(--c2))}.sw:checked::before{transform:translateX(22px)}
+.lv{display:grid;grid-template-columns:18px minmax(0,1fr);gap:7px 10px;align-items:center;font-weight:600}.lv i{display:block;height:12px;border-radius:6px;background:var(--up);position:relative;overflow:hidden}.lv i::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--c2) 55%,var(--c1) 82%,var(--c0));clip-path:inset(0 calc(100% - var(--l,0%)) 0 0)}.lv i::after{content:"";position:absolute;top:0;bottom:0;width:3px;left:calc(var(--p,0%) - 3px);background:var(--ink)}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px;font-size:14px;color:var(--dim)}.trio b{display:block;color:var(--ink);font:700 20px/1.3 Kanit,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+#share{display:grid;gap:12px;margin-top:14px}#qr{background:#fff;border-radius:14px;padding:12px;width:min(100%,260px);margin:auto}#qr svg{display:block;width:100%;height:auto}#smsg,#gmsg{min-height:24px}#smsg.bad,#gmsg.bad{color:var(--c0)}
+</style>
+<div class="view" id="v-studio" hidden><div class="in"><div class="sgrid"><div>
+<section class="scard">
+<div class="now"><button id="pp" aria-label="เล่น"><svg viewBox="0 0 24 24"><path d="M7 4l14 8-14 8z"/></svg></button><div><b id="title">เพลงทดสอบ</b><input type="range" class="r" id="seek" min="0" max="1000" value="0" aria-label="ตำแหน่งเพลง" hidden><span class="dim" id="time">สั้น ๆ วนไปเรื่อย ๆ</span></div></div>
+<div class="row"><input type="file" id="songs" accept="audio/*" multiple><label class="b" for="songs">เลือกเพลงในเครื่อง</label><button class="b" id="next" hidden>เพลงถัดไป</button><div class="seg" id="ab" role="group" aria-label="ฟังเทียบ"><button data-v="a" aria-pressed="false">ก่อน</button><button data-v="b" aria-pressed="true">หลัง</button></div></div>
+<p class="dim" style="margin-top:8px">ก่อนกับหลังถูกปรับให้ดังเท่ากัน จะได้ไม่หลงคิดว่าดังกว่าคือดีกว่า</p></section>
+<section class="scard">
+<div class="row"><div class="seg" id="eqm" role="group" aria-label="แบบ EQ"><button data-v="p" aria-pressed="true">ลากจุด</button><button data-v="g" aria-pressed="false">31 แบนด์</button></div><span style="flex:1"></span><button class="ib" id="un" aria-label="ย้อนกลับ"><svg viewBox="0 0 24 24"><path d="M4 10h10a5 5 0 0 1 0 10h-3M8 6l-4 4 4 4"/></svg></button><button class="ib" id="re" aria-label="ทำซ้ำ"><svg viewBox="0 0 24 24"><path d="M20 10H10a5 5 0 0 0 0 10h3M16 6l4 4-4 4"/></svg></button></div>
+<div class="plot"><canvas id="spec" aria-hidden="true"></canvas><svg id="eqs" aria-label="กราฟ EQ"></svg></div>
+<div id="peqbox"><div class="chips" id="chips"></div><div id="bandui"><div class="row" style="margin-bottom:10px"><select id="bt" aria-label="ชนิดฟิลเตอร์"></select><button class="b" id="bon">ปิดจุดนี้</button><button class="b" id="bdel">ลบ</button></div><div class="kn" id="bk"></div></div></div>
+<div id="geqbox" hidden><p class="dim">ลากนิ้วบนกราฟเพื่อวาดเส้น EQ</p><button class="b" id="gz" style="margin-top:10px">ล้าง 31 แบนด์</button></div>
+<div class="row" style="margin-top:16px"><button class="b main" id="pull">ใช้ผลวัดลำโพงของฉัน</button><button class="b" id="flat">ล้างทั้งหมด</button></div><p id="smsg" role="status" class="dim" style="margin-top:8px"></p></section>
+</div><div>
+<section class="scard"><div class="lv"><span>L</span><i id="ml"></i><span>R</span><i id="mr"></i></div><div class="trio"><div><b id="tr">–</b>เฉลี่ย dBFS</div><div><b id="tp">–</b>พีก dBFS</div><div><b id="tc">–</b>พีกห่างเฉลี่ย</div></div>
+<div class="row" style="margin-top:10px;flex-wrap:nowrap"><button class="ib" id="mute" aria-pressed="false" aria-label="ปิดเสียง"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM17 9a4 4 0 0 1 0 6M19.5 6a8 8 0 0 1 0 12"/></svg></button><input type="range" class="r" id="vol" min="-40" max="0" step="1" value="-6" aria-label="ความดัง"><b id="voln" style="white-space:nowrap;min-width:58px;text-align:right"></b></div></section>
+<section class="scard"><h3>เอฟเฟกต์</h3><div id="fxs"></div></section>
+<section class="scard"><h3 style="margin-bottom:12px">พรีเซ็ต</h3><div class="row"><select id="ps" aria-label="เลือกพรีเซ็ต" style="flex:1"></select><button class="b" id="psave">บันทึก</button><button class="b" id="pshare">แชร์</button><button class="b" id="pdel" hidden>ลบ</button></div>
+<form class="row" id="pform" hidden style="margin-top:10px"><input type="text" id="pn" maxlength="40" aria-label="ชื่อพรีเซ็ต" placeholder="ชื่อพรีเซ็ต" style="flex:1"><button class="b main">ตกลง</button></form>
+<div id="share" hidden><div id="qr"></div><p class="dim" id="qn" style="text-align:center"></p><div class="row"><button class="b main" id="clink">คัดลอกลิงก์</button><button class="b" id="ccode">คัดลอกรหัส</button></div><div class="row"><button class="b" id="cwave">สำหรับ Wavelet</button><button class="b" id="capo">สำหรับ Equalizer APO</button></div></div>
+<form class="row" id="pin" style="margin-top:12px"><input type="text" id="pcode" aria-label="รหัสหรือลิงก์พรีเซ็ต" placeholder="วางรหัสหรือลิงก์" style="flex:1" autocomplete="off"><button class="b">โหลด</button></form></section>
+</div></div></div></div>
+
+<div class="view" id="v-tools" hidden><div class="in"><div class="sgrid"><div>
+<section class="scard"><div class="row" style="justify-content:space-between"><h2>ดูเสียงสด</h2><div class="seg" id="ro" role="group" aria-label="ความละเอียด"><button data-v="1">1/1</button><button data-v="3" aria-pressed="true">1/3</button><button data-v="6">1/6</button></div></div>
+<div class="plot"><canvas id="rta" role="img" aria-label="สเปกตรัมเสียงแบบสด"></canvas></div>
+<div class="row"><button class="b main" id="rmic">เปิดไมค์</button><button class="b" id="rhold" aria-pressed="false">ค้างภาพ</button><div class="seg" id="ra" role="group" aria-label="เวลาเฉลี่ย"><button data-v="0.25">เร็ว</button><button data-v="0.5" aria-pressed="true">กลาง</button><button data-v="1.5">ช้า</button></div></div>
+<div class="trio"><div><b id="rf">–</b>ความถี่เด่น</div><div><b id="rr">–</b>เฉลี่ย dBFS</div><div><b id="rp">–</b>พีก dBFS</div></div><p class="dim" id="rmsg" style="margin-top:10px">ปิดไมค์อยู่ กราฟแสดงเสียงที่เล่นในแอป ค่า dBFS เป็นระดับในเครื่อง ไม่ใช่ความดังจริงในห้อง</p></section>
+</div><div>
+<section class="scard"><h2 style="margin-bottom:12px">เสียงทดสอบ</h2>
+<div class="pick" id="gk" style="margin:0" role="group" aria-label="ชนิดเสียง"></div>
+<div class="kn" id="gkn" style="margin:18px 0 12px"></div>
+<div class="row"><div class="seg" id="gc" role="group" aria-label="ช่องเสียง"><button data-v="L">L</button><button data-v="B" aria-pressed="true">L+R</button><button data-v="R">R</button></div><button class="b" id="ginv" aria-pressed="false">กลับเฟสข้างขวา</button></div>
+<label class="ck"><input type="checkbox" id="gthru">ส่งผ่าน EQ ในสตูดิโอ</label>
+<button class="b main" id="gen" style="width:100%">เริ่ม</button><p id="gmsg" role="status" class="dim" style="margin-top:10px"></p></section>
+<section class="scard"><h3>ใช้หาอะไรได้</h3><ul style="margin-top:10px"><li>ตู้สั่น: เลือก "หาตู้สั่น" พอได้ยินเสียงครืดให้กดหยุด จะขึ้นความถี่ที่ค้างอยู่</li><li>ขั้วลำโพงสลับ: เลือก "เช็กขั้ว" ยืนตรงกลาง แล้วกดกลับเฟส แบบที่เบสแน่นกว่าคือขั้วถูก ถ้ากลับเฟสแล้วแน่นกว่า ให้สลับสายข้างหนึ่ง</li></ul></section>
+</div></div></div></div>
+
+<div class="view" id="v-about" hidden>
+<section><div class="in"><h2>เรื่องที่ EQ แก้ไม่ได้</h2><ul style="margin-top:14px"><li>หลุมแคบจากขั้วสลับหรือเสียงสะท้อน ลองสลับขั้วซับหรือย้ายที่วาง</li><li>เบสที่ต่ำกว่าตู้ทำได้ ฝืนเร่งแล้วดอกพังได้ ใช้เบสเสมือนในสตูดิโอแทน</li><li>ตู้รั่ว ตู้สั่น เสียงแตก ไฟเลี้ยงไม่พอ หาตู้สั่นได้ในแท็บเครื่องมือ</li></ul></div></section>
 <style>
 .ref{display:grid;margin-top:16px}.ref div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:4px 32px;padding:16px 0;border-top:1px solid var(--line)}.ref a{font-weight:600}@media(max-width:700px){.ref div{grid-template-columns:minmax(0,1fr)}}
 #tests{list-style:none;padding:0;margin-top:14px;columns:2 320px;column-gap:40px;display:block}#tests li{break-inside:avoid;padding:5px 0 5px 24px;position:relative}#tests li::before{content:"";position:absolute;left:2px;top:13px;width:10px;height:10px;border-radius:50%;background:var(--c2);box-shadow:0 0 calc(12px*var(--glow)) var(--c2)}#tests .no::before{background:var(--c0);border-radius:2px}
 footer{padding:20px 0 calc(28px + env(safe-area-inset-bottom));color:var(--dim);font-size:14px}
 </style>
-<section><div class="in"><h2>หลักสากลที่แอปใช้</h2><div class="ref">
+<section class="pane"><div class="in"><h2>หลักสากลที่แอปใช้</h2><div class="ref">
 <div><a href="https://www.itu.int/dms_pubrec/itu-r/rec/bs/R-REC-BS.1116-3-201502-I!!PDF-E.pdf">ITU-R BS.1116-3</a><p>วัดด้วย pink noise ราย 1/3 ออกเทฟ 50 Hz ถึง 16 kHz ที่จุดฟัง และให้ซ้ายขวาต่างกันไม่เกิน 2 dB แอปใช้เสียงและช่วงเดียวกัน เลือกวัดทีละข้างแล้วเทียบให้</p></div>
 <div><a href="https://tech.ebu.ch/files/live/sites/tech/files/shared/techreview/trev_274-hoeg.pdf">EBU Tech 3276</a><p>กรอบ ±3 dB เทียบกับค่าเฉลี่ย 200 Hz ถึง 4 kHz ขอบล่างลาดลง 1 dB ต่อออกเทฟเหนือ 2 kHz แอปนับว่าผ่านกี่ย่านจาก 26 เกณฑ์นี้ทำมาสำหรับห้องฟังงานวิทยุโทรทัศน์ ใช้ที่นี่เป็นไม้บรรทัดเทียบ ไม่ใช่การรับรอง</p></div>
 <div><a href="https://linkwitzlab.com/Toole-Room%20calibration.pdf">Toole, J. Audio Eng. Soc. 2015</a><p>ต่ำกว่าราว 300 Hz ห้องมีผลมาก EQ ช่วยได้ สูงกว่านั้นขึ้นกับตัวลำโพง และหลุมจากเสียงหักล้างแก้ด้วย EQ ไม่ได้ แอปจึงมีโหมดปรับเฉพาะต่ำกว่า 300 Hz เกลี่ยย่านสูงให้กว้าง และไม่เร่งหลุมแคบ</p></div>
@@ -114,7 +168,7 @@ footer{padding:20px 0 calc(28px + env(safe-area-inset-bottom));color:var(--dim);
 <div><a href="https://www.htguide.com/forum/articles/do-it-yourself-diy/933194-how-to-measure-with-rew-for-room-eq">วิธีขยับไมค์ (moving mic)</a><p>ขยับไมค์เป็นวงราว 45 ซม. แล้วเฉลี่ยอย่างน้อย 30 เฟรม แอปวัด 20 วินาที ได้มากกว่า 50 เฟรม</p></div>
 <div><a href="https://acousticstoday.org/issues/2017AT/2017Summer/files/basic-html/page14.html">Acoustics Today 2017</a><p>iPhone รุ่นเก่าก่อน iOS 6 ตัดเสียงต่ำ วัดใต้ 200 Hz แทบไม่ได้ ไมค์มือถือจึงใช้เทียบก่อนกับหลังได้ดีกว่าอ่านค่าจริง ถ้าต้องการแม่นให้ใช้ไมค์วัดเสียงพร้อมไฟล์คาลิเบรต</p></div>
 </div>
-<div class="row" style="margin-top:28px"><h2 style="margin-right:auto">ตรวจระบบ</h2><button class="b" id="test">เริ่มตรวจ</button></div><p id="tsum" class="dim" role="status">ทดสอบตัวคำนวณ 20 ข้อกับลำโพงจำลองที่รู้คำตอบ</p><ul id="tests"></ul>
-<footer>เสียงและผลวัดอยู่ในเครื่องนี้เท่านั้น ไม่มีการส่งออก<br>สร้างโดย Witsanukorn Oya</footer></div></section>
-<script src="core.js"></script><script src="selftest.js"></script><script src="ui.js"></script>
+<div class="row" style="margin-top:28px"><h2 style="margin-right:auto">ตรวจระบบ</h2><button class="b" id="test">เริ่มตรวจ</button></div><p id="tsum" class="dim" role="status">ทดสอบตัวคำนวณ 25 ข้อกับลำโพงจำลองที่รู้คำตอบ</p><ul id="tests"></ul>
+<footer>เสียงและผลวัดอยู่ในเครื่องนี้เท่านั้น ไม่มีการส่งออก<br>สร้างโดย Witsanukorn Oya</footer></div></section></div>
+<script src="core.js"></script><script src="dsp.js"></script><script src="qrcode.js"></script><script src="selftest.js"></script><script src="ui.js"></script><script src="studio.js"></script>
 </body></html>

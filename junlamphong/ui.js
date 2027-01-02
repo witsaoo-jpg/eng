@@ -35,6 +35,7 @@ function draw(){const el=$('chart'),W=el.clientWidth||340,H=el.clientHeight||280
     if(prev)s+=line(Tuner.smooth(prev.v),'var(--dim)',1.5,'opacity=".7"');s+=glow(R.M);if(R.a>0)s+=shade(l,x(F[R.a]));if(R.b<NF-1)s+=shade(x(F[R.b]),W-r);
     s+=line(R.T,'var(--dim)',2,'stroke-dasharray="2 7"')+line(R.pred.slice(0),'var(--ink)',2);
     if(R.a>0&&x(F[R.a])-l>92)s+=`<text x="${l+6}" y="${t+16}" fill="var(--dim)" font-size="13">ลำโพงลงไม่ถึง</text>`}
+  if(!live&&now().sample)s+=`<text x="${(l+W-r)/2}" y="${y(-15)}" text-anchor="middle" fill="var(--ink)" font-size="17" font-weight="600">ข้อมูลตัวอย่าง ยังไม่ได้วัด</text>`;
   el.innerHTML=s}
 // วงแหวนสเปกตรัม: เบสอยู่ซ้ายล่าง ไล่ตามเข็มไปแหลม สะท้อนสองฝั่ง
 const orb=$('orb');let lv=Array(NF).fill(0),raf=0;
@@ -66,7 +67,7 @@ function view(){readPal();const s=sp(),o=s.o,m=now();prev=s.ms.slice(0,-1).rever
   const it=R.items,pre=R.pre;let h='',n='';
   if(o.mode==='k2'||o.mode==='k21'){h='<div class="knobs">'+it.map(t=>`<div>${dial(t.g,t.f)}${t.n}<b>${t.g?sg(t.g,1)+' dB':'ไว้กลาง'}</b></div>`).join('')+'</div>';n='นับจากปุ่มตั้งตรงกลาง ภาพสมมติว่าสุดปุ่มคือ 10 dB แต่ละรุ่นไม่เท่ากัน หมุนแล้ววัดซ้ำ';text=it.map(t=>t.n+': '+sg(t.g,1)+' dB').join('\n')}
   else if(o.mode==='peq'){h=it.length?'<div class="flt">'+it.map(t=>`<div style="--h:${col(t.f)}"><i></i><span>${hz(t.f)}</span><b>${sg(t.g,1)} dB</b><span>Q ${t.Q}</span></div>`).join('')+'</div>':'<p>ใกล้เป้าหมายแล้ว ไม่ต้องใส่ฟิลเตอร์เพิ่ม</p>';n='ฟิลเตอร์แบบ Peaking'+(pre?` และตั้ง pre-gain ${sg(pre)} dB กันเสียงแตก`:'');text=`Preamp: ${pre} dB\n`+it.map((t,i)=>`Filter ${i+1}: ON PK Fc ${Math.round(t.f)} Hz Gain ${t.g.toFixed(1)} dB Q ${t.Q.toFixed(2)}`).join('\n')}
-  else if(o.mode==='src'){text=Tuner.graphicEQ(R.resp);h=`<pre>${text}</pre>`;n='ปรับที่เครื่องเปิดเพลงแทน: วางในแอป Wavelet (Android) หรือ Equalizer APO (Windows) ส่วน iPhone ใช้ช่องฟังเทียบด้านล่าง'}
+  else if(o.mode==='src'){text=Tuner.graphicEQ(R.resp);h=`<pre>${text}</pre>`;n='ปรับที่เครื่องเปิดเพลงแทน: วางในแอป Wavelet (Android) หรือ Equalizer APO (Windows) หรือใช้แท็บสตูดิโอในแอปนี้เปิดเพลง'}
   else{h='<div class="eq" tabindex="0" aria-label="ค่า EQ แต่ละแบนด์">'+it.map(t=>{const p=50-t.g/12*47;return`<div style="--h:${col(t.f)}"><b>${t.g?sg(t.g):'0'}</b><u><i style="top:${Math.min(50,p)}%;height:${Math.abs(p-50)}%"></i><s style="top:${p}%"></s></u><small>${sh(t.f)}</small></div>`}).join('')+'</div>';n='หน่วย dB'+(pre?` แล้วลดความดังรวมราว ${-pre} dB กันเสียงแตก`:'');text=it.map(t=>hz(t.f)+': '+sg(t.g)+' dB').join('\n')}
   $('out').innerHTML=h;$('rn').textContent=n;$('done').disabled=!!m.sample;
   $('dmsg').textContent=s.pend?'จำค่าที่ตั้งไว้แล้ว วัดซ้ำได้เลย':m.applied&&m.applied.key===Tuner.keyOf(o)?'ค่านี้รวมกับที่ตั้งครั้งก่อนแล้ว ตั้งทับได้เลย ไม่ต้องบวกเพิ่ม':'';
@@ -78,7 +79,7 @@ function view(){readPal();const s=sp(),o=s.o,m=now();prev=s.ms.slice(0,-1).rever
   if(m.clip)L.push('เสียงที่อัดแตก ลดความดังแล้ววัดใหม่');if(m.snr!=null&&m.snr<15)L.push('เสียงห้องดังเกินไป เร่งลำโพงหรือหาที่เงียบกว่านี้');
   if((o.mode==='k2'||o.mode==='k21')&&R.next>2.5)L.push('ปุ่มหมุนแก้ได้แค่กว้าง ๆ ถ้าอยากละเอียดกว่านี้ให้ปรับที่เครื่องเปิดเพลงหรือเพิ่มบอร์ด DSP');
   $('find').innerHTML=L.map(x=>`<li>${x}</li>`).join('');
-  $('calx').hidden=!cal;if(cal)$('calmsg').textContent='ใช้ไฟล์คาลิเบรต '+calName;draw();idle();retune()}
+  $('calx').hidden=!cal;if(cal)$('calmsg').textContent='ใช้ไฟล์คาลิเบรต '+calName;draw();idle();self.dispatchEvent(new Event('jl-view'))}
 
 /* ---------- เสียง ---------- */
 let ctx,src,busy=null;const AC=()=>{ctx??=new(window.AudioContext||window.webkitAudioContext)();ctx.resume();return ctx};
@@ -94,25 +95,22 @@ function finish(r){const s=sp(),h=$('ch').value,last=s.ms.at(-1);if(r.level<-70)
   save();view();say(r.clip?'วัดเสร็จ แต่เสียงแตก ลดความดังแล้ววัดใหม่':'วัดเสร็จแล้ว เลือกชนิดแอมป์ด้านล่าง',r.clip)}
 $('mic').onclick=async()=>{if(busy){busy();view();say('ยกเลิกแล้ว');return}
   let st;const c=AC();try{if(!navigator.mediaDevices?.getUserMedia)throw 0;st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}})}catch(e){say(e?.name==='NotFoundError'?'ไม่พบไมค์ในเครื่องนี้':window.claude?'ใช้ไมค์ตรงนี้ไม่ได้ ถ้าเพิ่งกดอนุญาตให้กดอีกครั้ง หรือเปิดหน้านี้ใน Chrome หรือ Safari':'ใช้ไมค์ไม่ได้ อนุญาตไมค์ในเบราว์เซอร์ และเปิดหน้านี้ผ่าน https',1);return}
-  const self=$('self').checked,q=[],n=c.createMediaStreamSource(st),p=c.createScriptProcessor(4096,1,1),mute=c.createGain(),an=c.createAnalyser();noise(false);an.fftSize=8192;an.smoothingTimeConstant=.5;mute.gain.value=0;n.connect(an);n.connect(p).connect(mute).connect(c.destination);let cnt=0,quit=false,take=false;
+  self.dispatchEvent(new Event('jl-quiet'));let own=$('self').checked;const q=[],n=c.createMediaStreamSource(st),p=c.createScriptProcessor(4096,1,1),mute=c.createGain(),an=c.createAnalyser();noise(false);an.fftSize=8192;an.smoothingTimeConstant=.5;mute.gain.value=0;n.connect(an);n.connect(p).connect(mute).connect(c.destination);let cnt=0,quit=false,take=false;
   p.onaudioprocess=e=>{if(take){q.push(e.inputBuffer.getChannelData(0).slice());cnt+=4096}};let lock;try{lock=await navigator.wakeLock?.request('screen')}catch{}
-  const end=()=>{quit=true;p.disconnect();n.disconnect();st.getTracks().forEach(t=>t.stop());lock?.release?.().catch(()=>{});live=null;if(self)noise(false);busy=null;unwatch();face('เริ่มวัด','ด้วยไมค์')};busy=end;watch(an);
+  const end=()=>{quit=true;p.disconnect();n.disconnect();st.getTracks().forEach(t=>t.stop());lock?.release?.().catch(()=>{});live=null;if(own)noise(false);$('hear').hidden=true;busy=null;unwatch();face('เริ่มวัด','ด้วยไมค์')};busy=end;watch(an);
   const flat=a=>{const x=new Float32Array(a.length*4096);a.forEach((b,i)=>x.set(b,i*4096));return x},wait=s=>new Promise(r=>setTimeout(r,s*1000));
   const grab=async(sec,show)=>{q.length=0;cnt=0;take=true;let k=0;while(cnt<sec*c.sampleRate&&!quit){await wait(.12);if(quit)break;face(Math.max(0,Math.ceil(sec-cnt/c.sampleRate)),'แตะเพื่อยกเลิก');if(show&&++k%5===0&&q.length>8){const b=Tuner.bandsOf(flat(q.slice(-9)),c.sampleRate);if(b){live=Tuner.smooth(midnorm(b.map(Tuner.db)));draw()}}}take=false;return flat(q)};
   try{say('กำลังฟังห้องเงียบ อย่าเพิ่งเปิดเสียง');const z=await grab(3);if(quit)return;
-    if(self){noise(true);say('กำลังวัด ขยับไมค์ช้า ๆ เป็นวง');await wait(1.5)}
-    else{say('เปิดเสียงทดสอบที่ลำโพงได้เลย');face('รอเสียง','แตะเพื่อยกเลิก');const ref=rms(z);let t=0,hit=false;while(!quit&&!hit&&t<60){q.length=0;take=true;await wait(.5);t+=.5;hit=q.length>0&&rms(flat(q))>ref+10}if(quit)return;if(!hit)throw Error('ไม่ได้ยินเสียงทดสอบ เร่งลำโพงแล้วลองใหม่');say('ได้ยินแล้ว ขยับไมค์ช้า ๆ เป็นวง');await wait(1)}
+    if(own){noise(true);say('กำลังวัด ขยับไมค์ช้า ๆ เป็นวง');await wait(1.5)}
+    else{say('เปิดเสียงทดสอบที่ลำโพงได้เลย');$('hear').hidden=false;$('hear').onclick=()=>{own=true;$('hear').hidden=true;noise(true)};face('รอเสียง','แตะเพื่อยกเลิก');const ref=rms(z);let t=0,hit=false;while(!quit&&!hit&&t<60){q.length=0;take=true;await wait(.5);t+=.5;hit=q.length>0&&rms(flat(q))>ref+10}if(quit)return;if(!hit)throw Error('ไม่ได้ยินเสียงทดสอบ เร่งลำโพงแล้วลองใหม่');$('hear').hidden=true;say('ได้ยินแล้ว ขยับไมค์ช้า ๆ เป็นวง');await wait(1)}
     const x=await grab(20,true);if(quit)return;end();finish(Tuner.analyse(x,z,c.sampleRate,cal))}catch(e){if(busy)end();view();say(e.message||'วัดไม่สำเร็จ ลองใหม่อีกครั้ง',1)}};
 $('rec').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f||busy)return;say('กำลังวิเคราะห์ไฟล์');try{const b=await AC().decodeAudioData(await f.arrayBuffer()),d=Tuner.split(b.getChannelData(0),b.sampleRate);finish(Tuner.analyse(d.sig,d.noise,b.sampleRate,cal))}catch(x){say(/[ก-๙]/.test(x.message)?x.message:'เปิดไฟล์นี้ไม่ได้ ลองบันทึกเป็น m4a, mp3 หรือ wav',1)}};
 $('cal').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const c=Tuner.parseCal(await f.text());if(!c){$('calmsg').textContent='อ่านไฟล์ไม่ได้ ต้องมีความถี่กับ dB บรรทัดละคู่';return}cal=c;calName=f.name;try{localStorage.setItem(KEY+'-cal',JSON.stringify({v:cal,n:calName}))}catch{}view();say('ใช้ไฟล์คาลิเบรตกับการวัดครั้งต่อไป')};
 $('calx').onclick=()=>{cal=null;$('calmsg').textContent='เลิกใช้ไฟล์คาลิเบรตแล้ว';try{localStorage.removeItem(KEY+'-cal')}catch{}view()};
 
-/* ฟังเทียบ: EQ ที่ต้นทาง */
-let chain=null,on=true,url;
-function retune(){if(!chain)return;const p=Tuner.plan({...now(),applied:null},{...sp().o,mode:'src'}),mx=Math.max(0,...p.resp);chain.g.gain.value=10**(-mx/20);chain.f.forEach((b,i)=>{b.gain.value=on?p.items[i].g:0})}
-$('song').onchange=e=>{const f=e.target.files[0];if(!f)return;const a=$('aud');if(url)URL.revokeObjectURL(url);a.src=url=URL.createObjectURL(f);a.hidden=false;const c=AC();
-  if(!chain){const n=c.createMediaElementSource(a),g=c.createGain(),fs=SETS[10].map((x,i)=>{const b=c.createBiquadFilter();b.type='peaking';b.frequency.value=x;b.Q.value=Tuner.qOf(SETS[10],i);return b});[n,g,...fs,c.destination].reduce((p,q)=>(p.connect(q),q));chain={g,f:fs}}$('ab').disabled=false;retune();noise(false);a.play().catch(()=>{})};
-$('aud').onplay=()=>AC();$('ab').onclick=()=>{on=!on;$('ab').textContent=on?'EQ เปิดอยู่':'EQ ปิดอยู่';$('ab').setAttribute('aria-pressed',on);retune()};
+/* ให้สตูดิโอยืมใช้: สี เสียง และผลวัดล่าสุด */
+self.JL={AC,col,light,say,esc,stop(){noise(false)},busy:()=>!!busy,
+  peq(){const m=now();if(m.sample)return null;const p=Tuner.plan({...m,applied:null},{...sp().o,mode:'peq'});return{name:sp().name,lo:F[p.lo],items:p.items.map(t=>({f:t.f,g:t.g,q:t.Q})),now:p.now,next:p.next}}};
 
 /* ---------- ปุ่ม ---------- */
 $('theme').onclick=()=>{const t=light()?'dark':'light';html.dataset.theme=t;try{localStorage.setItem('junlamphong-theme',t)}catch{}};
